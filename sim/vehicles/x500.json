@@ -1,0 +1,61 @@
+{
+    "name": "x500",
+    "mass": 2.0,
+    "rotors": {
+        "px": [0.177, -0.177, 0.177, -0.177],
+        "py": [0.177, -0.177, -0.177, 0.177],
+        "pz": [-0.065, -0.065, -0.065, -0.065],
+        "km": [0.05, 0.05, -0.05, -0.05]
+    },
+    "battery": {
+        "cells": 4,
+        "capacity_ah": 5.0,
+        "soc0": 1.0,
+        "soc": [0.0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+        "ocv": [3.27, 3.61, 3.69, 3.73, 3.77, 3.79, 3.82, 3.87, 3.92, 3.98, 4.06, 4.2]
+    },
+    "feet": {
+        "x": [0.1, 0.1, -0.1, -0.1],
+        "y": [0.132, -0.132, 0.132, -0.132],
+        "z": [0.22, 0.22, 0.22, 0.22],
+        "k": 5000.0,
+        "c": 100.0,
+        "mu": 0.6,
+        "v_slip": 0.02
+    },
+    "params": {
+        "hover_u": 0.55,
+        "hover_volts": 15.2,
+        "thrust_expo": 0.6,
+        "tau_up": 0.0125,
+        "tau_down": 0.025,
+        "actuator_delay": 0.008,
+        "roll_auth": 200.0,
+        "pitch_auth": 200.0,
+        "yaw_auth": 5.0,
+        "yaw_lead": 0.075,
+        "bias_roll": 0.0,
+        "bias_pitch": 0.0,
+        "bias_yaw": 0.0,
+        "drag_rotor": 0.3,
+        "drag_quad_xy": 0.01,
+        "drag_z": 0.2,
+        "ge_radius": 0.127,
+        "p_hover": 250.0,
+        "p_avionics": 5.0,
+        "r_int": 0.025,
+        "gyro_noise": 0.00033937,
+        "accel_noise": 0.004,
+        "gyro_bias_walk": 3.8785e-5,
+        "accel_bias_walk": 0.006,
+        "vib_gyro": 0.01,
+        "vib_accel": 0.2,
+        "vib_hz_hover": 100.0,
+        "gps_sigma": 0.2,
+        "gps_tau": 20.0,
+        "gps_delay": 0.0,
+        "gps_vel_noise": 0.05,
+        "baro_sigma": 0.08,
+        "mag_noise": 0.002
+    }
+}

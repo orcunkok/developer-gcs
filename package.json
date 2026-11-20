@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "vite",
         "dev:test": "vite --mode test",
+        "dev:sim": "vite --mode sim",
         "build": "vite build",
         "preview": "vite preview",
         "format": "prettier --write ."

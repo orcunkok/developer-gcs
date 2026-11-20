@@ -43,7 +43,7 @@ right now.
 | ESC / motor | `n_ssᵢ = sqrt((1−e)·uᵢ + e·uᵢ²) · V / hover_volts`, `uᵢ` clamped to [0, 1], applied after `actuator_delay`; `ṅᵢ = (n_ssᵢ − nᵢ) / τ` (τ = `tau_up` or `tau_down`) | Motor speed follows voltage; the lag is on speed, not thrust |
 | Thrust | `Tᵢ = T_max · nᵢ²`, with `T_max` set so that hover (`hover_u` at `hover_volts`) holds `mass · g` | Thrust ∝ speed², max thrust comes out of the hover point |
 | Roll / pitch | angular accel = `auth_axis · Σ(mixᵢ · Tᵢ / T_max) + bias_axis` | Mixer geometry from the autopilot; inertia and arm length fold into one authority |
-| Yaw | `yaw_auth · Σ(spinᵢ · Tᵢ / T_max) + yaw_lead · Σ(spinᵢ · ṅᵢ) + bias_yaw` | Steady drag torque plus the kick from spinning props up (rotor inertia) |
+| Yaw | `yaw_auth · (Σ spinᵢ · nᵢ² + yaw_lead · Σ spinᵢ · ṅᵢ) + bias_yaw` | Steady drag torque plus the kick from spinning props up (rotor inertia) |
 | Rate coupling | `−ω × (Jω)`, J derived from authorities and mass | Gyroscopic coupling for fast multi-axis manoeuvres |
 | Horizontal drag | `a = −drag_rotor · n̄ · v_xy − drag_quad_xy · |v_xy| · v_xy` (body frame) | Rotor drag grows with throttle; body drag dominates at speed |
 | Vertical drag | `a = −drag_z · v_z` | Inflow and body drag in climb and descent, one number |
@@ -107,7 +107,11 @@ parameters each. A fit never has to untangle everything at once, which is what k
 ## How it bridges the sim-to-real gap
 
 1. **Calibrate:** the AI cuts the log into phases (from the run's `steps.json`; in any other log it finds them), fits each parameter group from its phase, in order (sensors →
-   hover → motors → authorities → drag → battery → ground effect → GPS), so each fit uses the ones before it.
+   hover → thrust curve → motors → authorities → drag → battery → ground effect → GPS), so each fit uses the ones
+   before it. The thrust curve comes before the authorities because the authority fits go through it: around hover,
+   `roll_auth` and `thrust_expo` only show up as their product, so fitting the authorities first would let them absorb
+   a wrong curve. Where the curve is weak (turtle), it is fitted together with the authorities and the report shows
+   how much they trade off.
 2. **Replay:** the logged motor outputs are fed through the calibrated sim, which is re-anchored to the logged state
    every 0.5 s. What builds up between anchors is the sim-to-real gap, per signal, per phase.
 3. **Validate:** one phase of the flight is held out of the fit and only replayed. If the held-out residual is as small
@@ -130,18 +134,18 @@ mode flies realistically indoors and nothing more is needed for that.
 
 The vehicle's parameter file records, per value, which mode fitted it and the envelope that mode flew (area, peak speed,
 peak rate). Flying the sim outside that envelope prints one warning per flight, e.g.
-`x500 1: 4.2 m/s, calibrated up to 2 m/s (turtle)`.
+`x500 1: 4.2 m/s, calibrated up to 1 m/s (turtle)`.
 
 | | Turtle (indoor) | Normal (autonomous) | Fast (FPV) |
 |---|---|---|---|
 | Area, X × Y × Z | **5 × 5 × 5 m** | 60 × 20 × 15 m | 200 × 50 × 40 m |
 | Margin inside the fence | 1 m | 5 m | 15 m |
-| Max speed, horizontal / vertical | 2 / 1 m/s | 9 / 2 m/s | 25 / 8 m/s |
+| Max speed, horizontal / vertical | 1 / 1.5 m/s | 9 / 2 m/s | 25 / 8 m/s |
 | Max body rate | 120 °/s | 120 °/s | 600 °/s |
 | Max tilt | 20° | 35° | 70° |
 | Default | **yes** | | |
 
-The limits are overridable per run: `run turtle area=4x4x3 vxy=1 vz=0.5`.
+The limits are overridable per run: `run turtle area=4x4x3 vxy=0.5 vz=1`.
 
 What each mode fits (numbers from the parameter table):
 
@@ -189,8 +193,8 @@ About 9 minutes, 3 of them on the ground. Hover height 2.5 m; everything stays b
 | 3 | Roll doublets | 20 s | ±120 °/s, 0.15 s per segment in a + − − + pattern: tilts to 18° and back with no net velocity left. ×5, holding position 3 s between | `tau_up`, `tau_down`, `actuator_delay`, `roll_auth` (4, 5, 6) |
 | 4 | Pitch doublets | 20 s | the same in pitch | `pitch_auth` (6), cross-checks 4 and 5 |
 | 5 | Yaw doublets | 20 s | ±90 °/s, 0.5 s each way, ×5 | `yaw_auth`, `yaw_lead` (7, 8) |
-| 6 | Vertical punches | 40 s | velocity steps to ±1 m/s in 0.25 s and back to zero, between 1.5 and 4 m, ×5 each way. The speed stays small; the acceleration, and with it the throttle range, does not | `thrust_expo`, `drag_z`, `r_int` (3, 12, 16), weak |
-| 7 | Drag sweep | 60 s | a sine along each diagonal, ±1.5 m at 1 rad/s (1.5 m/s peak), 4 periods per diagonal. Drag is the part of the tilt in phase with velocity; no wind indoors | `drag_rotor` (10); `gps_delay` (21), weak |
+| 6 | Vertical punches | 40 s | velocity steps to ±1.5 m/s in 0.3 s and back to zero, between 1.5 and 4 m, ×5 each way. The speed stays small; the acceleration, and with it the throttle range, does not | `thrust_expo`, `drag_z`, `r_int` (3, 12, 16), weak |
+| 7 | Drag sweep | 60 s | a sine along each diagonal, ±1.5 m at 0.67 rad/s (1 m/s peak), 3 periods per diagonal. Drag is the part of the tilt in phase with velocity; no wind indoors | `drag_rotor` (10); `gps_delay` (21), weak |
 | 8 | Repeat hover | 30 s | same as step 2, battery now lower | held out: validates the battery model |
 | 9 | Repeat roll doublets | 20 s | same as step 3 | held out: validates the motor and authority fits |
 | 10 | Slow landing | 13 s | descends from 2.5 m at 0.2 m/s, lands, disarms | `ge_radius` (13), second pass |
@@ -257,8 +261,11 @@ the network bridge, so the GCS page can still be opened and connected to the sim
 
 1. **The sim listens** on TCP `4560 + N` for PX4's `simulator_mavlink`, one port per vehicle N (0, 1, …).
 2. **It starts PX4:** one tiny-sitl container per vehicle,
-   `docker run --rm -d --name gcs-sim-px4-N -e INSTANCE=N -p 18570+N:18570+N/udp -p 14580+N:14580+N/udp px4-x500/px4`.
-   PX4 connects to `host.docker.internal:4560+N` by itself. The image is built from tiny-sitl's **`px4` branch**
+   `docker run --rm -d --name gcs-sim-px4-N -e INSTANCE=N -e GCS_HOST=host.docker.internal -e API_HOST=host.docker.internal -e PX4_PARAM_MAV_0_BROADCAST=1 -e PX4_PARAM_MAV_1_BROADCAST=1 … px4-x500/px4`.
+   PX4 connects to `host.docker.internal:4560+N` by itself. Both MAVLink links push to the host: GCS to 14550
+   (QGroundControl connects without setup), API to `14540 + N` where the sim listens. Push, not reply: a client that
+   talks before PX4's MAVLink is up leaves PX4 latched onto a dead Docker port-forward flow, and it then answers no
+   host client. The image is built from tiny-sitl's **`px4` branch**
    (external physics); the `px4-x500` branch's image flies its own SIH physics and never connects. If the image is
    missing, the sim prints the build command and keeps listening. The containers stop when the dev server exits.
 3. **Any other PX4 SITL** works too: `SIM_PX4=none npm run dev:sim` skips Docker, and that PX4's `simulator_mavlink`
@@ -275,11 +282,12 @@ armed, voltage, late steps).
 
 | Command | What it does |
 |---|---|
-| `run <mode> [vehicle] [overrides]` | starts a calibration flight: `run turtle`, `run normal 2`, `run turtle area=4x4x3 vxy=1`. `vehicle` is a sim vehicle number (default 1) or a real vehicle, `udp:HOST:PORT` |
+| `run <mode> [vehicle] [overrides]` | starts a calibration flight: `run turtle`, `run normal 2`, `run turtle area=4x4x3 vxy=0.5`. `vehicle` is a sim vehicle number (default 1) or a real vehicle, `udp:HOST:PORT` |
 | Enter / `s` / `a` | fly the announced step / skip it / abort (hold, then land) |
 | `status` | each vehicle's state and the running calibration step |
+| `takeoff [vehicle] [alt]` / `land [vehicle]` | arm and take off (default 2.5 m) / land; for debugging only, until the runner exists |
 
-The runner flies PX4 in offboard mode over its API link (UDP `14580 + N` for a sim vehicle), so the GCS page or QGC can
+The runner flies PX4 in offboard mode over its API link (pushed to UDP `14540 + N` for a sim vehicle), so the GCS page or QGC can
 stay on the GCS link (18570 + N) at the same time.
 
 **Logs accumulate** per vehicle. Each run writes `sim/logs/<vehicle>/<date>_<time>_<mode>/`:
@@ -297,7 +305,7 @@ The fit later uses every run of that vehicle, not just the last one. `sim/logs/`
 | `sim/physics.js` | state, model, RK4 |
 | `sim/sensors.js` | IMU, baro, mag, GPS |
 | `sim/px4.js` | the HIL lockstep server |
-| `sim/mavlink.js` | encode / decode of the HIL and offboard messages; the CRC is shared with `src/network/useMavlink.js` |
+| `sim/mavlink.js` | encode / decode of the HIL and offboard messages; its own CRC, kept separate from the GCS's codec so the sim stands alone for testing and debugging; merged into `src/network/` later |
 | `sim/calibrate.js` | modes, steps, prediction, fence, runner, logs |
 | `sim/vehicles/x500.json` | Holybro X500 V2 defaults |
 
