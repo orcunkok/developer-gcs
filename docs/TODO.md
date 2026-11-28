@@ -2,7 +2,7 @@
 
 ## Link / MAVLink
 
-- [ ] Connect UI: pick UDP listen port / TCP host:port per link and hand it to `useMavlink` (nothing connects yet)
+- [ ] Connect UI: pick UDP listen port / TCP host:port per link and hand it to `usePX4` (only `src/network/connect.js`, UDP 14550 in sim mode, for now)
 - [ ] UDP/TCP outside `bun run dev`: the bridge lives in the Vite dev server only; desktop app (native sockets) and production web need their own
 - [ ] TCP reconnect when SITL / the vehicle restarts
 - [ ] IPv6 for UDP
@@ -25,7 +25,7 @@
 
 ## Test
 
-- [ ] Fake drones speaking MAVLink bytes through `useMavlink`, so the codec runs in test mode
+- [ ] Fake drones speaking MAVLink bytes through `usePX4`, so the codec runs in test mode
 - [ ] VTOL and plane models next to `MockFPV.js`
 - [ ] Swarm collision avoidance for `swarm.goto`
 

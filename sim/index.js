@@ -17,6 +17,8 @@ const GCS_PORT = 18570
 const API_PORT = 14580
 const API_PUSH_PORT = 14540 // PX4 pushes its API link to host:14540 + n (tiny-sitl API_HOST)
 const RESULTS = ['accepted', 'temporarily rejected', 'denied', 'unsupported', 'failed', 'in progress', 'cancelled']
+const POSE_MIN_MS = 10 // poses come every 20 ms of sim time; this caps a faster-than-real-time sim at 100 Hz without
+// dropping real-time ones, which arrive a little early or late
 const HELP = 'sim commands: status | takeoff [vehicle] [alt m] | land [vehicle]'
 
 const container = (n) => `gcs-sim-px4-${n}`
@@ -160,7 +162,15 @@ export default function sim() {
 
             const vehicles = Array.from({ length: count }, (_, n) => {
                 const label = `${vehicle.name} ${n + 1}`
-                return { label, link: serve(SIM_PORT + n, vehicle, label, speed), api: apiLink(n, label) }
+                let sent = 0
+                // the true pose to the page over Vite's dev WebSocket, as Gazebo's scene broadcaster; sys: PX4's system id
+                const onPose = (pose) => {
+                    const now = Date.now()
+                    if (now - sent < POSE_MIN_MS) return
+                    sent = now
+                    server.ws.send('sim:pose', { sys: n + 1, ...pose })
+                }
+                return { label, link: serve(SIM_PORT + n, vehicle, label, speed, onPose), api: apiLink(n, label) }
             })
 
             if (docked) {

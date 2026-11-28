@@ -23,14 +23,15 @@ const STATUS_MS = 5000
 
 const i16 = (x) => Math.max(-32767, Math.min(32767, Math.round(x)))
 
-// listen for PX4 on port; label names the vehicle in the terminal; speed 1 = real time, 0 = as fast as lockstep allows
-export function serve(port, vehicle, label, speed) {
+// listen for PX4 on port; label names the vehicle in the terminal; speed 1 = real time, 0 = as fast as lockstep allows;
+// onPose({ local, attitude }) gets the true pose every 20 ms of sim time, for the GCS scene (as Gazebo's scene broadcaster)
+export function serve(port, vehicle, label, speed, onPose) {
     let current = null
     const server = net.createServer((socket) => {
         socket.setNoDelay(true)
         console.log(`${label}: PX4 connected from ${socket.remoteAddress}:${socket.remotePort}`)
         current?.close()
-        current = session(socket, vehicle, label, speed)
+        current = session(socket, vehicle, label, speed, onPose)
     })
     server.on('error', (err) => console.log(`${label}: tcp ${port}: ${err.message}`))
     server.listen(port, '0.0.0.0', () => console.log(`${label}: waiting for PX4 on tcp 0.0.0.0:${port}`))
@@ -43,11 +44,12 @@ export function serve(port, vehicle, label, speed) {
     }
 }
 
-function session(socket, vehicle, label, speed) {
+function session(socket, vehicle, label, speed, onPose) {
     const m = physics.model(vehicle, HOME.lat)
     const sens = sensors(vehicle.params, m, DT)
     const frame = sender(1, 25) // MAV_COMP_ID_USER1, as dronstein
     let y = physics.initial(m)
+    const rest = y[physics.P + 2] // resting height (NED z) on the feet: the pose's z = 0
     let last = physics.deriv(y, [], false, m)
     let gps = sens.gps([y[0], y[1], y[2]], [0, 0, 0])
     let u = new Array(m.count).fill(0)
@@ -56,6 +58,25 @@ function session(socket, vehicle, label, speed) {
     let waiter = null
     let closed = false
     let k = 0
+    // the true pose in telemetry's shape: local NEU (m, m/s) from the resting spot, attitude roll, pitch, yaw (rad)
+    function pose() {
+        const [w, x, yy, z] = y.subarray(physics.Q, physics.Q + 4)
+        return {
+            local: {
+                x: y[physics.P],
+                y: y[physics.P + 1],
+                z: rest - y[physics.P + 2],
+                vx: y[physics.V],
+                vy: y[physics.V + 1],
+                vz: -y[physics.V + 2],
+            },
+            attitude: {
+                roll: Math.atan2(2 * (w * x + yy * z), 1 - 2 * (x * x + yy * yy)),
+                pitch: Math.asin(Math.max(-1, Math.min(1, 2 * (w * yy - z * x)))),
+                yaw: Math.atan2(2 * (w * z + x * yy), 1 - 2 * (yy * yy + z * z)),
+            },
+        }
+    }
     const delay = Array.from({ length: Math.round(vehicle.params.actuator_delay / DT) }, () => new Array(m.count).fill(0))
     let shown = { wall: Date.now(), k: 0, steps: 0, controls: 0 }
 
@@ -127,6 +148,7 @@ function session(socket, vehicle, label, speed) {
             )
         }
         if (k % TRUTH_EVERY === 0) {
+            onPose?.(pose())
             const [lat, lon, alt] = nedToLla(y[0], y[1], y[2])
             const vel = [y[physics.V], y[physics.V + 1], y[physics.V + 2]]
             write(

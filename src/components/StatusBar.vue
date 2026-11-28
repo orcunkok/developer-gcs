@@ -11,8 +11,8 @@ const commands = useCommandsStore()
 // IMPORTANT: fix later. Sends the command to every vehicle one by one, for debugging only.
 // It should be one swarm command, but the commands store has no "all vehicles" swarm yet,
 // and putting everyone in one group would overwrite the swarm groups the user picked.
-function all(name) {
-    for (const vehicle of Object.values(telemetry.id)) commands[name](vehicle.id)
+function all(name, ...args) {
+    for (const vehicle of Object.values(telemetry.id)) commands[name](vehicle.id, ...args)
 }
 
 const grids = [
@@ -31,6 +31,9 @@ const grids = [
         <span class="label">status bar</span>
         <button class="arm" @click="all('arm')">ARM</button>
         <button class="disarm" @click="all('disarm')">DISARM</button>
+        <!-- for testing only, remove later -->
+        <button class="takeoff" @click="all('takeoff', 10)">TAKEOFF 10</button>
+        <button class="land" @click="all('land')">LAND</button>
         <button class="edit" :class="{ active: layout.editing }" @click="layout.editing = !layout.editing">
             <PanelsLeftBottom :size="16" />
         </button>
@@ -85,7 +88,9 @@ button {
 }
 
 .arm,
-.disarm {
+.disarm,
+.takeoff,
+.land {
     padding: 0 var(--pane-padding);
 }
 
@@ -95,6 +100,14 @@ button {
 
 .disarm {
     background: var(--color-disarm-bg);
+}
+
+.takeoff {
+    background: var(--color-takeoff-bg);
+}
+
+.land {
+    background: var(--color-land-bg);
 }
 
 .grids {

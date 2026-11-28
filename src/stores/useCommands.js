@@ -6,7 +6,7 @@ import { useTelemetryStore } from './useTelemetry.js'
 // data only, no links or routing (that is the network's job)
 // mission critical: nothing here throws; each returns true when accepted, false when the vehicle or swarm is unknown or an argument is invalid
 // links act on accepted commands with command.$onAction(({ name, args, after }) => after((accepted) => …))
-// adding a command: add it to commands below (swarm gets it too), then handle it in each link (e.g. network/useMavlink.js)
+// adding a command: add it to commands below (swarm gets it too), then handle it in each link (e.g. network/usePX4.js)
 export const useCommandsStore = defineStore('commands', () => {
     const telemetry = useTelemetryStore()
 

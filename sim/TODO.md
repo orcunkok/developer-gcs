@@ -72,7 +72,6 @@ containers. Offline: hover balances at `hover_u`, roll / pitch / yaw signs corre
   told about it, as on a real vehicle with default params.
 - **Altitude in the status line is the CoM height** (0.22 m standing on the feet).
 - **`takeoff` / `land` are for debugging only**; the step 2 runner replaces them.
-- Nothing is committed yet.
 
 ## Concerns and things to improve
 

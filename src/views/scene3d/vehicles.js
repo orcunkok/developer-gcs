@@ -1,11 +1,12 @@
 import { watch, effectScope } from 'vue'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import fpvUrl from '/assets/AirLoop002.glb?url'
+import fpvUrl from '/assets/fpv.glb?url'
 import { useLayoutStore } from '../../stores/layout.js'
 import { useTelemetryStore } from '../../stores/useTelemetry.js'
 
-// model URL by vehicle type (telemetry type)
+// model URL by vehicle type (telemetry type); types without their own model use the default
+const DEFAULT_MODEL = fpvUrl
 const MODEL_BY_TYPE = { quadrotor: fpvUrl }
 const MODEL_SIZE = 0.6 // m, longest side after scaling
 const SCALE_DISTANCE = 8 // m, true size inside this camera distance, growing linearly beyond it
@@ -14,6 +15,13 @@ const MAX_SCALE = 6 // x, growth cap
 const GLTF_TO_FLU = new THREE.Quaternion().setFromRotationMatrix(
     new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)),
 )
+// telemetry poses arrive in steps (about 30-100 Hz, unevenly, some dropped) but are drawn at the screen's rate: the
+// drawn pose follows the newest one as a critically damped spring, exact per frame at any frame rate. Motion stays
+// continuous with no overshoot and no extrapolation, about 2 * POSE_TAU_MS behind
+const POSE_TAU_MS = 30
+const MAX_FRAME_MS = 100 // a longer frame (hidden tab, stall) counts as this long
+const SETTLED = 1e-4 // m, or quaternion units: closer than this, the pose is drawn exactly and frames stop
+const SNAP_DISTANCE = 10 // m; a larger jump (position reset, new origin) is drawn at once
 const FOLLOW_GLIDE_MS = 400 // ease time to the followed centroid
 const FOLLOW_DISTANCE = 6 // m, closest comfortable view of one vehicle
 const FOLLOW_SPREAD_FIT = 3 // x group radius kept between camera and centre
@@ -28,9 +36,55 @@ const glideFrom = new THREE.Vector3()
 const delta = new THREE.Vector3()
 const offset = new THREE.Vector3()
 
+// one smoothly drawn value: a group's position (Vector3) or quaternion, its spring velocity, and the newest pose
+function track(value) {
+    const keys = value.isQuaternion ? ['x', 'y', 'z', 'w'] : ['x', 'y', 'z']
+    return { value, keys, to: value.clone(), velocity: Object.fromEntries(keys.map((k) => [k, 0])), time: 0, moving: false }
+}
+
+// the newest pose, at now (ms); snap: draw it at once; false when unchanged
+function aim(t, target, now, snap) {
+    if (t.to.equals(target)) return false
+    t.to.copy(target)
+    if (t.value.isQuaternion && t.value.dot(t.to) < 0) t.to.set(-t.to.x, -t.to.y, -t.to.z, -t.to.w) // same rotation, near side
+    if (snap) {
+        t.value.copy(t.to)
+        for (const k of t.keys) t.velocity[k] = 0
+        t.moving = false
+    } else if (!t.moving) {
+        t.moving = true
+        t.time = now
+    }
+    return true
+}
+
+// draws the track at now (exact critically damped step); true while it is still moving
+function advance(t, now) {
+    if (!t.moving) return false
+    const dt = Math.min(now - t.time, MAX_FRAME_MS)
+    t.time = now
+    const w = 1 / POSE_TAU_MS
+    const decay = Math.exp(-w * dt)
+    let far = 0
+    for (const k of t.keys) {
+        const e = t.value[k] - t.to[k]
+        const step = (t.velocity[k] + w * e) * dt
+        t.value[k] = t.to[k] + (e + step) * decay
+        t.velocity[k] = (t.velocity[k] - w * step) * decay
+        far = Math.max(far, Math.abs(t.value[k] - t.to[k]), Math.abs(t.velocity[k]) * POSE_TAU_MS)
+    }
+    if (t.value.isQuaternion) t.value.normalize() // also tells three.js the rotation changed
+    if (far < SETTLED) {
+        t.value.copy(t.to)
+        for (const k of t.keys) t.velocity[k] = 0
+        t.moving = false
+    }
+    return true
+}
+
 /**
  * Vehicles in the 3D scene: models posed from telemetry, zoom scaling, and the camera follow (layout store `follow`).
- * Unchanged poses (landed, idle) are skipped, so nothing renders while vehicles are still.
+ * Poses are drawn smoothly between telemetry updates (see POSE_TAU_MS); nothing renders while vehicles are still.
  * @param {THREE.WebGLRenderer} renderer
  * @param {THREE.Scene} scene
  * @param {THREE.PerspectiveCamera} camera
@@ -42,6 +96,7 @@ export function createVehicles(renderer, scene, camera, controls, requestRender)
     const telemetry = useTelemetryStore()
     const groups = new Map() // vehicle id -> THREE.Group holding position and attitude
     const sources = new Map() // vehicle id -> { vehicle: its telemetry, scope: its watchers }
+    const motions = new Map() // vehicle id -> { position, attitude } tracks drawing the group's pose
     let following = false // a glide to the current follow target has started
     let gliding = false
     let glideStart = 0
@@ -56,8 +111,8 @@ export function createVehicles(renderer, scene, camera, controls, requestRender)
 
     // loads the model once the type is known; the model sits on the group origin, lowest point at z = 0
     function loadModel(group, type) {
-        const url = MODEL_BY_TYPE[type]
-        if (!url || group.children.length) return
+        if (!type || group.children.length) return // no model until the vehicle says what it is
+        const url = MODEL_BY_TYPE[type] ?? DEFAULT_MODEL
         if (!models.has(url)) models.set(url, loader.loadAsync(url))
         models.get(url).then(({ scene: loaded }) => {
             if (!group.parent || group.children.length) return // removed or unmounted while loading
@@ -81,6 +136,8 @@ export function createVehicles(renderer, scene, camera, controls, requestRender)
         scene.add(group)
         const scope = effectScope()
         sources.set(id, { vehicle, scope })
+        const motion = { position: track(group.position), attitude: track(group.quaternion), seen: {} } // seen: first pose drawn
+        motions.set(id, motion)
         scope.run(() => {
             watch(
                 () => vehicle.type,
@@ -92,9 +149,9 @@ export function createVehicles(renderer, scene, camera, controls, requestRender)
                 (p) => {
                     if (!p) return
                     position.set(p.y, p.x, p.z) // NEU -> ENU
-                    if (group.position.equals(position)) return
-                    group.position.copy(position)
-                    changed()
+                    const snap = !motion.seen.position || position.distanceTo(group.position) > SNAP_DISTANCE
+                    motion.seen.position = true
+                    if (aim(motion.position, position, performance.now(), snap)) changed()
                 },
                 { immediate: true },
             )
@@ -104,9 +161,9 @@ export function createVehicles(renderer, scene, camera, controls, requestRender)
                     if (!a) return
                     // NED/FRD -> ENU/FLU: yaw is measured from east, counter-clockwise; pitch flips with the body y axis
                     quaternion.setFromEuler(euler.set(a.roll, -a.pitch, Math.PI / 2 - a.yaw, 'ZYX'))
-                    if (quaternion.equals(group.quaternion)) return
-                    group.quaternion.copy(quaternion)
-                    changed()
+                    const snap = !motion.seen.attitude
+                    motion.seen.attitude = true
+                    if (aim(motion.attitude, quaternion, performance.now(), snap)) changed()
                 },
                 { immediate: true },
             )
@@ -116,6 +173,7 @@ export function createVehicles(renderer, scene, camera, controls, requestRender)
     function remove(id) {
         sources.get(id).scope.stop()
         sources.delete(id)
+        motions.delete(id)
         scene.remove(groups.get(id))
         groups.delete(id)
         changed()
@@ -205,11 +263,15 @@ export function createVehicles(renderer, scene, camera, controls, requestRender)
     )
 
     return {
-        /** per frame, before rendering: camera follow, then zoom scaling; returns true while it needs another frame */
+        /** per frame, before rendering: vehicle poses, camera follow, then zoom scaling; true while it needs another frame */
         update() {
+            const now = performance.now()
+            let moving = false
+            for (const m of motions.values()) moving = advance(m.position, now) | advance(m.attitude, now) || moving
+            if (moving) renderer.shadowMap.needsUpdate = true
             follow()
             scale()
-            return gliding
+            return gliding || moving
         },
         dispose() {
             stopVehicles()
@@ -217,6 +279,7 @@ export function createVehicles(renderer, scene, camera, controls, requestRender)
             for (const { scope } of sources.values()) scope.stop()
             for (const group of groups.values()) scene.remove(group) // also makes in-flight model loads skip their vehicle
             sources.clear()
+            motions.clear()
             groups.clear()
         },
     }

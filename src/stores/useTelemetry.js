@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 
 // one container per vehicle, everything it has in app units; each property is tracked on its own,
 // so a change wakes only readers of that vehicle's property
-// adding telemetry: add it here, then fill it in each link (e.g. network/useMavlink.js); zeros or null until the vehicle sends it
+// adding telemetry: add it here, then fill it in each link (e.g. network/usePX4.js); zeros or null until the vehicle sends it
 function createVehicle(id) {
     return shallowReactive({
         id, //unique drone id
@@ -74,7 +74,7 @@ export const useTelemetryStore = defineStore('telemetry', () => {
         return n
     }
 
-    // value is a plain value (type, arm) or a new object: changing one already written does not notify readers
+    // value is a plain value (type, is_armed) or a new object: changing one already written does not notify readers
     // repeated values wake no one; null, undefined and functions are refused
     function write(n, field, value) {
         const vehicle = get(n)

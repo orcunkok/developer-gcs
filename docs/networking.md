@@ -30,7 +30,7 @@ telemetry.id[1] = {
     state: 'takeoff',
     swarm: null,
     type: 'quadrotor',
-    arm: true,
+    is_armed: true,
     attitude: { roll, pitch, yaw },
     local: { x, y, z, vx, vy, vz },
     global: { lat, lon, alt },
@@ -38,7 +38,7 @@ telemetry.id[1] = {
     battery,
     gps,
     status,
-    link, // null until the vehicle sends them (so are type and arm)
+    link, // null until the vehicle sends them (so are type and is_armed)
 }
 ```
 
@@ -94,7 +94,7 @@ Nothing here throws; every call returns `true`/`false` (or the value) and ignore
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `telemetry.get(id)`                            | The vehicle, or `undefined`                                                                             |
 | `telemetry.add()`                              | New vehicle, returns its id (network only)                                                              |
-| `telemetry.write(id, field, value)`            | New value for an existing telemetry field: a plain value (`type`, `arm`) or a new object (network only) |
+| `telemetry.write(id, field, value)`            | New value for an existing telemetry field: a plain value (`type`, `is_armed`) or a new object (network only) |
 | `telemetry.remove(id)`                         | Vehicle leaves (network only)                                                                           |
 | `command.<name>(id, …values)`                  | Command to one vehicle                                                                                  |
 | `command.swarm.add(id, group)` / `.remove(id)` | Swarm membership; group is a whole number from 1                                                        |
@@ -105,7 +105,7 @@ Nothing here throws; every call returns `true`/`false` (or the value) and ignore
 
 ## Adding things
 
-**A telemetry field:** add it to `createVehicle`, then decode it in each link that can provide it (`MESSAGES` in `src/network/useMavlink.js`).
+**A telemetry field:** add it to `createVehicle`, then decode it in each link that can provide it (`MESSAGES` in `src/network/usePX4.js`).
 
 **A command:** add one line to `commands` in `src/stores/useCommands.js`:
 
@@ -113,7 +113,7 @@ Nothing here throws; every call returns `true`/`false` (or the value) and ignore
 hover: (n, seconds) => accept(n, 'hover', finite(seconds)),
 ```
 
-It is now `command.hover(id, s)` and `swarm.hover(group, s)`. Then encode it in each link that can carry it (`COMMANDS` in `src/network/useMavlink.js`).
+It is now `command.hover(id, s)` and `swarm.hover(group, s)`. Then encode it in each link that can carry it (`COMMANDS` in `src/network/usePX4.js`).
 
 **A protocol:** write one adapter in `src/network/`. It talks to the stores only through:
 
@@ -124,39 +124,31 @@ The adapter keeps its own map from its protocol's vehicle identity to the app id
 
 ## Connecting a vehicle
 
-Transports and the adapter are plugged together by hand (there is no connect UI yet):
+PX4 only for now. `src/network/connect.js` is the PX4 GCS link, loaded by `src/main.js` under `npm run dev:sim`:
 
 ```js
-import { useMavlink } from '../network/useMavlink.js'
-import { useUDP } from '../network/useUDP.js'
+import { usePX4 } from './usePX4.js'
+import { useUDP } from './useUDP.js'
 
-// UDP: listen on 14550 and reply to whoever sent last
-let peer
+// one UDP listener on 14550 for every vehicle; each is answered at the address it sends from
+const px4 = usePX4((bytes, peer) => udp.send(bytes, peer.host, peer.port))
 const udp = useUDP(
     { port: 14550 },
-    (bytes, host, port) => {
-        peer = { host, port }
-        mavlink.receive(bytes)
-    },
-    () => mavlink.close(),
+    (bytes, host, port) => px4.receive(bytes, { host, port }),
+    () => px4.close(),
 )
-const mavlink = useMavlink((bytes) => peer && udp.send(bytes, peer.host, peer.port))
 ```
 
-```js
-import { useMavlink } from '../network/useMavlink.js'
-import { useTCP } from '../network/useTCP.js'
+`usePX4(transmit)` returns `receive(bytes, peer)` and `close()`. `peer` is whatever the transport uses as an address; the
+adapter keeps one per MAVLink system id and passes it back to `transmit(bytes, peer)`, so commands reach the right
+vehicle when many share a port.
 
-// TCP, e.g. SITL on 5760
-const tcp = useTCP(
-    { host: '127.0.0.1', port: 5760 },
-    (bytes) => mavlink.receive(bytes),
-    () => mavlink.close(),
-)
-const mavlink = useMavlink(tcp.send)
-```
-
-Vehicles appear in `telemetry.id` with their first message and leave when the connection closes.
+- A vehicle appears with its first PX4 heartbeat (`autopilot` = PX4, component 1). Other autopilots are ignored.
+- The adapter sends a GCS heartbeat to every vehicle at 1 Hz. A vehicle silent for 3 s leaves `telemetry.id`, and it
+  comes back with its next heartbeat.
+- `takeoff(id, alt)` is metres above home; the adapter converts it to the AMSL altitude PX4 expects (home from
+  `GLOBAL_POSITION_INT`).
+- Don't run QGroundControl at the same time: it binds 14550 too.
 
 **Why a bridge:** browsers cannot open UDP/TCP sockets. `src/network/bridge.js` runs inside the Vite dev server and holds the real sockets; the page talks to it over a WebSocket. So UDP/TCP only work under `bun run dev` for now.
 

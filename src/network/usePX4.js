@@ -1,16 +1,20 @@
 import { useTelemetryStore } from '../stores/useTelemetry.js'
 import { useCommandsStore } from '../stores/useCommands.js'
 
-// MAVLink v1/v2 link: everything MAVLink lives here; the stores only see app fields and commands in app units
+// PX4 over MAVLink v1/v2: everything PX4 and MAVLink lives here; the stores only see app fields and commands in app units
+// only PX4 autopilots become vehicles; other systems on the same link are ignored
 // app local frame is NEU (x north, y east, z up); MAVLink's is NED, so z and vz flip sign here, both ways
 
 const GCS_SYSTEM = 255
 const GCS_COMPONENT = 190 // MAV_COMP_ID_MISSIONPLANNER
 const AUTOPILOT_COMPONENT = 1 // MAV_COMP_ID_AUTOPILOT1; other components (gimbal, companion) are ignored for now
+const MAV_AUTOPILOT_PX4 = 12
 const ARMED = 128 // MAV_MODE_FLAG_SAFETY_ARMED
 const POSITION_ONLY = 0b110111111000 // SET_POSITION_TARGET type_mask: ignore velocity, acceleration, yaw, yaw rate
 const MAV_FRAME_LOCAL_NED = 1
 const UINT16_MAX = 0xffff
+const HEARTBEAT_MS = 1000 // our GCS heartbeat, and how often lost vehicles are checked
+const LOST_MS = 3000 // a vehicle with no heartbeat for this long leaves telemetry
 const TYPES = {
     1: 'plane',
     2: 'quadrotor',
@@ -36,7 +40,7 @@ const MESSAGES = {
         fields: {
             // HEARTBEAT
             type: (d) => TYPES[d.getUint8(4)] ?? 'unknown',
-            arm: (d) => (d.getUint8(6) & ARMED) !== 0,
+            is_armed: (d) => (d.getUint8(6) & ARMED) !== 0,
         },
     },
     1: {
@@ -131,14 +135,26 @@ function commandLong(sys, command, ...params) {
     return [76, 152, p]
 }
 
-// app command (a commands store action) -> (sys, ...args) => [message id, CRC extra, payload DataView]
+// HEARTBEAT from us, a GCS
+function heartbeat() {
+    const p = new DataView(new ArrayBuffer(9))
+    p.setUint8(4, 6) // MAV_TYPE_GCS
+    p.setUint8(5, 8) // MAV_AUTOPILOT_INVALID
+    p.setUint8(7, 4) // MAV_STATE_ACTIVE
+    p.setUint8(8, 3) // MAVLink version
+    return [0, 50, p]
+}
+
+// app command (a commands store action) -> (sys, vehicle, ...args) => [message id, CRC extra, payload DataView]
+// vehicle is this adapter's private record of the system (home altitude, ...)
 const COMMANDS = {
     arm: (sys) => commandLong(sys, 400, 1), // MAV_CMD_COMPONENT_ARM_DISARM
     disarm: (sys) => commandLong(sys, 400, 0),
-    takeoff: (sys, alt) => commandLong(sys, 22, 0, 0, 0, 0, 0, 0, alt), // MAV_CMD_NAV_TAKEOFF
-    land: (sys) => commandLong(sys, 21), // MAV_CMD_NAV_LAND
+    // MAV_CMD_NAV_TAKEOFF: PX4 reads param7 as altitude AMSL, the app gives metres above home; NaN lets PX4 pick (MIS_TAKEOFF_ALT)
+    takeoff: (sys, v, alt) => commandLong(sys, 22, -1, 0, 0, NaN, NaN, NaN, v.home === null ? NaN : v.home + alt),
+    land: (sys) => commandLong(sys, 21, 0, 0, 0, NaN, NaN, NaN, NaN), // MAV_CMD_NAV_LAND
     rtl: (sys) => commandLong(sys, 20), // MAV_CMD_NAV_RETURN_TO_LAUNCH
-    goto: (sys, x, y, z) => {
+    goto: (sys, v, x, y, z) => {
         const p = new DataView(new ArrayBuffer(53)) // SET_POSITION_TARGET_LOCAL_NED, from NEU
         p.setFloat32(4, x, true)
         p.setFloat32(8, y, true)
@@ -162,19 +178,21 @@ function crc(buf, start, end, extra) {
     return c
 }
 
-// one MAVLink connection: transmit writes bytes to it, receive takes any chunk of the incoming byte stream
-// each MAVLink system id is mapped to an app vehicle id; nothing outside this file sees system ids
-export function useMavlink(transmit) {
+// one PX4 link: transmit(bytes, peer) writes bytes to a vehicle's address; receive(bytes, peer) takes any chunk of
+// the incoming byte stream and where it came from. peer is the transport's address, opaque here, so commands go
+// back to the address each vehicle sends from. Each PX4 system id is mapped to an app vehicle id; nothing outside
+// this file sees system ids
+export function usePX4(transmit) {
     const telemetry = useTelemetryStore()
     const commands = useCommandsStore()
-    const ids = new Map() // MAVLink system id -> app vehicle id
+    const vehicles = new Map() // MAVLink system id -> { id, peer, seen, home, posed: the simulator sets its pose }
     const systems = new Map() // app vehicle id -> MAVLink system id
     const payload = new Uint8Array(255) // reused; MAVLink 2 trims trailing zero bytes, so short payloads are zero-filled here
     const view = new DataView(payload.buffer)
     let pending = EMPTY // bytes of an incomplete frame from the last chunk
     let seq = 0
 
-    function transmitFrame([msgid, extra, p]) {
+    function transmitFrame(peer, [msgid, extra, p]) {
         const len = p.byteLength
         const frame = new Uint8Array(12 + len)
         frame.set([0xfd, len, 0, 0, seq++ & 0xff, GCS_SYSTEM, GCS_COMPONENT, msgid & 0xff, (msgid >> 8) & 0xff, msgid >> 16])
@@ -182,32 +200,55 @@ export function useMavlink(transmit) {
         const c = crc(frame, 1, 10 + len, extra)
         frame[10 + len] = c & 0xff
         frame[11 + len] = c >> 8
-        transmit(frame)
+        transmit(frame, peer)
     }
 
-    // first message from a vehicle: it appears in telemetry and its commands are sent from here on
-    function connect(sys) {
-        const id = telemetry.add()
-        ids.set(sys, id)
-        systems.set(id, sys)
-        return id
+    // first PX4 heartbeat from a system: it appears in telemetry and its commands are sent from here on
+    function connect(sys, peer) {
+        const v = { id: telemetry.add(), peer, seen: Date.now(), home: null, posed: false }
+        vehicles.set(sys, v)
+        systems.set(v.id, sys)
+        return v
     }
 
-    // commands the store accepted for this connection's vehicles; detached: lives until close(), not a component
+    function disconnect(sys) {
+        const v = vehicles.get(sys)
+        if (!v) return
+        telemetry.remove(v.id)
+        systems.delete(v.id)
+        vehicles.delete(sys)
+    }
+
+    // our heartbeat to every vehicle, so PX4 sees a GCS; a vehicle silent for LOST_MS leaves
+    const timer = setInterval(() => {
+        const now = Date.now()
+        for (const [sys, v] of vehicles) {
+            if (now - v.seen > LOST_MS) disconnect(sys)
+            else
+                try {
+                    transmitFrame(v.peer, heartbeat())
+                } catch (e) {
+                    console.error('PX4: heartbeat not sent', e)
+                }
+        }
+    }, HEARTBEAT_MS)
+
+    // commands the store accepted for this link's vehicles; detached: lives until close(), not a component
     const unsubscribe = commands.$onAction(({ name, args, after }) => {
         after((accepted) => {
             const sys = systems.get(args[0])
             const encode = COMMANDS[name]
             if (!accepted || sys === undefined || !encode) return
+            const v = vehicles.get(sys)
             try {
-                transmitFrame(encode(sys, ...args.slice(1)))
+                transmitFrame(v.peer, encode(sys, v, ...args.slice(1)))
             } catch (e) {
-                console.error(`MAVLink: ${name} to vehicle ${args[0]} not sent`, e) // never reaches the caller
+                console.error(`PX4: ${name} to vehicle ${args[0]} not sent`, e) // never reaches the caller
             }
         })
     }, true)
 
-    function receive(bytes) {
+    function receive(bytes, peer) {
         let buf = bytes
         if (pending.length) {
             buf = new Uint8Array(pending.length + bytes.length)
@@ -226,7 +267,8 @@ export function useMavlink(transmit) {
             const len = buf[i + 1]
             const size = header + len + 2 + (v2 && buf[i + 2] & 1 ? 13 : 0) // signed frames carry a 13 byte signature
             if (buf.length - i < size) break
-            const message = MESSAGES[v2 ? buf[i + 7] | (buf[i + 8] << 8) | (buf[i + 9] << 16) : buf[i + 5]]
+            const msgid = v2 ? buf[i + 7] | (buf[i + 8] << 8) | (buf[i + 9] << 16) : buf[i + 5]
+            const message = MESSAGES[msgid]
             if (!message) {
                 i += size
                 continue
@@ -238,24 +280,46 @@ export function useMavlink(transmit) {
             } // corrupt or a false start: resync
             if (buf[i + (v2 ? 6 : 4)] === AUTOPILOT_COMPONENT) {
                 const sys = buf[i + (v2 ? 5 : 3)]
-                const id = ids.get(sys) ?? connect(sys)
                 payload.set(buf.subarray(i + header, end))
                 payload.fill(0, len, message.len)
-                const fields = message.fields
-                for (let j = 0; j < fields.length; j++) telemetry.write(id, fields[j][0], fields[j][1](view))
+                let v = vehicles.get(sys)
+                if (msgid === 0) {
+                    // only a PX4 heartbeat makes or keeps a vehicle
+                    if (view.getUint8(5) !== MAV_AUTOPILOT_PX4) v = undefined
+                    else {
+                        v ??= connect(sys, peer)
+                        v.seen = Date.now()
+                        v.peer = peer
+                    }
+                }
+                if (v && !(v.posed && (msgid === 30 || msgid === 32))) {
+                    // a posed vehicle's ATTITUDE and LOCAL_POSITION_NED come from the simulator instead
+                    if (msgid === 33) v.home = (view.getInt32(12, true) - view.getInt32(16, true)) / 1e3 // alt - relative_alt: home AMSL
+                    const fields = message.fields
+                    for (let j = 0; j < fields.length; j++) telemetry.write(v.id, fields[j][0], fields[j][1](view))
+                }
             }
             i += size
         }
         pending = i < buf.length ? buf.slice(i) : EMPTY
     }
 
-    // the connection is gone: its vehicles leave telemetry and no more commands are sent
+    // the link is gone: its vehicles leave telemetry, and no more commands or heartbeats are sent
     function close() {
+        clearInterval(timer)
         unsubscribe()
-        for (const id of ids.values()) telemetry.remove(id)
-        ids.clear()
-        systems.clear()
+        for (const sys of [...vehicles.keys()]) disconnect(sys)
     }
 
-    return { receive, close }
+    // simulation only: the simulator's true pose for system sys ({ local, attitude } in telemetry's shape) replaces
+    // PX4's estimate of it, as Gazebo draws its physics, not PX4; the rest of the vehicle's telemetry stays PX4's
+    function pose(sys, { local, attitude }) {
+        const v = vehicles.get(sys)
+        if (!v) return // PX4 not heard yet
+        v.posed = true
+        telemetry.write(v.id, 'local', local)
+        telemetry.write(v.id, 'attitude', attitude)
+    }
+
+    return { receive, pose, close }
 }

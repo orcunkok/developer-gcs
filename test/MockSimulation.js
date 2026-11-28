@@ -1,5 +1,5 @@
 // Test link: simulated drones that use our stores exactly like a real link.
-// The physics are NED like a real autopilot; like useMavlink.js, z and vz flip sign here so the stores only see NEU.
+// The physics are NED like a real autopilot; like usePX4.js, z and vz flip sign here so the stores only see NEU.
 // Telemetry goes into the telemetry store; commands come from the commands store.
 // Drive it from the browser console (gcs, swarm) or the dev server terminal (npm run dev:test).
 import { create, step } from './MockFPV.js'
@@ -43,7 +43,7 @@ setInterval(() => {
 
 // --- Commands store -> simulation --------------------------------------------
 
-// Every command the store accepts, like a real link (see src/network/useMavlink.js).
+// Every command the store accepts, like a real link (see src/network/usePX4.js).
 // A swarm command arrives once per member. `true` keeps the listener for the whole session.
 command.$onAction(({ name, args, after }) => {
     after((accepted) => {
