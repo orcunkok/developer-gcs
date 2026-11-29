@@ -17,6 +17,7 @@
     --color-disarm-bg: #c9f0d2;
     --color-takeoff-bg: #c9dcff;
     --color-land-bg: #ffe8b8;
+
     --color-menu-bg: #d0e8ff;
     --color-edit-bg: #e8d5ff;
     --color-grid-picker-bg: #fde2f3;
@@ -53,14 +54,6 @@
     --icon-btn-inset: 8px;
     --icon-btn-radius: 4px;
     --pane-padding: 8px;
-    --drone-list-width: 12vw; /* two boxes and the gap between them */
-    --drone-height: 7vh;
-    --drone-gap: 1.2vmin;
-    --drone-width: calc((var(--drone-list-width) - var(--drone-gap)) / 2);
-    --drone-padding: 0.8vmin;
-    --drone-icon-size: 1.1vmin;
-    --drone-font-size: 0.95vmin; /* readouts: font scales with the box so the text always fits */
-    --drone-readout-gap: 0.3vmin;
 }
 
 *,

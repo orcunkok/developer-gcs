@@ -10,11 +10,12 @@ const GCS_COMPONENT = 190 // MAV_COMP_ID_MISSIONPLANNER
 const AUTOPILOT_COMPONENT = 1 // MAV_COMP_ID_AUTOPILOT1; other components (gimbal, companion) are ignored for now
 const MAV_AUTOPILOT_PX4 = 12
 const ARMED = 128 // MAV_MODE_FLAG_SAFETY_ARMED
+const CUSTOM_MODE = 1 // MAV_MODE_FLAG_CUSTOM_MODE_ENABLED: custom_mode holds PX4's main and sub mode
 const POSITION_ONLY = 0b110111111000 // SET_POSITION_TARGET type_mask: ignore velocity, acceleration, yaw, yaw rate
 const MAV_FRAME_LOCAL_NED = 1
 const UINT16_MAX = 0xffff
 const HEARTBEAT_MS = 1000 // our GCS heartbeat, and how often lost vehicles are checked
-const LOST_MS = 3000 // a vehicle with no heartbeat for this long leaves telemetry
+const LOST_MS = 3000 // a vehicle with no heartbeat for this long is disconnected (it stays in telemetry)
 const TYPES = {
     1: 'plane',
     2: 'quadrotor',
@@ -27,6 +28,29 @@ const TYPES = {
     21: 'vtol',
     22: 'vtol',
 } // MAV_TYPE
+// PX4 custom_mode: main mode in byte 2, sub mode in byte 3 (px4_custom_mode.h); names as QGroundControl shows them
+const MAIN_MODES = { 1: 'Manual', 2: 'Altitude', 3: 'Position', 5: 'Acro', 6: 'Offboard', 7: 'Stabilized', 8: 'Rattitude' }
+const AUTO = 4
+const AUTO_MODES = {
+    1: 'Ready',
+    2: 'Takeoff',
+    3: 'Hold',
+    4: 'Mission',
+    5: 'Return',
+    6: 'Land',
+    8: 'Follow Me',
+    9: 'Precision Land',
+    10: 'VTOL Takeoff',
+}
+const UNKNOWN_MODE = { name: 'Unknown', auto: null }
+// { name, auto }: auto for PX4's auto modes (the vehicle flies itself), false for its main modes
+function px4Mode(d) {
+    if (!(d.getUint8(6) & CUSTOM_MODE)) return UNKNOWN_MODE
+    const main = d.getUint8(2)
+    const auto = main === AUTO
+    const name = auto ? AUTO_MODES[d.getUint8(3)] : MAIN_MODES[main]
+    return name ? { name, auto } : UNKNOWN_MODE
+}
 const EMPTY = new Uint8Array(0)
 
 // v * scale, or null when v is the protocol's "unknown" value
@@ -41,6 +65,8 @@ const MESSAGES = {
             // HEARTBEAT
             type: (d) => TYPES[d.getUint8(4)] ?? 'unknown',
             is_armed: (d) => (d.getUint8(6) & ARMED) !== 0,
+            mode: px4Mode,
+            connected: () => true, // a heartbeat: the vehicle is here; the heartbeat timer clears it
         },
     },
     1: {
@@ -219,11 +245,12 @@ export function usePX4(transmit) {
         vehicles.delete(sys)
     }
 
-    // our heartbeat to every vehicle, so PX4 sees a GCS; a vehicle silent for LOST_MS leaves
+    // our heartbeat to every vehicle, so PX4 sees a GCS; a vehicle silent for LOST_MS is disconnected but stays, so the
+    // GCS shows it lost; its next heartbeat connects it again under the same id
     const timer = setInterval(() => {
         const now = Date.now()
-        for (const [sys, v] of vehicles) {
-            if (now - v.seen > LOST_MS) disconnect(sys)
+        for (const v of vehicles.values()) {
+            if (now - v.seen > LOST_MS) telemetry.write(v.id, 'connected', false)
             else
                 try {
                     transmitFrame(v.peer, heartbeat())
@@ -317,6 +344,7 @@ export function usePX4(transmit) {
         const v = vehicles.get(sys)
         if (!v) return // PX4 not heard yet
         v.posed = true
+        telemetry.write(v.id, 'sim', true)
         telemetry.write(v.id, 'local', local)
         telemetry.write(v.id, 'attitude', attitude)
     }

@@ -1,6 +1,8 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
+import '@fontsource/roboto/400.css' // drone box readouts
+import '@fontsource/roboto/700.css' // drone box id and mode
 import './style.css'
 import App from './App.vue'
 

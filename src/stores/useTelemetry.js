@@ -12,6 +12,10 @@ function createVehicle(id) {
         swarm: null, // swarm group number, null when in none
         type: null, // ('quadrotor', 'plane', … 'unknown')
         is_armed: null, // (bool)
+        sim: false, // (bool) simulated, not a real vehicle: set once the sim's true pose arrives for it (npm run dev:sim)
+        connected: false, // (bool) the link hears the vehicle; false once it goes silent (it stays listed)
+        mode: null, // flight mode: name as the autopilot's GCS shows it ('Stabilized', 'Hold', … 'Unknown'), auto (bool:
+        // the vehicle flies itself, as in Hold or Mission; false for pilot modes; null when unknown)
 
         attitude: {
             roll: 0,

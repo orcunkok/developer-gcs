@@ -31,6 +31,9 @@ telemetry.id[1] = {
     swarm: null,
     type: 'quadrotor',
     is_armed: true,
+    connected: true, // the link hears it; false once silent (it stays listed)
+    sim: false, // simulated, not a real vehicle: true once the sim's true pose arrives for it
+    mode: { name: 'Hold', auto: true }, // flight mode as the autopilot's GCS names it; auto: the vehicle flies itself
     attitude: { roll, pitch, yaw },
     local: { x, y, z, vx, vy, vz },
     global: { lat, lon, alt },

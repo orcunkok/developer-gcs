@@ -24,6 +24,7 @@ let demoTimer = 0
 function sendHeartbeat(id, drone) {
     telemetry.write(id, 'type', 'quadrotor')
     telemetry.write(id, 'is_armed', drone.armed)
+    telemetry.write(id, 'connected', true)
 }
 
 function sendPose(id, drone) {
