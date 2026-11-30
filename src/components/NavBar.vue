@@ -4,7 +4,7 @@ import { useLayoutStore } from '../stores/layout.js'
 const layout = useLayoutStore()
 
 // each item opens its popup panel
-const items = ['settings', 'frames', 'simulation', 'analyze', 'logs']
+const items = ['settings', 'frames', 'simulation', 'calibration', 'analyze', 'logs']
 
 function open(item) {
     layout.navPanel = item
