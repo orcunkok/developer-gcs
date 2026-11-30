@@ -6,9 +6,18 @@ import { serve } from './px4.js'
 import { apiLink } from './api.js'
 
 const SIM_PORT = 4560
+const SPAWN_SPACING = 1 // m between neighbouring vehicles
 const TABLE_MS = 1000 // the terminal table's refresh
 const POSE_MIN_MS = 10 // poses come every 20 ms of sim time; this caps a faster-than-real-time sim at 100 Hz without
 // dropping real-time ones, which arrive a little early or late
+
+// vehicle n's spawn point [north, east] (m): squares grow shell by shell from the origin, so vehicles 0..k²-1 always
+// fill a k×k grid (4 -> 2×2, 9 -> 3×3) whatever order they were created in
+function spawn(n) {
+    const k = Math.floor(Math.sqrt(n)) // shell: the side of the square already full
+    const r = n - k * k // place in the shell: down its new column, then along its new row
+    return (r <= k ? [k, r] : [r - k - 1, k]).map((v) => v * SPAWN_SPACING)
+}
 
 const { count, vehicle, speed } = workerData
 const vehicles = [] // index n is PX4 instance n
@@ -25,7 +34,7 @@ function create(from, count) {
             sent = now
             parentPort.postMessage({ pose: { sys: n + 1, ...pose } })
         }
-        vehicles[n] = { label, link: serve(SIM_PORT + n, vehicle, label, speed, onPose), api: apiLink(n, label) }
+        vehicles[n] = { label, link: serve(SIM_PORT + n, vehicle, label, speed, onPose, spawn(n)), api: apiLink(n, label) }
     }
 }
 

@@ -23,14 +23,15 @@ const HEARTBEAT_EVERY = 250
 const i16 = (x) => Math.max(-32767, Math.min(32767, Math.round(x)))
 
 // listen for PX4 on port; label names the vehicle in the terminal; speed 1 = real time, 0 = as fast as lockstep allows;
-// onPose({ local, attitude }) gets the true pose every 20 ms of sim time, for the GCS scene (as Gazebo's scene broadcaster)
-export function serve(port, vehicle, label, speed, onPose) {
+// onPose({ local, attitude }) gets the true pose every 20 ms of sim time, for the GCS scene (as Gazebo's scene broadcaster);
+// spawn: [north, east] (m) from home where the vehicle starts, every time PX4 connects
+export function serve(port, vehicle, label, speed, onPose, spawn = [0, 0]) {
     let current = null
     const server = net.createServer((socket) => {
         socket.setNoDelay(true)
         console.log(`${label}: PX4 connected from ${socket.remoteAddress}:${socket.remotePort}`)
         current?.close()
-        current = session(socket, vehicle, label, speed, onPose)
+        current = session(socket, vehicle, label, speed, onPose, spawn)
     })
     server.on('error', (err) => console.log(`${label}: tcp ${port}: ${err.message}`))
     server.listen(port, '0.0.0.0', () => console.log(`${label}: waiting for PX4 on tcp 0.0.0.0:${port}`))
@@ -43,11 +44,13 @@ export function serve(port, vehicle, label, speed, onPose) {
     }
 }
 
-function session(socket, vehicle, label, speed, onPose) {
+function session(socket, vehicle, label, speed, onPose, [north, east]) {
     const m = physics.model(vehicle, HOME.lat)
     const sens = sensors(vehicle.params, m, DT)
     const frame = sender(1, 25) // MAV_COMP_ID_USER1, as dronstein
     let y = physics.initial(m)
+    y[physics.P] = north
+    y[physics.P + 1] = east
     const rest = y[physics.P + 2] // resting height (NED z) on the feet: the pose's z = 0
     let last = physics.deriv(y, [], false, m)
     let gps = sens.gps([y[0], y[1], y[2]], [0, 0, 0])
@@ -57,7 +60,7 @@ function session(socket, vehicle, label, speed, onPose) {
     let waiter = null
     let closed = false
     let k = 0
-    // the true pose in telemetry's shape: local NEU (m, m/s) from the resting spot, attitude roll, pitch, yaw (rad)
+    // the true pose in telemetry's shape: local NEU (m, m/s) from home at resting height, attitude roll, pitch, yaw (rad)
     function pose() {
         const [w, x, yy, z] = y.subarray(physics.Q, physics.Q + 4)
         return {
@@ -220,7 +223,7 @@ function session(socket, vehicle, label, speed, onPose) {
         const rate = ((k - shown.k) * DT * 1000) / Math.max(1, now - shown.wall)
         const late = controls ? k - shown.k - (controls - shown.controls) : 0 // steps PX4's controls didn't arrive in time for
         shown = { wall: now, k, controls }
-        const { x, y: east, z, vx, vy, vz } = pose().local // the GCS's local NEU, from the resting spot
+        const { x, y: east, z, vx, vy, vz } = pose().local // the GCS's local NEU, from home at resting height
         return { t: k * DT, rate, armed, late, x, y: east, z, speed: Math.hypot(vx, vy, vz) }
     }
 
