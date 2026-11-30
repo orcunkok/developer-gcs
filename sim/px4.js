@@ -2,7 +2,7 @@
 // client. Every 4 ms of sim time: HIL_SENSOR out (its time_usec is PX4's clock), HIL_ACTUATOR_CONTROLS back, physics
 // steps 4 ms. Each PX4 connection gets a fresh vehicle on the ground.
 import net from 'node:net'
-import { sender, parser } from './mavlink.js'
+import { sender, parser } from '../src/network/mavlink.js'
 import * as physics from './physics.js'
 import { sensors, nedToLla, HOME } from './sensors.js'
 

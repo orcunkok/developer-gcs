@@ -305,7 +305,7 @@ The fit later uses every run of that vehicle, not just the last one. `sim/logs/`
 | `sim/physics.js` | state, model, RK4 |
 | `sim/sensors.js` | IMU, baro, mag, GPS |
 | `sim/px4.js` | the HIL lockstep server |
-| `sim/mavlink.js` | encode / decode of the HIL and offboard messages; its own CRC, kept separate from the GCS's codec so the sim stands alone for testing and debugging; merged into `src/network/` later |
+| `src/network/mavlink.js` | MAVLink framing, CRC and the message table, shared with the GCS's PX4 link; it imports no stores or browser APIs, so the sim still runs and tests on its own |
 | `sim/calibrate.js` | modes, steps, prediction, fence, runner, logs |
 | `sim/vehicles/x500.json` | Holybro X500 V2 defaults |
 

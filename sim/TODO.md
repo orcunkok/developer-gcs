@@ -24,7 +24,8 @@ Build order from `sim.md`. Each step is approved before it starts.
 - [ ] **Later**
   - [ ] normal (outdoor) flight, then fast (FPV) flight
   - [ ] read rotor geometry from PX4's `CA_ROTOR*` parameters instead of the vehicle file
-  - [ ] merge `sim/mavlink.js` into `src/network/`, and show sim vehicles in the GCS UI
+  - [x] merge `sim/mavlink.js` into `src/network/mavlink.js`, shared with `usePX4.js` (2026-11-30)
+  - [ ] show sim vehicles in the GCS UI
   - [ ] ArduPilot
 
 ## Step 1: fly in the sim (done, 2026-11-20)
@@ -42,6 +43,7 @@ Build order from `sim.md`. Each step is approved before it starts.
 - `sim/sensors.js`: IMU noise, bias walk and vibration; ISA baro; fixed-field mag; GPS Gauss–Markov drift with delay.
   Ported from dronstein `sensors.py`.
 - `sim/mavlink.js`: MAVLink 2 framing, parser and CRC of its own (not shared with the GCS, so the sim stands alone).
+  Since merged into `src/network/mavlink.js`, which both use.
 - `sim/vehicles/x500.json`: hand-set Holybro X500 V2 defaults.
 - `package.json` (`dev:sim`), `vite.config.js` (sim plugin in sim mode).
 - Terminal: `status`, `takeoff [vehicle] [alt]`, `land [vehicle]`.

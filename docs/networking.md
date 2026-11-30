@@ -114,7 +114,7 @@ Nothing here throws; every call returns `true`/`false` (or the value) and ignore
 
 ## Adding things
 
-**A telemetry field:** add it to `createVehicle`, then decode it in each link that can provide it (`MESSAGES` in `src/network/usePX4.js`).
+**A telemetry field:** add it to `createVehicle`, then decode it in each link that can provide it (`MESSAGES` in `src/network/usePX4.js`). A MAVLink message that isn't decoded yet also needs its id, CRC extra and length in `MSG` in `src/network/mavlink.js`.
 
 **A command:** add one line to `commands` in `src/stores/useCommands.js`:
 
@@ -122,7 +122,7 @@ Nothing here throws; every call returns `true`/`false` (or the value) and ignore
 hover: (n, seconds) => accept(n, 'hover', finite(seconds)),
 ```
 
-It is now `command.hover(id, s)` and `swarm.hover(group, s)`. Then encode it in each link that can carry it (`COMMANDS` in `src/network/usePX4.js`).
+It is now `command.hover(id, s)` and `swarm.hover(group, s)`. Then encode it in each link that can carry it (`COMMANDS` in `src/network/usePX4.js`; a new MAVLink message goes in `MSG` in `src/network/mavlink.js`).
 
 **A protocol:** write one adapter in `src/network/`. It talks to the stores only through:
 

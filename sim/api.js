@@ -2,7 +2,7 @@
 // above 9 all push to 14549 (PX4's px4-rc.mavlink, so the ports never reach the GCS's 14550): one socket per port,
 // datagrams handed to the link of their system id
 import dgram from 'node:dgram'
-import { sender, parser } from './mavlink.js'
+import { sender, parser } from '../src/network/mavlink.js'
 import { HOME } from './sensors.js'
 
 const API_PUSH_PORT = 14540

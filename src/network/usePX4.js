@@ -1,7 +1,8 @@
 import { useTelemetryStore } from '../stores/useTelemetry.js'
 import { useCommandsStore } from '../stores/useCommands.js'
+import { MSG, sender, parser } from './mavlink.js'
 
-// PX4 over MAVLink v1/v2: everything PX4 and MAVLink lives here; the stores only see app fields and commands in app units
+// PX4 over MAVLink v1/v2 (framing and CRC in mavlink.js): everything PX4 lives here; the stores only see app fields and commands in app units
 // only PX4 autopilots become vehicles; other systems on the same link are ignored
 // app local frame is NEU (x north, y east, z up); MAVLink's is NED, so z and vz flip sign here, both ways
 
@@ -13,7 +14,6 @@ const ARMED = 128 // MAV_MODE_FLAG_SAFETY_ARMED
 const CUSTOM_MODE = 1 // MAV_MODE_FLAG_CUSTOM_MODE_ENABLED: custom_mode holds PX4's main and sub mode
 const MAV_FRAME_GLOBAL = 0 // lat, lon, altitude AMSL
 const EARTH_RADIUS = 6371000 // m, PX4's CONSTANTS_RADIUS_OF_EARTH
-const GPS_GLOBAL_ORIGIN = 49
 const UINT16_MAX = 0xffff
 const HEARTBEAT_MS = 1000 // our GCS heartbeat, and how often lost vehicles are checked
 const LOST_MS = 3000 // a vehicle with no heartbeat for this long is disconnected (it stays in telemetry)
@@ -52,129 +52,95 @@ function px4Mode(d) {
     const name = auto ? AUTO_MODES[d.getUint8(3)] : MAIN_MODES[main]
     return name ? { name, auto } : UNKNOWN_MODE
 }
-const EMPTY = new Uint8Array(0)
 
 // v * scale, or null when v is the protocol's "unknown" value
 const known = (v, unknown, scale) => (v === unknown ? null : v * scale)
 
-// message id -> CRC extra, payload length and the app fields it fills; decode(view) reads fields in wire order (largest type first)
+// message name -> the app fields it fills; decode(view) reads fields in wire order (largest type first)
 const MESSAGES = {
-    0: {
-        crc: 50,
-        len: 9,
-        fields: {
-            // HEARTBEAT
-            type: (d) => TYPES[d.getUint8(4)] ?? 'unknown',
-            is_armed: (d) => (d.getUint8(6) & ARMED) !== 0,
-            mode: px4Mode,
-            connected: () => true, // a heartbeat: the vehicle is here; the heartbeat timer clears it
-        },
+    HEARTBEAT: {
+        type: (d) => TYPES[d.getUint8(4)] ?? 'unknown',
+        is_armed: (d) => (d.getUint8(6) & ARMED) !== 0,
+        mode: px4Mode,
+        connected: () => true, // a heartbeat: the vehicle is here; the heartbeat timer clears it
     },
-    1: {
-        crc: 124,
-        len: 31,
-        fields: {
-            // SYS_STATUS
-            battery: (d) => ({
-                voltage: known(d.getUint16(14, true), UINT16_MAX, 1e-3),
-                current: known(d.getInt16(16, true), -1, 1e-2),
-                remaining: known(d.getInt8(30), -1, 1),
-            }),
-            status: (d) => ({ load: d.getUint16(12, true) / 10, dropRate: d.getUint16(18, true) / 100 }),
-        },
+    SYS_STATUS: {
+        battery: (d) => ({
+            voltage: known(d.getUint16(14, true), UINT16_MAX, 1e-3),
+            current: known(d.getInt16(16, true), -1, 1e-2),
+            remaining: known(d.getInt8(30), -1, 1),
+        }),
+        status: (d) => ({ load: d.getUint16(12, true) / 10, dropRate: d.getUint16(18, true) / 100 }),
     },
-    24: {
-        crc: 24,
-        len: 30,
-        fields: {
-            // GPS_RAW_INT
-            gps: (d) => ({
-                fixType: d.getUint8(28),
-                satellites: d.getUint8(29),
-                hdop: known(d.getUint16(20, true), UINT16_MAX, 1e-2),
-                vdop: known(d.getUint16(22, true), UINT16_MAX, 1e-2),
-            }),
-        },
+    GPS_RAW_INT: {
+        gps: (d) => ({
+            fixType: d.getUint8(28),
+            satellites: d.getUint8(29),
+            hdop: known(d.getUint16(20, true), UINT16_MAX, 1e-2),
+            vdop: known(d.getUint16(22, true), UINT16_MAX, 1e-2),
+        }),
     },
-    30: {
-        crc: 39,
-        len: 28,
-        fields: {
-            // ATTITUDE
-            attitude: (d) => ({ roll: d.getFloat32(4, true), pitch: d.getFloat32(8, true), yaw: d.getFloat32(12, true) }),
-        },
+    ATTITUDE: {
+        attitude: (d) => ({ roll: d.getFloat32(4, true), pitch: d.getFloat32(8, true), yaw: d.getFloat32(12, true) }),
     },
-    32: {
-        crc: 185,
-        len: 28,
-        fields: {
-            // LOCAL_POSITION_NED, to NEU
-            local: (d) => ({
-                x: d.getFloat32(4, true),
-                y: d.getFloat32(8, true),
-                z: -d.getFloat32(12, true),
-                vx: d.getFloat32(16, true),
-                vy: d.getFloat32(20, true),
-                vz: -d.getFloat32(24, true),
-            }),
-        },
+    // to NEU
+    LOCAL_POSITION_NED: {
+        local: (d) => ({
+            x: d.getFloat32(4, true),
+            y: d.getFloat32(8, true),
+            z: -d.getFloat32(12, true),
+            vx: d.getFloat32(16, true),
+            vy: d.getFloat32(20, true),
+            vz: -d.getFloat32(24, true),
+        }),
     },
-    33: {
-        crc: 104,
-        len: 28,
-        fields: {
-            // GLOBAL_POSITION_INT
-            global: (d) => ({ lat: d.getInt32(4, true) / 1e7, lon: d.getInt32(8, true) / 1e7, alt: d.getInt32(12, true) / 1e3 }), // alt MSL
-        },
+    GLOBAL_POSITION_INT: {
+        global: (d) => ({ lat: d.getInt32(4, true) / 1e7, lon: d.getInt32(8, true) / 1e7, alt: d.getInt32(12, true) / 1e3 }), // alt MSL
     },
-    74: {
-        crc: 20,
-        len: 20,
-        fields: {
-            // VFR_HUD
-            velocity: (d) => ({ airspeed: d.getFloat32(0, true), groundspeed: d.getFloat32(4, true), climb: d.getFloat32(12, true) }),
-        },
+    VFR_HUD: {
+        velocity: (d) => ({ airspeed: d.getFloat32(0, true), groundspeed: d.getFloat32(4, true), climb: d.getFloat32(12, true) }),
     },
-    [GPS_GLOBAL_ORIGIN]: { crc: 39, len: 12, fields: {} }, // the local frame's origin: kept by the link (v.origin), not telemetry
-    109: {
-        crc: 185,
-        len: 9,
-        fields: {
-            // RADIO_STATUS
-            link: (d) => ({
-                rxErrors: d.getUint16(0, true),
-                rssi: d.getUint8(4),
-                remRssi: d.getUint8(5),
-                noise: d.getUint8(7),
-                remNoise: d.getUint8(8),
-            }),
-        },
+    GPS_GLOBAL_ORIGIN: {}, // the local frame's origin: kept by the link (v.origin), not telemetry
+    RADIO_STATUS: {
+        link: (d) => ({
+            rxErrors: d.getUint16(0, true),
+            rssi: d.getUint8(4),
+            remRssi: d.getUint8(5),
+            noise: d.getUint8(7),
+            remNoise: d.getUint8(8),
+        }),
     },
 }
-for (const m of Object.values(MESSAGES)) m.fields = Object.entries(m.fields) // plain loop per frame
+for (const name in MESSAGES) MESSAGES[name] = Object.entries(MESSAGES[name]) // plain loop per frame
 
 // COMMAND_LONG to the autopilot of system sys; params fill param1..param7 in order
 function commandLong(sys, command, ...params) {
-    const p = new DataView(new ArrayBuffer(33))
-    for (let i = 0; i < params.length; i++) p.setFloat32(i * 4, params[i], true)
-    p.setUint16(28, command, true)
-    p.setUint8(30, sys)
-    p.setUint8(31, AUTOPILOT_COMPONENT)
-    return [76, 152, p]
+    return [
+        'COMMAND_LONG',
+        (p) => {
+            for (let i = 0; i < params.length; i++) p.setFloat32(i * 4, params[i], true)
+            p.setUint16(28, command, true)
+            p.setUint8(30, sys)
+            p.setUint8(31, AUTOPILOT_COMPONENT)
+        },
+    ]
 }
 
 // COMMAND_INT to the autopilot of system sys: params fill param1..param4, then x, y (whole numbers) and z in frame
 function commandInt(sys, command, frame, params, x, y, z) {
-    const p = new DataView(new ArrayBuffer(35))
-    for (let i = 0; i < params.length; i++) p.setFloat32(i * 4, params[i], true)
-    p.setInt32(16, x, true)
-    p.setInt32(20, y, true)
-    p.setFloat32(24, z, true)
-    p.setUint16(28, command, true)
-    p.setUint8(30, sys)
-    p.setUint8(31, AUTOPILOT_COMPONENT)
-    p.setUint8(32, frame)
-    return [75, 158, p]
+    return [
+        'COMMAND_INT',
+        (p) => {
+            for (let i = 0; i < params.length; i++) p.setFloat32(i * 4, params[i], true)
+            p.setInt32(16, x, true)
+            p.setInt32(20, y, true)
+            p.setFloat32(24, z, true)
+            p.setUint16(28, command, true)
+            p.setUint8(30, sys)
+            p.setUint8(31, AUTOPILOT_COMPONENT)
+            p.setUint8(32, frame)
+        },
+    ]
 }
 
 // local NEU metres -> { lat, lon } (deg) around origin, by PX4's own projection (azimuthal equidistant, MapProjection),
@@ -194,15 +160,18 @@ function localToGlobal(origin, x, y) {
 
 // HEARTBEAT from us, a GCS
 function heartbeat() {
-    const p = new DataView(new ArrayBuffer(9))
-    p.setUint8(4, 6) // MAV_TYPE_GCS
-    p.setUint8(5, 8) // MAV_AUTOPILOT_INVALID
-    p.setUint8(7, 4) // MAV_STATE_ACTIVE
-    p.setUint8(8, 3) // MAVLink version
-    return [0, 50, p]
+    return [
+        'HEARTBEAT',
+        (p) => {
+            p.setUint8(4, 6) // MAV_TYPE_GCS
+            p.setUint8(5, 8) // MAV_AUTOPILOT_INVALID
+            p.setUint8(7, 4) // MAV_STATE_ACTIVE
+            p.setUint8(8, 3) // MAVLink version
+        },
+    ]
 }
 
-// app command (a commands store action) -> (sys, vehicle, ...args) => [message id, CRC extra, payload DataView]
+// app command (a commands store action) -> (sys, vehicle, ...args) => [message name, fill(view)]
 // vehicle is this adapter's private record of the system (home altitude, ...)
 const COMMANDS = {
     arm: (sys) => commandLong(sys, 400, 1), // MAV_CMD_COMPONENT_ARM_DISARM
@@ -235,17 +204,6 @@ const COMMANDS = {
     },
 }
 
-// CRC-16/MCRF4XX (X.25) over buf[start, end), then the message's CRC extra
-function crc(buf, start, end, extra) {
-    let c = 0xffff
-    for (let i = start; i <= end; i++) {
-        let t = (i < end ? buf[i] : extra) ^ (c & 0xff)
-        t = (t ^ (t << 4)) & 0xff
-        c = ((c >> 8) ^ (t << 8) ^ (t << 3) ^ (t >> 4)) & 0xffff
-    }
-    return c
-}
-
 // one PX4 link: transmit(bytes, peer) writes bytes to a vehicle's address; receive(bytes, peer) takes any chunk of
 // the incoming byte stream and where it came from. peer is the transport's address, opaque here, so commands go
 // back to the address each vehicle sends from. Each PX4 system id is mapped to an app vehicle id; nothing outside
@@ -255,21 +213,9 @@ export function usePX4(transmit) {
     const commands = useCommandsStore()
     const vehicles = new Map() // MAVLink system id -> { id, peer, seen, home, origin: local frame's, posed: the simulator sets its pose }
     const systems = new Map() // app vehicle id -> MAVLink system id
-    const payload = new Uint8Array(255) // reused; MAVLink 2 trims trailing zero bytes, so short payloads are zero-filled here
-    const view = new DataView(payload.buffer)
-    let pending = EMPTY // bytes of an incomplete frame from the last chunk
-    let seq = 0
+    const frame = sender(GCS_SYSTEM, GCS_COMPONENT)
 
-    function transmitFrame(peer, [msgid, extra, p]) {
-        const len = p.byteLength
-        const frame = new Uint8Array(12 + len)
-        frame.set([0xfd, len, 0, 0, seq++ & 0xff, GCS_SYSTEM, GCS_COMPONENT, msgid & 0xff, (msgid >> 8) & 0xff, msgid >> 16])
-        frame.set(new Uint8Array(p.buffer), 10)
-        const c = crc(frame, 1, 10 + len, extra)
-        frame[10 + len] = c & 0xff
-        frame[11 + len] = c >> 8
-        transmit(frame, peer)
-    }
+    const transmitFrame = (peer, [name, fill]) => transmit(frame(name, fill), peer)
 
     // first PX4 heartbeat from a system: it appears in telemetry and its commands are sent from here on
     function connect(sys, peer) {
@@ -297,7 +243,7 @@ export function usePX4(transmit) {
                 try {
                     transmitFrame(v.peer, heartbeat())
                     // MAV_CMD_REQUEST_MESSAGE for the local origin, until it comes (goto needs it)
-                    if (!v.origin) transmitFrame(v.peer, commandLong(sys, 512, GPS_GLOBAL_ORIGIN))
+                    if (!v.origin) transmitFrame(v.peer, commandLong(sys, 512, MSG.GPS_GLOBAL_ORIGIN[0]))
                 } catch (e) {
                     console.error('PX4: heartbeat not sent', e)
                 }
@@ -312,8 +258,8 @@ export function usePX4(transmit) {
             if (!accepted || sys === undefined || !encode) return
             const v = vehicles.get(sys)
             try {
-                const frame = encode(sys, v, ...args.slice(1))
-                if (frame) transmitFrame(v.peer, frame)
+                const message = encode(sys, v, ...args.slice(1))
+                if (message) transmitFrame(v.peer, message)
                 else console.warn(`PX4: ${name} to vehicle ${args[0]} not sent: no local origin from PX4 yet`)
             } catch (e) {
                 console.error(`PX4: ${name} to vehicle ${args[0]} not sent`, e) // never reaches the caller
@@ -321,67 +267,25 @@ export function usePX4(transmit) {
         })
     }, true)
 
-    function receive(bytes, peer) {
-        let buf = bytes
-        if (pending.length) {
-            buf = new Uint8Array(pending.length + bytes.length)
-            buf.set(pending)
-            buf.set(bytes, pending.length)
+    // incoming frames from this link's vehicles' autopilots; other components and messages are skipped
+    const receive = parser((name, view, sys, comp, peer) => {
+        const fields = MESSAGES[name]
+        if (!fields || comp !== AUTOPILOT_COMPONENT) return
+        let v = vehicles.get(sys)
+        if (name === 'HEARTBEAT') {
+            // only a PX4 heartbeat makes or keeps a vehicle
+            if (view.getUint8(5) !== MAV_AUTOPILOT_PX4) return
+            v ??= connect(sys, peer)
+            v.seen = Date.now()
+            v.peer = peer
         }
-        let i = 0
-        while (i < buf.length) {
-            const v2 = buf[i] === 0xfd
-            if (!v2 && buf[i] !== 0xfe) {
-                i++
-                continue
-            } // not a frame start
-            const header = v2 ? 10 : 6
-            if (buf.length - i < header) break
-            const len = buf[i + 1]
-            const size = header + len + 2 + (v2 && buf[i + 2] & 1 ? 13 : 0) // signed frames carry a 13 byte signature
-            if (buf.length - i < size) break
-            const msgid = v2 ? buf[i + 7] | (buf[i + 8] << 8) | (buf[i + 9] << 16) : buf[i + 5]
-            const message = MESSAGES[msgid]
-            if (!message) {
-                i += size
-                continue
-            } // not decoded here
-            const end = i + header + len
-            if (crc(buf, i + 1, end, message.crc) !== (buf[end] | (buf[end + 1] << 8))) {
-                i++
-                continue
-            } // corrupt or a false start: resync
-            if (buf[i + (v2 ? 6 : 4)] === AUTOPILOT_COMPONENT) {
-                const sys = buf[i + (v2 ? 5 : 3)]
-                payload.set(buf.subarray(i + header, end))
-                payload.fill(0, len, message.len)
-                let v = vehicles.get(sys)
-                if (msgid === 0) {
-                    // only a PX4 heartbeat makes or keeps a vehicle
-                    if (view.getUint8(5) !== MAV_AUTOPILOT_PX4) v = undefined
-                    else {
-                        v ??= connect(sys, peer)
-                        v.seen = Date.now()
-                        v.peer = peer
-                    }
-                }
-                if (v && !(v.posed && (msgid === 30 || msgid === 32))) {
-                    // a posed vehicle's ATTITUDE and LOCAL_POSITION_NED come from the simulator instead
-                    if (msgid === 33) v.home = (view.getInt32(12, true) - view.getInt32(16, true)) / 1e3 // alt - relative_alt: home AMSL
-                    if (msgid === GPS_GLOBAL_ORIGIN)
-                        v.origin = {
-                            lat: view.getInt32(0, true) / 1e7,
-                            lon: view.getInt32(4, true) / 1e7,
-                            alt: view.getInt32(8, true) / 1e3,
-                        }
-                    const fields = message.fields
-                    for (let j = 0; j < fields.length; j++) telemetry.write(v.id, fields[j][0], fields[j][1](view))
-                }
-            }
-            i += size
-        }
-        pending = i < buf.length ? buf.slice(i) : EMPTY
-    }
+        // a posed vehicle's ATTITUDE and LOCAL_POSITION_NED come from the simulator instead
+        if (!v || (v.posed && (name === 'ATTITUDE' || name === 'LOCAL_POSITION_NED'))) return
+        if (name === 'GLOBAL_POSITION_INT') v.home = (view.getInt32(12, true) - view.getInt32(16, true)) / 1e3 // alt - relative_alt: home AMSL
+        if (name === 'GPS_GLOBAL_ORIGIN')
+            v.origin = { lat: view.getInt32(0, true) / 1e7, lon: view.getInt32(4, true) / 1e7, alt: view.getInt32(8, true) / 1e3 }
+        for (let j = 0; j < fields.length; j++) telemetry.write(v.id, fields[j][0], fields[j][1](view))
+    })
 
     // the link is gone: its vehicles leave telemetry, and no more commands or heartbeats are sent
     function close() {
