@@ -13,6 +13,7 @@ const BUILD = `git -C ~/dev/tiny-sitl archive px4 | DOCKER_BUILDKIT=0 docker bui
 const SIM_PORT = 4560
 const GCS_PORT = 18570
 const API_PORT = 14580
+const MAX_VEHICLES = 20 // per create, so a typo can't start hundreds of containers
 const HELP = 'sim commands: takeoff [vehicle] [alt m] | land [vehicle]'
 
 const container = (n) => `gcs-sim-px4-${n}`
@@ -60,19 +61,40 @@ async function startPx4(n, label) {
     )
 }
 
-// PX4 containers in the background, so a slow Docker never holds up the dev server; removed when it exits
-async function startContainers(count, name) {
-    if (!(await docker(['info'])).ok) return console.log('sim: Docker is not running: start Docker Desktop, or run with SIM_PX4=none')
-    if (!(await docker(['image', 'inspect', IMAGE])).ok) return console.log(`sim: image ${IMAGE} missing, build it with:\n  ${BUILD}`)
-    const names = Array.from({ length: count }, (_, n) => container(n))
-    // containers go when the dev server does; Ctrl-C alone would skip 'exit'
-    process.once('exit', () => {
-        try {
-            execFileSync('docker', ['rm', '-f', ...names], { stdio: 'ignore' })
-        } catch {}
-    })
-    for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => process.exit(130))
-    await Promise.all(names.map((_, n) => startPx4(n, `${name} ${n + 1}`)))
+// containers that are running or starting, removed when the dev server exits; Ctrl-C alone would skip 'exit'
+const live = new Set()
+process.once('exit', () => {
+    if (!live.size) return
+    try {
+        execFileSync('docker', ['rm', '-f', ...live], { stdio: 'ignore' })
+    } catch {}
+})
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => process.exit(130))
+
+// Docker running and the image built; checked once per dev server, true or false
+let ready = null
+function dockerReady() {
+    ready ??= (async () => {
+        if (!(await docker(['info'])).ok) return console.log('sim: Docker is not running: start Docker Desktop, or run with SIM_PX4=none'), false
+        if (!(await docker(['image', 'inspect', IMAGE])).ok) return console.log(`sim: image ${IMAGE} missing, build it with:\n  ${BUILD}`), false
+        return true
+    })()
+    return ready
+}
+
+// PX4 containers from, from + 1, … from + count - 1, in the background, so a slow Docker never holds up the dev server
+async function startContainers(from, count, name) {
+    if (!(await dockerReady())) return
+    const ns = Array.from({ length: count }, (_, i) => from + i)
+    for (const n of ns) live.add(container(n))
+    await Promise.all(ns.map((n) => startPx4(n, `${name} ${n + 1}`)))
+}
+
+async function removeContainers() {
+    if (!live.size) return
+    const names = [...live]
+    live.clear()
+    await docker(['rm', '-f', ...names])
 }
 
 export default function sim() {
@@ -81,7 +103,7 @@ export default function sim() {
         apply: 'serve',
         // returns at once: the page is served while the containers start and the sim runs on its own thread
         configureServer(server) {
-            const count = Math.max(1, +(process.env.SIM_VEHICLES ?? 1))
+            const count = Math.max(0, Math.floor(+(process.env.SIM_VEHICLES ?? 1)) || 0)
             const name = process.env.SIM_VEHICLE ?? 'x500'
             const docked = (process.env.SIM_PX4 ?? 'docker') === 'docker'
             const speed = +(process.env.SIM_SPEED ?? 1)
@@ -92,7 +114,55 @@ export default function sim() {
             sim.on('message', ({ pose, rows }) => (pose ? server.ws.send('sim:pose', pose) : rows && table.draw(rows)))
             sim.on('error', (err) => console.log(`sim: stopped: ${err.stack}`))
 
-            if (docked) startContainers(count, vehicle.name)
+            // the page's simulation panel and restart button (src/stores/useSim.js): create, delete all, restart.
+            // One at a time, so a restart's container removal never races the containers it starts again
+            const state = { count, busy: false }
+            const publish = () => server.ws.send('sim:state', state)
+            let queue = Promise.resolve()
+            function run(op) {
+                state.busy = true
+                publish()
+                queue = queue.then(op).finally(() => {
+                    state.busy = false
+                    publish()
+                })
+            }
+            function create(k) {
+                const from = state.count
+                state.count += k
+                sim.postMessage({ cmd: 'create', from, count: k })
+                console.log(`sim: created ${k} ${vehicle.name}, ${state.count} in all`)
+                return docked && startContainers(from, k, vehicle.name)
+            }
+            // the page drops their drone boxes once PX4 is gone, so no late heartbeat brings one back as lost
+            async function clear() {
+                const systems = Array.from({ length: state.count }, (_, n) => n + 1) // PX4 system id: instance + 1
+                sim.postMessage({ cmd: 'clear' })
+                state.count = 0
+                await removeContainers()
+                server.ws.send('sim:removed', { systems })
+            }
+            server.ws.on('sim:hello', (_, client) => client.send('sim:state', state))
+            server.ws.on('sim:create', ({ count: k }) => {
+                k = Math.min(MAX_VEHICLES, Math.floor(+k))
+                if (k > 0) run(() => create(k))
+            })
+            server.ws.on('sim:clear', () =>
+                run(async () => {
+                    await clear()
+                    console.log('sim: deleted all vehicles')
+                }),
+            )
+            server.ws.on('sim:restart', () =>
+                run(async () => {
+                    const k = state.count
+                    await clear()
+                    console.log(`sim: restarting ${k} ${vehicle.name}`)
+                    if (k) await create(k)
+                }),
+            )
+
+            if (docked) startContainers(0, count, vehicle.name)
             else console.log(`sim: SIM_PX4=none, point PX4's simulator_mavlink at this machine, tcp ${SIM_PORT}+N`)
             console.log(HELP)
 

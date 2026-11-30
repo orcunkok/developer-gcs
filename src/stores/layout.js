@@ -11,6 +11,7 @@ export const useLayoutStore = defineStore(
         const rightPaneOpen = ref(false)
         const bottomStripOpen = ref(false)
         const navbarOpen = ref(false)
+        const navPanel = ref(null) // navbar item whose popup panel is open
         const grid = ref('1x1')
         const cells = ref(['map'])
         const editing = ref(false) // picking the grid and the view in each cell
@@ -36,7 +37,7 @@ export const useLayoutStore = defineStore(
             cells.value = next
         }
 
-        return { leftPaneOpen, rightPaneOpen, bottomStripOpen, navbarOpen, grid, cells, editing, follow, selectGrid, assignView }
+        return { leftPaneOpen, rightPaneOpen, bottomStripOpen, navbarOpen, navPanel, grid, cells, editing, follow, selectGrid, assignView }
     },
     { persist: { pick: ['leftPaneOpen', 'rightPaneOpen', 'bottomStripOpen', 'grid', 'cells'] } },
 )

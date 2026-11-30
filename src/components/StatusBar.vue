@@ -1,11 +1,13 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { Menu, PanelsLeftBottom, Square, Columns2, Grid2x2, ChevronDown } from 'lucide-vue-next'
+import { Menu, RotateCcw, PanelsLeftBottom, Square, Columns2, Grid2x2, ChevronDown } from 'lucide-vue-next'
 import { useLayoutStore } from '../stores/layout.js'
 import { useCommandsStore } from '../stores/useCommands.js'
+import { useSimStore } from '../stores/useSim.js'
 
 const layout = useLayoutStore()
 const commands = useCommandsStore()
+const sim = useSimStore()
 
 // mode switch: a dropdown of flight modes, each a command to the selected vehicles; a click outside closes it
 const MODES = [
@@ -39,6 +41,15 @@ const grids = [
     <header class="status-bar">
         <button class="menu" :class="{ active: layout.navbarOpen }" @click="layout.navbarOpen = !layout.navbarOpen">
             <Menu :size="16" />
+        </button>
+        <!-- restarts every sim vehicle; disabled outside npm run dev:sim, with none, or while one is running -->
+        <button
+            class="restart"
+            title="Restart simulation"
+            :disabled="!sim.available || !sim.count || sim.busy"
+            @click="sim.restart()"
+        >
+            <RotateCcw :size="16" />
         </button>
         <!-- label for debugging only -->
         <span class="label">status bar</span>
@@ -95,6 +106,7 @@ button:disabled {
 }
 
 .menu,
+.restart,
 .edit,
 .grid {
     width: var(--topbar-height);
@@ -108,6 +120,10 @@ button:disabled {
 .menu {
     margin-right: auto;
     background: var(--color-menu-bg);
+}
+
+.restart {
+    background: var(--color-restart-bg);
 }
 
 .edit {

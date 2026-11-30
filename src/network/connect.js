@@ -19,3 +19,5 @@ const udp = useUDP(
 // npm run dev:sim: the sim sends each vehicle's true pose over Vite's dev WebSocket (sim/index.js); it replaces PX4's
 // estimate in telemetry, so the scene draws the physics, as Gazebo does
 import.meta.hot?.on('sim:pose', ({ sys, ...pose }) => px4.pose(sys, pose))
+// vehicles the sim deleted (delete all, restart) are gone, not lost: drop them instead of showing them disconnected
+import.meta.hot?.on('sim:removed', ({ systems }) => systems.forEach(px4.remove))

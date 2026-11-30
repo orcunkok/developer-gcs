@@ -3,14 +3,19 @@ import { useLayoutStore } from '../stores/layout.js'
 
 const layout = useLayoutStore()
 
-// items do nothing yet, for debugging only
-const items = ['settings', 'frames', 'logs']
+// each item opens its popup panel
+const items = ['settings', 'frames', 'simulation', 'analyze', 'logs']
+
+function open(item) {
+    layout.navPanel = item
+    layout.navbarOpen = false
+}
 </script>
 
 <template>
     <div v-if="layout.navbarOpen" class="backdrop" @click="layout.navbarOpen = false">
         <nav class="navbar" @click.stop>
-            <button v-for="item in items" :key="item" class="item">{{ item }}</button>
+            <button v-for="item in items" :key="item" class="item" @click="open(item)">{{ item }}</button>
         </nav>
     </div>
 </template>

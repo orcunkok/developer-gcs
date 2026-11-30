@@ -401,5 +401,5 @@ export function usePX4(transmit) {
         telemetry.write(v.id, 'attitude', attitude)
     }
 
-    return { receive, pose, close }
+    return { receive, pose, remove: disconnect, close }
 }

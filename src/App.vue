@@ -3,6 +3,7 @@ import { onMounted, onUnmounted } from 'vue'
 import StatusBar from './components/StatusBar.vue'
 import LeftPane from './components/LeftPane.vue'
 import NavBar from './components/NavBar.vue'
+import NavPanel from './components/NavPanel.vue'
 import PrimaryDisplay from './components/PrimaryDisplay.vue'
 import RightPane from './components/RightPane.vue'
 import BottomStrip from './components/BottomStrip.vue'
@@ -19,7 +20,10 @@ function onKeydown(e) {
         e.preventDefault()
         layout[pane] = !layout[pane]
     }
-    if (e.key === 'Escape') layout.navbarOpen = layout.editing = false
+    if (e.key === 'Escape') {
+        layout.navbarOpen = layout.editing = false
+        layout.navPanel = null
+    }
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown))
@@ -36,6 +40,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         <RightPane v-if="layout.rightPaneOpen" />
         <BottomStrip v-if="layout.bottomStripOpen" />
     </div>
+    <NavPanel v-if="layout.navPanel" />
 </template>
 
 <style scoped>

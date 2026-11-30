@@ -11,11 +11,16 @@
     --color-right-pane-bg: #b0e0e6;
     --color-bottom-strip-bg: #fffacd;
     --color-navbar-bg: #ffe8cc;
+    --color-nav-panel-bg: #fff4e6;
+    --color-backdrop: rgba(0, 0, 0, 0.3);
 
     /* ── Control Colors (flat blocks, one per control, until the real design) ── */
     --color-arm-bg: #ffc9c9;
     --color-disarm-bg: #c9f0d2;
     --color-mode-switch-bg: #c9dcff;
+    --color-restart-bg: #ffd8a8;
+    --color-create-bg: #c9f0d2;
+    --color-delete-bg: #ffc9c9;
 
     --color-menu-bg: #d0e8ff;
     --color-edit-bg: #e8d5ff;
