@@ -11,8 +11,9 @@ const AUTOPILOT_COMPONENT = 1 // MAV_COMP_ID_AUTOPILOT1; other components (gimba
 const MAV_AUTOPILOT_PX4 = 12
 const ARMED = 128 // MAV_MODE_FLAG_SAFETY_ARMED
 const CUSTOM_MODE = 1 // MAV_MODE_FLAG_CUSTOM_MODE_ENABLED: custom_mode holds PX4's main and sub mode
-const POSITION_ONLY = 0b110111111000 // SET_POSITION_TARGET type_mask: ignore velocity, acceleration, yaw, yaw rate
-const MAV_FRAME_LOCAL_NED = 1
+const MAV_FRAME_GLOBAL = 0 // lat, lon, altitude AMSL
+const EARTH_RADIUS = 6371000 // m, PX4's CONSTANTS_RADIUS_OF_EARTH
+const GPS_GLOBAL_ORIGIN = 49
 const UINT16_MAX = 0xffff
 const HEARTBEAT_MS = 1000 // our GCS heartbeat, and how often lost vehicles are checked
 const LOST_MS = 3000 // a vehicle with no heartbeat for this long is disconnected (it stays in telemetry)
@@ -134,6 +135,7 @@ const MESSAGES = {
             velocity: (d) => ({ airspeed: d.getFloat32(0, true), groundspeed: d.getFloat32(4, true), climb: d.getFloat32(12, true) }),
         },
     },
+    [GPS_GLOBAL_ORIGIN]: { crc: 39, len: 12, fields: {} }, // the local frame's origin: kept by the link (v.origin), not telemetry
     109: {
         crc: 185,
         len: 9,
@@ -161,6 +163,35 @@ function commandLong(sys, command, ...params) {
     return [76, 152, p]
 }
 
+// COMMAND_INT to the autopilot of system sys: params fill param1..param4, then x, y (whole numbers) and z in frame
+function commandInt(sys, command, frame, params, x, y, z) {
+    const p = new DataView(new ArrayBuffer(35))
+    for (let i = 0; i < params.length; i++) p.setFloat32(i * 4, params[i], true)
+    p.setInt32(16, x, true)
+    p.setInt32(20, y, true)
+    p.setFloat32(24, z, true)
+    p.setUint16(28, command, true)
+    p.setUint8(30, sys)
+    p.setUint8(31, AUTOPILOT_COMPONENT)
+    p.setUint8(32, frame)
+    return [75, 158, p]
+}
+
+// local NEU metres -> { lat, lon } (deg) around origin, by PX4's own projection (azimuthal equidistant, MapProjection),
+// so a local point lands exactly where PX4's local frame puts it
+function localToGlobal(origin, x, y) {
+    const lat0 = (origin.lat * Math.PI) / 180
+    const lon0 = (origin.lon * Math.PI) / 180
+    const xr = x / EARTH_RADIUS
+    const yr = y / EARTH_RADIUS
+    const c = Math.hypot(xr, yr)
+    if (c === 0) return { lat: origin.lat, lon: origin.lon }
+    const [sinC, cosC] = [Math.sin(c), Math.cos(c)]
+    const lat = Math.asin(cosC * Math.sin(lat0) + (xr * sinC * Math.cos(lat0)) / c)
+    const lon = lon0 + Math.atan2(yr * sinC, c * Math.cos(lat0) * cosC - xr * Math.sin(lat0) * sinC)
+    return { lat: (lat * 180) / Math.PI, lon: (lon * 180) / Math.PI }
+}
+
 // HEARTBEAT from us, a GCS
 function heartbeat() {
     const p = new DataView(new ArrayBuffer(9))
@@ -180,16 +211,27 @@ const COMMANDS = {
     takeoff: (sys, v, alt) => commandLong(sys, 22, -1, 0, 0, NaN, NaN, NaN, v.home === null ? NaN : v.home + alt),
     land: (sys) => commandLong(sys, 21, 0, 0, 0, NaN, NaN, NaN, NaN), // MAV_CMD_NAV_LAND
     rtl: (sys) => commandLong(sys, 20), // MAV_CMD_NAV_RETURN_TO_LAUNCH
+    // flight modes: MAV_CMD_DO_SET_MODE, base mode says custom_mode is set, then PX4's main and sub mode
+    stabilized: (sys) => commandLong(sys, 176, CUSTOM_MODE, 7),
+    altitude: (sys) => commandLong(sys, 176, CUSTOM_MODE, 2),
+    position: (sys) => commandLong(sys, 176, CUSTOM_MODE, 3),
+    hold: (sys) => commandLong(sys, 176, CUSTOM_MODE, AUTO, 3),
+    // MAV_CMD_DO_REPOSITION: PX4 flies there and holds (its Hold mode, the flag switches to it), no Offboard stream; the
+    // local point goes to lat/lon around PX4's local origin, as COMMAND_INT so lat/lon keep 1e-7 degrees; null (not sent)
+    // until PX4 has told us the origin
     goto: (sys, v, x, y, z) => {
-        const p = new DataView(new ArrayBuffer(53)) // SET_POSITION_TARGET_LOCAL_NED, from NEU
-        p.setFloat32(4, x, true)
-        p.setFloat32(8, y, true)
-        p.setFloat32(12, -z, true)
-        p.setUint16(48, POSITION_ONLY, true)
-        p.setUint8(50, sys)
-        p.setUint8(51, AUTOPILOT_COMPONENT)
-        p.setUint8(52, MAV_FRAME_LOCAL_NED)
-        return [84, 143, p]
+        if (!v.origin) return null
+        const { lat, lon } = localToGlobal(v.origin, x, y)
+        const CHANGE_MODE = 1 // MAV_DO_REPOSITION_FLAGS_CHANGE_MODE
+        return commandInt(
+            sys,
+            192,
+            MAV_FRAME_GLOBAL,
+            [-1, CHANGE_MODE, 0, NaN],
+            Math.round(lat * 1e7),
+            Math.round(lon * 1e7),
+            v.origin.alt + z,
+        )
     },
 }
 
@@ -211,7 +253,7 @@ function crc(buf, start, end, extra) {
 export function usePX4(transmit) {
     const telemetry = useTelemetryStore()
     const commands = useCommandsStore()
-    const vehicles = new Map() // MAVLink system id -> { id, peer, seen, home, posed: the simulator sets its pose }
+    const vehicles = new Map() // MAVLink system id -> { id, peer, seen, home, origin: local frame's, posed: the simulator sets its pose }
     const systems = new Map() // app vehicle id -> MAVLink system id
     const payload = new Uint8Array(255) // reused; MAVLink 2 trims trailing zero bytes, so short payloads are zero-filled here
     const view = new DataView(payload.buffer)
@@ -231,7 +273,7 @@ export function usePX4(transmit) {
 
     // first PX4 heartbeat from a system: it appears in telemetry and its commands are sent from here on
     function connect(sys, peer) {
-        const v = { id: telemetry.add(), peer, seen: Date.now(), home: null, posed: false }
+        const v = { id: telemetry.add(), peer, seen: Date.now(), home: null, origin: null, posed: false }
         vehicles.set(sys, v)
         systems.set(v.id, sys)
         return v
@@ -249,11 +291,13 @@ export function usePX4(transmit) {
     // GCS shows it lost; its next heartbeat connects it again under the same id
     const timer = setInterval(() => {
         const now = Date.now()
-        for (const v of vehicles.values()) {
+        for (const [sys, v] of vehicles) {
             if (now - v.seen > LOST_MS) telemetry.write(v.id, 'connected', false)
             else
                 try {
                     transmitFrame(v.peer, heartbeat())
+                    // MAV_CMD_REQUEST_MESSAGE for the local origin, until it comes (goto needs it)
+                    if (!v.origin) transmitFrame(v.peer, commandLong(sys, 512, GPS_GLOBAL_ORIGIN))
                 } catch (e) {
                     console.error('PX4: heartbeat not sent', e)
                 }
@@ -268,7 +312,9 @@ export function usePX4(transmit) {
             if (!accepted || sys === undefined || !encode) return
             const v = vehicles.get(sys)
             try {
-                transmitFrame(v.peer, encode(sys, v, ...args.slice(1)))
+                const frame = encode(sys, v, ...args.slice(1))
+                if (frame) transmitFrame(v.peer, frame)
+                else console.warn(`PX4: ${name} to vehicle ${args[0]} not sent: no local origin from PX4 yet`)
             } catch (e) {
                 console.error(`PX4: ${name} to vehicle ${args[0]} not sent`, e) // never reaches the caller
             }
@@ -322,6 +368,12 @@ export function usePX4(transmit) {
                 if (v && !(v.posed && (msgid === 30 || msgid === 32))) {
                     // a posed vehicle's ATTITUDE and LOCAL_POSITION_NED come from the simulator instead
                     if (msgid === 33) v.home = (view.getInt32(12, true) - view.getInt32(16, true)) / 1e3 // alt - relative_alt: home AMSL
+                    if (msgid === GPS_GLOBAL_ORIGIN)
+                        v.origin = {
+                            lat: view.getInt32(0, true) / 1e7,
+                            lon: view.getInt32(4, true) / 1e7,
+                            alt: view.getInt32(8, true) / 1e3,
+                        }
                     const fields = message.fields
                     for (let j = 0; j < fields.length; j++) telemetry.write(v.id, fields[j][0], fields[j][1](view))
                 }

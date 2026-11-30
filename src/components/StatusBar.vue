@@ -1,18 +1,31 @@
 <script setup>
-import { Menu, PanelsLeftBottom, Square, Columns2, Grid2x2 } from 'lucide-vue-next'
+import { ref, watch } from 'vue'
+import { Menu, PanelsLeftBottom, Square, Columns2, Grid2x2, ChevronDown } from 'lucide-vue-next'
 import { useLayoutStore } from '../stores/layout.js'
-import { useTelemetryStore } from '../stores/useTelemetry.js'
 import { useCommandsStore } from '../stores/useCommands.js'
 
 const layout = useLayoutStore()
-const telemetry = useTelemetryStore()
 const commands = useCommandsStore()
 
-// IMPORTANT: fix later. Sends the command to every vehicle one by one, for debugging only.
-// It should be one swarm command, but the commands store has no "all vehicles" swarm yet,
-// and putting everyone in one group would overwrite the swarm groups the user picked.
-function all(name, ...args) {
-    for (const vehicle of Object.values(telemetry.id)) commands[name](vehicle.id, ...args)
+// mode switch: a dropdown of flight modes, each a command to the selected vehicles; a click outside closes it
+const MODES = [
+    ['Stabilized', 'stabilized'],
+    ['Altitude', 'altitude'],
+    ['Position', 'position'],
+    ['Hold', 'hold'],
+    ['Takeoff', 'takeoff', 5], // 5 m, hard-coded for now
+    ['Land', 'land'],
+    ['Return', 'rtl'],
+    ['Goto', 'goto', 20, 20, 5], // 20 m north, 20 m east, 5 m up (takeoff's height), hard-coded for now
+]
+const modeMenu = ref(null)
+const modesOpen = ref(false)
+const outside = (e) => modeMenu.value?.contains(e.target) || (modesOpen.value = false)
+watch(modesOpen, (open) => document[open ? 'addEventListener' : 'removeEventListener']('pointerdown', outside))
+
+function pickMode(command, ...args) {
+    commands.selected[command](...args)
+    modesOpen.value = false
 }
 
 const grids = [
@@ -29,11 +42,26 @@ const grids = [
         </button>
         <!-- label for debugging only -->
         <span class="label">status bar</span>
-        <button class="arm" @click="all('arm')">ARM</button>
-        <button class="disarm" @click="all('disarm')">DISARM</button>
-        <!-- for testing only, remove later -->
-        <button class="takeoff" @click="all('takeoff', 10)">TAKEOFF 10</button>
-        <button class="land" @click="all('land')">LAND</button>
+        <!-- to the selected vehicles only; disabled while none is selected -->
+        <button class="arm" :disabled="!commands.selection.size" @click="commands.selected.arm()">ARM</button>
+        <button class="disarm" :disabled="!commands.selection.size" @click="commands.selected.disarm()">DISARM</button>
+        <div ref="modeMenu" class="mode-switch">
+            <button
+                class="mode"
+                :class="{ active: modesOpen }"
+                :disabled="!commands.selection.size"
+                aria-haspopup="listbox"
+                :aria-expanded="modesOpen"
+                @click="modesOpen = !modesOpen"
+            >
+                MODE <ChevronDown :size="14" />
+            </button>
+            <ul v-if="modesOpen" class="modes" role="listbox">
+                <li v-for="[name, command, ...args] in MODES" :key="command">
+                    <button role="option" @click="pickMode(command, ...args)">{{ name }}</button>
+                </li>
+            </ul>
+        </div>
         <button class="edit" :class="{ active: layout.editing }" @click="layout.editing = !layout.editing">
             <PanelsLeftBottom :size="16" />
         </button>
@@ -59,6 +87,11 @@ button {
     color: var(--text);
     font: inherit;
     cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
 }
 
 .menu,
@@ -89,8 +122,7 @@ button {
 
 .arm,
 .disarm,
-.takeoff,
-.land {
+.mode {
     padding: 0 var(--pane-padding);
 }
 
@@ -102,12 +134,42 @@ button {
     background: var(--color-disarm-bg);
 }
 
-.takeoff {
-    background: var(--color-takeoff-bg);
+.mode-switch {
+    position: relative;
+    display: flex;
 }
 
-.land {
-    background: var(--color-land-bg);
+.mode {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--color-mode-switch-bg);
+}
+
+/* the dropdown, under the switch, above everything below the bar */
+.modes {
+    position: absolute;
+    top: var(--topbar-height);
+    left: 0;
+    z-index: 10;
+    min-width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--color-mode-switch-bg);
+    box-shadow: 0 2px 8px var(--glass-shadow);
+}
+
+.modes button {
+    width: 100%;
+    padding: 6px var(--pane-padding);
+    background: none;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.modes button:hover {
+    background: var(--color-select-active);
 }
 
 .grids {

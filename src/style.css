@@ -15,8 +15,7 @@
     /* ── Control Colors (flat blocks, one per control, until the real design) ── */
     --color-arm-bg: #ffc9c9;
     --color-disarm-bg: #c9f0d2;
-    --color-takeoff-bg: #c9dcff;
-    --color-land-bg: #ffe8b8;
+    --color-mode-switch-bg: #c9dcff;
 
     --color-menu-bg: #d0e8ff;
     --color-edit-bg: #e8d5ff;

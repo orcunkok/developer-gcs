@@ -73,6 +73,7 @@ const command = useCommandsStore()
 command.arm(1)
 command.takeoff(1, 10)
 command.goto(2, 10, 5, 8) // NEU metres: 10 m north, 5 m east, 8 m up
+command.hold(1) // flight modes: stabilized, altitude, position, hold
 
 // swarm: membership and the same commands to every member
 const { swarm } = command
@@ -81,6 +82,11 @@ swarm.add(2, 1)
 swarm.takeoff(1, 10) // every drone in swarm 1
 swarm.members(1) // [1, 2]
 swarm.remove(1) // drone 1 leaves its swarm
+
+// selected: the same commands to the drones the user tapped; none selected sends nothing
+command.select(1) // drone 1 in (again: out)
+command.selection.has(1) // true; tracked per drone, so a box reading it re-renders only for its own drone
+command.selected.takeoff(10) // every selected drone
 ```
 
 Every command returns `true` when accepted and `false` when the vehicle or swarm does not exist or an argument is invalid. Nothing throws. An accepted command becomes the vehicle's `state`.
@@ -93,16 +99,16 @@ Accepted means the store took it; delivering it is the network's job. A vehicle 
 
 Nothing here throws; every call returns `true`/`false` (or the value) and ignores invalid input.
 
-| Call                                           | Does                                                                                                    |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `telemetry.get(id)`                            | The vehicle, or `undefined`                                                                             |
-| `telemetry.add()`                              | New vehicle, returns its id (network only)                                                              |
+| Call                                           | Does                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `telemetry.get(id)`                            | The vehicle, or `undefined`                                                                                  |
+| `telemetry.add()`                              | New vehicle, returns its id (network only)                                                                   |
 | `telemetry.write(id, field, value)`            | New value for an existing telemetry field: a plain value (`type`, `is_armed`) or a new object (network only) |
-| `telemetry.remove(id)`                         | Vehicle leaves (network only)                                                                           |
-| `command.<name>(id, …values)`                  | Command to one vehicle                                                                                  |
-| `command.swarm.add(id, group)` / `.remove(id)` | Swarm membership; group is a whole number from 1                                                        |
-| `command.swarm.members(group)`                 | Ids in that swarm                                                                                       |
-| `command.swarm.<name>(group, …values)`         | Command to every member                                                                                 |
+| `telemetry.remove(id)`                         | Vehicle leaves (network only)                                                                                |
+| `command.<name>(id, …values)`                  | Command to one vehicle                                                                                       |
+| `command.swarm.add(id, group)` / `.remove(id)` | Swarm membership; group is a whole number from 1                                                             |
+| `command.swarm.members(group)`                 | Ids in that swarm                                                                                            |
+| `command.swarm.<name>(group, …values)`         | Command to every member                                                                                      |
 
 `write` refuses unknown fields, the app's own fields (`id`, `name`, `state`, `swarm`), `null`, `undefined` and functions.
 

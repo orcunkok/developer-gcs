@@ -2,8 +2,10 @@
 import { computed, onUnmounted, reactive, watch } from 'vue'
 import { ArrowUp, ArrowUpFromLine, Battery, Satellite } from 'lucide-vue-next'
 import { useTelemetryStore } from '../stores/useTelemetry.js'
+import { useCommandsStore } from '../stores/useCommands.js'
 
 const telemetry = useTelemetryStore()
+const commands = useCommandsStore() // a tap on a box toggles its vehicle in or out of the selection
 const vehicles = computed(() => Object.values(telemetry.id))
 
 const DEGREES = 180 / Math.PI
@@ -55,7 +57,14 @@ function readouts(v) {
 <template>
     <!-- the list ignores the pointer, so the map stays draggable between boxes; scrolling works over the boxes -->
     <div v-if="vehicles.length" class="drone-list" @contextmenu.prevent>
-        <button v-for="vehicle in vehicles" :key="vehicle.id" class="drone">
+        <button
+            v-for="vehicle in vehicles"
+            :key="vehicle.id"
+            class="drone"
+            :class="{ selected: commands.selection.has(vehicle.id) }"
+            :aria-pressed="commands.selection.has(vehicle.id)"
+            @click="commands.select(vehicle.id)"
+        >
             <!-- inner box 1, the header: drone id on the left, flight mode (Stabilized, Hold, …) on the right -->
             <span class="drone-header">
                 <!-- the id, and SIM to its right for a simulated vehicle -->
@@ -97,6 +106,8 @@ function readouts(v) {
     --drone-sim-font-size: calc(var(--drone-id-font-size) * 0.7124 + 2 * var(--drone-sim-overshoot) - 2 * var(--drone-sim-pad-y));
     --drone-sim-gap: 4.8px; /* id to SIM */
     --color-sim-bg: #80ed99; /* SIM's box */
+    --color-selected: #2e86ab; /* ring inside a selected box */
+    --drone-selected-width: 2px;
     --color-id: #253237; /* the drone id */
     --color-sim: var(--color-id); /* SIM's text, as the id */
     --drone-column-gap: 14.4px; /* between the two readout columns */
@@ -136,6 +147,7 @@ function readouts(v) {
     border-radius: var(--icon-btn-radius);
     background: var(--glass-fill);
     box-shadow: 0 2px 8px var(--glass-shadow);
+    touch-action: manipulation; /* a tap fires at once, no double-tap zoom wait */
     color: var(--glass-text);
     font-family: var(--font-drone);
     font-weight: bold;
@@ -143,6 +155,13 @@ function readouts(v) {
     text-align: left;
     cursor: pointer;
     pointer-events: auto;
+}
+
+/* selected: a ring inside the box, so nothing moves */
+.drone.selected {
+    box-shadow:
+        inset 0 0 0 var(--drone-selected-width) var(--color-selected),
+        0 2px 8px var(--glass-shadow);
 }
 
 /* top row: id left, mode right; --drone-header-y from the box top, --drone-header-x from its sides */

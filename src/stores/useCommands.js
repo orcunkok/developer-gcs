@@ -1,7 +1,9 @@
+import { readonly, shallowReactive, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useTelemetryStore } from './useTelemetry.js'
 
-// commands to one vehicle, e.g. command.takeoff(1, 10), and to a swarm, e.g. command.swarm.takeoff(1, 10)
+// commands to one vehicle, e.g. command.takeoff(1, 10), to a swarm, e.g. command.swarm.takeoff(1, 10), and to the
+// selected vehicles, e.g. command.selected.takeoff(10); command.select(1) toggles vehicle 1, command.selection.has(1)
 // positions are local NEU metres (x north, y east, z up), like telemetry local: goto(1, 10, 5, 8) is 8 m up
 // data only, no links or routing (that is the network's job)
 // mission critical: nothing here throws; each returns true when accepted, false when the vehicle or swarm is unknown or an argument is invalid
@@ -27,6 +29,10 @@ export const useCommandsStore = defineStore('commands', () => {
         land: (n) => accept(n, 'land'),
         rtl: (n) => accept(n, 'rtl'),
         goto: (n, x, y, z) => accept(n, 'goto', finite(x, y, z)),
+        stabilized: (n) => accept(n, 'stabilized'), // flight modes
+        altitude: (n) => accept(n, 'altitude'),
+        position: (n) => accept(n, 'position'),
+        hold: (n) => accept(n, 'hold'),
     }
 
     // ids of the vehicles in swarm group
@@ -61,6 +67,28 @@ export const useCommandsStore = defineStore('commands', () => {
             return ids.length > 0
         }
 
-    // frozen, so swarm stays a plain object and cannot be changed
-    return { ...commands, swarm: Object.freeze(swarm) }
+    // the selected vehicles (a tap on a drone box toggles one); selection.has(n) is tracked per vehicle, so a toggle wakes
+    // only that vehicle's readers; a removed vehicle leaves it, so a new one given its id is not selected
+    const picked = shallowReactive(new Set())
+    function select(n) {
+        if (!telemetry.get(n)) return false
+        if (!picked.delete(n)) picked.add(n)
+        return true
+    }
+    watch(
+        () => telemetry.id,
+        (all) => picked.forEach((n) => Object.hasOwn(all, n) || picked.delete(n)),
+    )
+
+    // every command also goes to the selected vehicles, the same way; with none selected it sends nothing (false)
+    const selected = {}
+    for (const name in commands)
+        selected[name] = (...args) => {
+            const ids = [...picked]
+            for (const n of ids) if (!useCommandsStore()[name](n, ...args)) return false
+            return ids.length > 0
+        }
+
+    // frozen, so swarm and selected stay plain objects and cannot be changed
+    return { ...commands, select, selection: readonly(picked), swarm: Object.freeze(swarm), selected: Object.freeze(selected) }
 })
