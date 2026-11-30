@@ -19,7 +19,6 @@ const BARO_EVERY = 5
 const TRUTH_EVERY = 5
 const GPS_EVERY = 25
 const HEARTBEAT_EVERY = 250
-const STATUS_MS = 5000
 
 const i16 = (x) => Math.max(-32767, Math.min(32767, Math.round(x)))
 
@@ -36,7 +35,7 @@ export function serve(port, vehicle, label, speed, onPose) {
     server.on('error', (err) => console.log(`${label}: tcp ${port}: ${err.message}`))
     server.listen(port, '0.0.0.0', () => console.log(`${label}: waiting for PX4 on tcp 0.0.0.0:${port}`))
     return {
-        status: () => current?.status() ?? `${label}: no PX4 connected`,
+        row: () => current?.row() ?? null, // null: no PX4 connected
         close() {
             current?.close()
             server.close()
@@ -78,7 +77,7 @@ function session(socket, vehicle, label, speed, onPose) {
         }
     }
     const delay = Array.from({ length: Math.round(vehicle.params.actuator_delay / DT) }, () => new Array(m.count).fill(0))
-    let shown = { wall: Date.now(), k: 0, steps: 0, controls: 0 }
+    let shown = { wall: Date.now(), k: 0, controls: 0 } // at the last row(), for its rate and late
 
     const receive = parser((name, view) => {
         if (name !== 'HIL_ACTUATOR_CONTROLS') return
@@ -212,32 +211,23 @@ function session(socket, vehicle, label, speed, onPose) {
                 nextWall = Math.max(nextWall + (DT * 1000) / pace, Date.now() - 100)
                 await sleep(nextWall - Date.now())
             } else if (k % 50 === 0) await sleep(0) // let the dev server breathe
-            if (Date.now() - shown.wall >= STATUS_MS) printStatus()
         }
     }
 
-    function line(rate, late) {
-        const n = [...y.subarray(physics.N, physics.N + m.count)]
-        return (
-            `${label}: t=${(k * DT).toFixed(1).padStart(7)} s  ${rate === null ? '' : `${rate.toFixed(2)}x  `}alt=${(-y[2]).toFixed(2).padStart(6)} m  ` +
-            `u=[${u.map((x) => x.toFixed(2)).join(' ')}]  n=[${n.map((x) => x.toFixed(2)).join(' ')}]  ` +
-            `${armed ? 'armed' : 'disarmed'}  ${last.volts.toFixed(2)} V ${last.amps.toFixed(1)} A` +
-            (late > 0 ? `  late ${late}` : '')
-        )
-    }
-
-    function printStatus() {
+    // the session's row for the terminal table; rate (sim time per wall time) and late over the time since the last row
+    function row() {
         const now = Date.now()
-        const rate = ((k - shown.k) * DT * 1000) / (now - shown.wall)
+        const rate = ((k - shown.k) * DT * 1000) / Math.max(1, now - shown.wall)
         const late = controls ? k - shown.k - (controls - shown.controls) : 0 // steps PX4's controls didn't arrive in time for
-        console.log(line(rate, late))
         shown = { wall: now, k, controls }
+        const { x, y: east, z, vx, vy, vz } = pose().local // the GCS's local NEU, from the resting spot
+        return { t: k * DT, rate, armed, late, x, y: east, z, speed: Math.hypot(vx, vy, vz) }
     }
 
     run().catch((err) => console.log(`${label}: sim stopped: ${err.stack}`))
 
     return {
-        status: () => line(null, 0),
+        row,
         close() {
             closed = true
             socket.destroy()

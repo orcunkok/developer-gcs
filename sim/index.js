@@ -6,13 +6,14 @@ import { execFile, execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { Worker } from 'node:worker_threads'
+import { liveTable } from './table.js'
 
 const IMAGE = 'px4-x500/px4' // tiny-sitl, px4 branch: external physics
 const BUILD = `git -C ~/dev/tiny-sitl archive px4 | DOCKER_BUILDKIT=0 docker build -t ${IMAGE} -`
 const SIM_PORT = 4560
 const GCS_PORT = 18570
 const API_PORT = 14580
-const HELP = 'sim commands: status | takeoff [vehicle] [alt m] | land [vehicle]'
+const HELP = 'sim commands: takeoff [vehicle] [alt m] | land [vehicle]'
 
 const container = (n) => `gcs-sim-px4-${n}`
 
@@ -87,7 +88,8 @@ export default function sim() {
             const vehicle = JSON.parse(readFileSync(new URL(`./vehicles/${name}.json`, import.meta.url), 'utf8'))
 
             const sim = new Worker(new URL('./worker.js', import.meta.url), { workerData: { count, vehicle, speed } })
-            sim.on('message', ({ pose }) => pose && server.ws.send('sim:pose', pose))
+            const table = liveTable()
+            sim.on('message', ({ pose, rows }) => (pose ? server.ws.send('sim:pose', pose) : rows && table.draw(rows)))
             sim.on('error', (err) => console.log(`sim: stopped: ${err.stack}`))
 
             if (docked) startContainers(count, vehicle.name)
@@ -96,15 +98,17 @@ export default function sim() {
 
             const terminal = createInterface({ input: process.stdin })
             terminal.on('line', (line) => {
+                table.typed()
                 const [cmd = '', ...args] = line.trim().split(/\s+/)
                 if (cmd.length < 2) return // empty, or one of Vite's own single-letter shortcuts
-                if (['status', 'takeoff', 'land'].includes(cmd)) sim.postMessage({ cmd, vehicle: +args[0] || 1, alt: +args[1] || 2.5 })
+                if (['takeoff', 'land'].includes(cmd)) sim.postMessage({ cmd, vehicle: +args[0] || 1, alt: +args[1] || 2.5 })
                 else console.log(HELP)
             })
 
             // Vite restarts (config change) close the server: free the ports so the next start can bind them
             server.httpServer?.on('close', () => {
                 terminal.close()
+                table.close()
                 sim.postMessage({ cmd: 'close' })
             })
         },
