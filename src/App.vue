@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, watch } from 'vue'
 import StatusBar from './components/StatusBar.vue'
 import LeftPane from './components/LeftPane.vue'
 import NavBar from './components/NavBar.vue'
@@ -8,8 +8,16 @@ import PrimaryDisplay from './components/PrimaryDisplay.vue'
 import RightPane from './components/RightPane.vue'
 import BottomStrip from './components/BottomStrip.vue'
 import { useLayoutStore } from './stores/layout.js'
+import { useCommandsStore } from './stores/useCommands.js'
 
 const layout = useLayoutStore()
+const commands = useCommandsStore()
+
+// the 3D camera follows the selected drones; none selected is the free camera
+watch(
+    () => [...commands.selection],
+    (ids) => (layout.follow = ids),
+)
 
 // ctrl + key toggles a pane
 const PANE_KEYS = { ',': 'leftPaneOpen', '.': 'bottomStripOpen', '/': 'rightPaneOpen' }
