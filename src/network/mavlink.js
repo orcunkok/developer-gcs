@@ -80,14 +80,12 @@ export function parser(onMessage) {
             if (buf.length - i < size) break
             const msg = BY_ID.get(v2 ? buf[i + 7] | (buf[i + 8] << 8) | (buf[i + 9] << 16) : buf[i + 5])
             const end = i + header + len
-            if (!msg) {
-                i += size
-                continue
-            } // not decoded here
-            if (crc(buf, i + 1, end, msg.extra) !== (buf[end] | (buf[end + 1] << 8))) {
+            // an unknown id can't be CRC-checked, so it may be a false start inside noise: step one byte, never its
+            // length, or it swallows the real frames behind it. A real unknown frame is scanned past the same way
+            if (!msg || crc(buf, i + 1, end, msg.extra) !== (buf[end] | (buf[end + 1] << 8))) {
                 i++
                 continue
-            } // corrupt or a false start: resync
+            } // not decoded here, corrupt or a false start: resync
             payload.set(buf.subarray(i + header, end))
             payload.fill(0, len, msg.len) // MAVLink 2 trims trailing zeros
             onMessage(msg.name, view, buf[i + (v2 ? 5 : 3)], buf[i + (v2 ? 6 : 4)], peer)
