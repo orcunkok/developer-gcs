@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics standards — dsb ground control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Goldman:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════════════════
+   TOKENS. Everything on these sheets is drawn from this block.
+   Change a value here, or click a swatch on sheet 2.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --chassis:     #C9C9C4;   /* frame between modules */
+  --panel:       #EBEBE7;   /* module face */
+  --sunk:        #E1E1DC;   /* wells, the stage */
+  --key:         #F6F6F3;   /* key face */
+  --edge:        #A9A9A3;   /* key outline */
+  --skirt:       #8E8E88;   /* key skirt, the 3 px under the face */
+  --rule:        #D3D3CE;   /* rules inside a module */
+  --ink:         #000000;
+  --graphite:    #5E5E59;
+  --faint:       #8E8E88;
+  --on-ink:      #EBEBE7;
+  --caution:     #E89B00;
+  --warning:     #E1251B;
+  --warning-deep:#9E1710;
+  --on-signal:   #FFFFFF;
+  --auto:        #1F5FAF;
+
+  --face: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --narrow: 75%; --semi: 87.5%; --wide: 125%;
+  --hold: 600ms;
+}
+.night {
+  --chassis:     #0F0F0E;
+  --panel:       #1E1E1C;
+  --sunk:        #161615;
+  --key:         #2E2E2B;
+  --edge:        #474743;
+  --skirt:       #050505;
+  --rule:        #31312E;
+  --ink:         #EBEBE7;
+  --graphite:    #A3A39C;
+  --faint:       #6E6E68;
+  --on-ink:      #0F0F0E;
+  --caution:     #F0A61A;
+  --warning:     #EE3B30;
+  --warning-deep:#7A120C;
+  --on-signal:   #FFFFFF;
+  --auto:        #6E9FE6;
+}
+
+/* ════ the manual ═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #B5B5B0; }
+body { font-family: var(--face); font-size: 13px; line-height: 18px; color: #000; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; padding: 0 0 80px; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: 2px solid var(--auto); outline-offset: 2px; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: #B5B5B0; }
+.bar .in { width: 1240px; margin: 0 auto; height: 56px; display: flex; align-items: center; gap: 16px; }
+.bar .in > span { font-weight: 600; font-stretch: var(--semi); margin-right: auto; }
+
+.sheet { width: 1240px; margin: 0 auto 40px; background: #EBEBE7; color: #000; display: grid; grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: auto 1fr auto; box-shadow: 0 1px 0 #8E8E88; }
+.sheet > header, .sheet > footer { grid-column: 1 / -1; display: grid; grid-template-columns: 208px 1fr auto; align-items: baseline; padding: 0 40px; }
+.sheet > header { border-bottom: 2px solid #000; height: 48px; align-items: center; }
+.sheet > header b { font-stretch: var(--wide); font-weight: 700; }
+.sheet > header span { color: #5E5E59; }
+.sheet > header em { font-style: normal; font-stretch: var(--narrow); font-weight: 700; font-size: 20px; }
+.sheet > footer { border-top: 1px solid #C9C9C4; height: 36px; align-items: center; color: #5E5E59; font-size: 11px; }
+.index { padding: 32px 0 32px 40px; border-right: 1px solid #C9C9C4; display: flex; flex-direction: column; gap: 6px; }
+.index a { color: #5E5E59; text-decoration: none; font-size: 11px; display: grid; grid-template-columns: 32px 1fr; }
+.index a b { color: #000; font-weight: 600; }
+.index a.on { color: #000; font-weight: 600; }
+.index .code { font-size: 96px; line-height: 80px; font-weight: 700; font-stretch: var(--narrow); letter-spacing: -0.03em; margin-bottom: 20px; }
+.body { padding: 32px 40px 40px; display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+.lede h1 { font-size: 40px; line-height: 40px; font-weight: 700; font-stretch: var(--narrow); letter-spacing: -0.01em; }
+.lede p { max-width: 62ch; margin-top: 10px; font-size: 16px; line-height: 22px; color: #2B2B29; }
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.part > h2 { font-size: 16px; font-weight: 700; display: grid; grid-template-columns: 48px 1fr; align-items: baseline; border-top: 1px solid #000; padding-top: 8px; }
+.part > h2 small { font-weight: 400; font-stretch: var(--narrow); font-size: 16px; color: #5E5E59; }
+.part > p { max-width: 70ch; color: #2B2B29; padding-left: 48px; }
+.plate { margin-left: 48px; }
+.cap { font-size: 11px; line-height: 14px; color: #5E5E59; }
+.cap b { color: #000; font-weight: 600; }
+.verdict { font-size: 11px; font-weight: 600; padding: 1px 5px; }
+.verdict.yes { background: #000; color: #EBEBE7; }
+.verdict.no { box-shadow: inset 0 0 0 1px #8E8E88; color: #5E5E59; }
+
+/* ════ sheet 1: mark, type ══════════════════════════════════════ */
+.marks { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: #C9C9C4; }
+.mk { background: #EBEBE7; height: 180px; padding: 16px 20px; display: grid; grid-template-rows: auto 1fr auto; }
+.mk.dk { background: #0F0F0E; color: #EBEBE7; }
+.mk.dk .cap { color: #A3A39C; } .mk.dk .cap b { color: #EBEBE7; }
+.mk .art { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.mark-a { font-stretch: var(--wide); font-weight: 700; font-size: 30px; }
+.mark-a span { font-weight: 400; opacity: 0.62; }
+.mark-b { font-family: 'Goldman', var(--face); font-weight: 700; font-size: 34px; line-height: 1; }
+.mark-b small { display: block; font-family: var(--face); font-weight: 500; font-size: 12px; margin-top: 7px; opacity: 0.62; }
+.dish { width: 46px; height: 46px; flex: none; }
+
+.stretch { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #C9C9C4; }
+.stretch > div { padding: 12px 12px 10px 0; border-right: 1px solid #D3D3CE; }
+.stretch > div + div { padding-left: 12px; }
+.stretch > div:last-child { border-right: 0; }
+.stretch .w { font-size: 32px; line-height: 40px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.stretch .use { margin-top: 6px; }
+.stretch .off .w { color: #A9A9A3; }
+
+.scale { display: grid; grid-template-columns: 72px 1fr 220px; border-top: 1px solid #C9C9C4; }
+.scale > * { padding: 10px 0; border-bottom: 1px solid #D3D3CE; display: flex; align-items: baseline; }
+.scale .sz { font-weight: 700; font-stretch: var(--narrow); font-size: 16px; }
+
+/* ════ sheet 2: colour ══════════════════════════════════════════ */
+.budget { display: flex; height: 148px; gap: 2px; }
+.budget .c { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; min-width: 0; cursor: pointer; overflow: hidden; }
+.budget .c input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.budget .c b { font-weight: 600; font-size: 11px; line-height: 13px; white-space: nowrap; }
+.budget .c span { font-size: 11px; line-height: 13px; font-stretch: var(--semi); white-space: nowrap; text-transform: uppercase; opacity: 0.75; }
+.budget-scale { display: flex; justify-content: space-between; margin-top: 6px; }
+.matrix { width: 100%; border-collapse: collapse; }
+.matrix th, .matrix td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid #D3D3CE; vertical-align: top; }
+.matrix th { font-weight: 400; color: #5E5E59; font-size: 11px; border-bottom: 1px solid #000; }
+.matrix td:first-child { width: 150px; }
+.matrix .sw { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
+.matrix .never { color: #8E8E88; }
+
+/* ════ shared plate surfaces (these use the live tokens) ══════════ */
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; background: #8E8E88; }
+.surf { background: var(--panel); color: var(--ink); padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 16px; }
+.surf .cap { color: var(--graphite); } .surf .cap b { color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.lab { display: flex; flex-direction: column; gap: 6px; }
+
+/* ════ the latch key ═══════════════════════════════════════════
+   A key with a slot. The slot is a tiny recessed window above the
+   legend. Off: empty. Latched: filled with ink. On a hold key the
+   slot runs the full width and fills while you hold.               */
+.lk {
+  --w: 88px;
+  position: relative; min-width: var(--w); height: 48px; flex: none;
+  background: var(--key); color: var(--ink); border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt);
+  margin-bottom: 3px; padding: 9px 10px 8px;
+  display: grid; grid-template-rows: 6px 1fr; grid-template-columns: 1fr auto; row-gap: 0;
+  font-weight: 600; font-stretch: var(--semi); white-space: nowrap;
+  transition: transform 60ms, box-shadow 60ms;
+}
+.lk .slot { grid-column: 1; width: 16px; height: 5px; background: var(--sunk); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35); position: relative; overflow: hidden; }
+.lk kbd { grid-column: 2; grid-row: 1 / span 2; align-self: start; font: inherit; font-weight: 400; font-size: 11px; line-height: 10px; color: var(--graphite); margin-top: -2px; }
+.lk .lg { grid-column: 1 / -1; align-self: end; line-height: 16px; }
+.lk:hover, .lk.is-hover { background: color-mix(in srgb, var(--key), var(--ink) 4%); }
+.lk:active, .lk.is-down { transform: translateY(2px); box-shadow: 0 0 0 1px var(--edge), 0 1px 0 0 var(--skirt); }
+.lk[aria-pressed="true"] .slot { background: var(--ink); box-shadow: none; }
+.lk:disabled { background: var(--panel); box-shadow: 0 0 0 1px var(--rule); transform: none; color: var(--faint); cursor: not-allowed; margin-bottom: 0; margin-top: 3px; }
+.lk:disabled .slot { background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 3px); box-shadow: none; }
+.lk:disabled kbd { color: var(--faint); }
+/* hold: the slot becomes a track */
+.lk.hold .slot { width: 100%; grid-column: 1 / -1; }
+.lk.hold .slot::after { content: ""; position: absolute; inset: 0; width: 0; background: var(--ink); }
+.lk.hold.holding .slot::after { width: 100%; transition: width var(--hold) linear; }
+.lk.hold.is-half .slot::after { width: 55%; }
+.lk.hold.done .slot::after { width: 100%; }
+.lk.hold kbd { display: none; }
+.lk.stop { --w: 152px; background: var(--warning); color: var(--on-signal); box-shadow: 0 0 0 1px var(--warning-deep), 0 3px 0 0 var(--warning-deep); }
+.lk.stop:hover { background: color-mix(in srgb, var(--warning), #fff 8%); }
+.lk.stop .slot { background: var(--warning-deep); }
+.lk.stop .slot::after { background: var(--on-signal); }
+.lk.stop:active { box-shadow: 0 0 0 1px var(--warning-deep), 0 1px 0 0 var(--warning-deep); }
+.lk.auto .lg { color: var(--auto); }
+.lk .sub { display: block; font-weight: 400; font-size: 11px; line-height: 11px; color: var(--graphite); }
+.lk.mode { --w: 120px; grid-template-rows: 6px 1fr; }
+.lk.focus { outline: 2px solid var(--auto); outline-offset: 3px; }
+
+/* rejected studies */
+.st-a { width: 88px; height: 48px; padding: 6px 12px 8px; background: var(--key); border-radius: 3px; box-shadow: inset 0 -2px 0 var(--edge), 0 0 0 1px var(--edge); display: flex; flex-direction: column; justify-content: space-between; font-weight: 600; font-stretch: var(--semi); }
+.st-a small { font-weight: 400; font-size: 11px; color: var(--graphite); line-height: 12px; }
+.st-a.on { background: var(--ink); color: var(--on-ink); box-shadow: 0 0 0 1px var(--ink); }
+.st-a.on small { color: var(--faint); }
+.st-c { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 64px; }
+.st-c i { width: 48px; height: 32px; background: var(--key); box-shadow: 0 0 0 1px var(--edge), 0 3px 0 var(--skirt); border-radius: 2px; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; color: var(--graphite); }
+.st-c.on i { box-shadow: 0 0 0 1px var(--edge), 0 1px 0 var(--skirt); transform: translateY(2px); background: var(--sunk); }
+.st-c span { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.studies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: #C9C9C4; }
+.studies > div { background: #EBEBE7; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.studies .head { display: flex; justify-content: space-between; align-items: baseline; }
+.studies .head b { font-size: 13px; }
+.studies .pros { color: #2B2B29; }
+.studies .ex { display: flex; gap: 8px; align-items: flex-end; min-height: 64px; padding: 8px; background: #E1E1DC; }
+
+/* banded selector: latch keys sharing one skirt */
+.band { display: inline-flex; box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt); border-radius: 2px; margin-bottom: 3px; }
+.band .lk { box-shadow: none; border-radius: 0; margin: 0; --w: 76px; }
+.band .lk + .lk { box-shadow: inset 1px 0 0 var(--edge); }
+.band .lk[aria-pressed="true"] { background: var(--sunk); }
+
+/* ════ the scope field ═════════════════════════════════════════ */
+.fld { width: 100%; max-width: 440px; }
+.well { height: 48px; display: flex; align-items: center; background: var(--sunk); box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.14), inset 0 0 0 1px var(--edge); position: relative; }
+.night .well { box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.6), inset 0 0 0 1px var(--edge); }
+.well .scope { align-self: stretch; margin: 6px; padding: 0 8px; display: flex; flex-direction: column; justify-content: center; background: var(--ink); color: var(--on-ink); font-weight: 600; font-stretch: var(--semi); line-height: 14px; min-width: 52px; }
+.well .scope small { font-weight: 400; font-size: 10px; line-height: 11px; opacity: 0.7; }
+.well .scope.station { background: transparent; color: var(--graphite); box-shadow: inset 0 0 0 1px var(--edge); }
+.well input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 16px; padding: 0 8px; color: var(--ink); }
+.well input::placeholder { color: var(--faint); }
+.well input:focus { outline: none; }
+.well .ghost { position: absolute; pointer-events: none; font-size: 16px; color: var(--faint); }
+.well .cap-k { margin-right: 8px; font-size: 11px; color: var(--graphite); box-shadow: 0 0 0 1px var(--edge), 0 2px 0 var(--edge); background: var(--key); padding: 0 6px; line-height: 16px; border-radius: 2px; }
+.well:focus-within, .well.is-focus { box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.14), inset 0 0 0 2px var(--auto); }
+.well.is-error { box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.14), inset 0 0 0 1px var(--edge), inset 0 -3px 0 var(--warning); }
+.well.is-off { background: var(--panel); box-shadow: inset 0 0 0 1px var(--rule); }
+.well.is-off input { color: var(--faint); }
+.fld .msg { margin-top: 6px; display: flex; gap: 6px; align-items: baseline; color: var(--graphite); font-size: 11px; min-height: 14px; }
+.fld .msg i { width: 8px; height: 8px; background: var(--warning); flex: none; align-self: center; }
+.fs-b { height: 40px; width: 280px; border-bottom: 1px solid var(--ink); display: flex; align-items: center; color: var(--faint); font-size: 16px; }
+.fs-a { height: 48px; width: 280px; background: var(--sunk); box-shadow: inset 0 1px 0 var(--edge); display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--faint); font-size: 16px; }
+.fs-a b { color: var(--graphite); }
+
+/* ════ selection, highlight, null ═════════════════════════════ */
+.list { background: var(--panel); box-shadow: 0 0 0 1px var(--rule); }
+.li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; min-height: 40px; padding: 0 12px 0 0; border-bottom: 1px solid var(--rule); }
+.li:last-child { border-bottom: 0; }
+.li .n { font-weight: 700; font-stretch: var(--narrow); font-size: 18px; text-align: center; }
+.li small { display: block; color: var(--graphite); font-size: 11px; line-height: 13px; }
+.li.hov { background: var(--sunk); }
+.li.sel { background: var(--ink); color: var(--on-ink); }
+.li.sel small { color: var(--faint); }
+.li.grp { box-shadow: inset 4px 0 0 var(--ink); }
+.li .val { font-weight: 600; font-stretch: var(--narrow); font-size: 16px; }
+.li .val.c { background: var(--caution); color: #000; padding: 0 4px; }
+.li .val.w { background: var(--warning); color: var(--on-signal); padding: 0 4px; }
+.li .val.a { color: var(--auto); }
+.legend-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+.nulls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--chassis); }
+.nulls > div { background: var(--panel); padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 4px; min-height: 108px; }
+.nulls .big { font-size: 40px; line-height: 40px; font-weight: 500; font-stretch: var(--narrow); }
+.nulls .u { font-size: 13px; color: var(--graphite); margin-left: 3px; }
+.nulls .na { background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 6px), var(--panel); }
+.nulls .stale .big { color: var(--faint); }
+.nulls .stale .age { align-self: flex-start; background: var(--caution); color: #000; font-weight: 600; font-size: 11px; padding: 0 4px; }
+.emptyview { position: relative; height: 150px; background: var(--sunk); margin-top: 2px; }
+.emptyview svg.reg { position: absolute; width: 20px; height: 20px; color: var(--faint); }
+.emptyview h4 { position: absolute; left: 48px; top: 26px; font-size: 64px; line-height: 60px; font-weight: 700; font-stretch: var(--narrow); color: var(--rule); letter-spacing: -0.02em; }
+.emptyview p { position: absolute; left: 50px; top: 92px; color: var(--graphite); max-width: 44ch; }
+
+/* anatomy drawing */
+.anat { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+.anat svg text { font-family: var(--face); font-size: 11px; fill: #5E5E59; }
+.anat svg .dim { stroke: #5E5E59; stroke-width: 0.75; fill: none; }
+.anat svg .num { font-stretch: var(--narrow); font-weight: 700; fill: #000; font-size: 12px; }
+.anat ol { list-style: none; counter-reset: a; display: flex; flex-direction: column; gap: 8px; }
+.anat li { counter-increment: a; display: grid; grid-template-columns: 22px 1fr; }
+.anat li::before { content: counter(a); font-weight: 700; font-stretch: var(--narrow); font-size: 16px; }
+.anat li b { display: block; }
+.anat li span { color: #5E5E59; }
+
+@media print { html { background: #fff; } .bar { display: none; } .sheet { margin: 0; break-after: page; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .lk.hold.holding .slot::after { transition: none; } .lk { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="in">
+  <span>Graphics standards, three sheets. Keys on these sheets work: press, latch, hold.</span>
+  <span class="cap" style="margin:0">Show plates in</span>
+  <div class="band" id="theme">
+    <button class="lk" aria-pressed="true" data-t="both"><span class="slot"></span><span class="lg">Both</span></button>
+    <button class="lk" data-t="day"><span class="slot"></span><span class="lg">Day</span></button>
+    <button class="lk" data-t="night"><span class="slot"></span><span class="lg">Night</span></button>
+  </div>
+</div></div>
+
+<!-- ══════════════════════════ SHEET 1 ══════════════════════════ -->
+<article class="sheet" id="s1">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>1</em></header>
+  <nav class="index">
+    <div class="code">1</div>
+    <a class="on" href="#s1"><b>1</b>Mark and type</a>
+    <a href="#s2"><b>2</b>Colour</a>
+    <a href="#s3"><b>3</b>Keys and fields</a>
+    <a href="#s4"><b>4</b>Selection and empty states</a>
+  </nav>
+  <div class="body">
+    <div class="lede"><h1>Mark and type</h1><p>The station speaks in one typeface. Archivo has a width axis, so a single family can be tight enough for twenty live numbers and open enough for a sentence. Choosing a width is choosing a job.</p></div>
+
+    <section class="part">
+      <h2><small>1.1</small>The mark, two candidates</h2>
+      <p>A is the wordmark the mockup uses. B is the dsb robotics mark from digital-atc: the dish and Goldman. B has more character and already belongs to the company, so it is the stronger candidate; A stays useful as the product name beside it.</p>
+      <div class="plate marks">
+        <div class="mk"><span class="cap"><b>A</b> Archivo wide 700, product name</span><div class="art"><span class="mark-a">dsb <span>ground control</span></span></div><span class="cap">Ink on panel. Never coloured.</span></div>
+        <div class="mk"><span class="cap"><b>B</b> Goldman 700 with the dish</span>
+          <div class="art"><svg class="dish" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a7.31 7.31 0 0 0 10 10Z" stroke="#2f6690" stroke-width="3"/><path d="m9 15 3-3" stroke="#2f6690" stroke-width="3"/><path d="M17 13a6 6 0 0 0-6-6" stroke="#81c3d7" stroke-width="3"/><path d="M21 13A10 10 0 0 0 11 3" stroke="#3a7ca5" stroke-width="3"/></svg><span class="mark-b">dsb robotics<small>ground control</small></span></div>
+          <span class="cap">The dish keeps its own blues. They appear nowhere else.</span></div>
+        <div class="mk dk"><span class="cap"><b>A</b> on night</span><div class="art"><span class="mark-a">dsb <span>ground control</span></span></div><span class="cap">Panel on ink.</span></div>
+        <div class="mk dk"><span class="cap"><b>B</b> on night, and at rail size</span>
+          <div class="art"><svg class="dish" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a7.31 7.31 0 0 0 10 10Z" stroke="#3a7ca5" stroke-width="3"/><path d="m9 15 3-3" stroke="#3a7ca5" stroke-width="3"/><path d="M17 13a6 6 0 0 0-6-6" stroke="#81c3d7" stroke-width="3"/><path d="M21 13A10 10 0 0 0 11 3" stroke="#5a9cc5" stroke-width="3"/></svg><span class="mark-b">dsb robotics<small>ground control</small></span>
+            <span style="margin-left:auto;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M4 10a7.31 7.31 0 0 0 10 10Z" stroke="#3a7ca5" stroke-width="3.5"/><path d="m9 15 3-3" stroke="#3a7ca5" stroke-width="3.5"/><path d="M17 13a6 6 0 0 0-6-6" stroke="#81c3d7" stroke-width="3.5"/><path d="M21 13A10 10 0 0 0 11 3" stroke="#5a9cc5" stroke-width="3.5"/></svg><span style="font-family:Goldman;font-weight:700;font-size:15px">dsb robotics</span></span></div>
+          <span class="cap">At 16 px the dish loses its feed arm. Keep it anyway; the silhouette still reads.</span></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.2</small>Width is the job</h2>
+      <p>The same word at the five widths the axis allows. Three are used. The outer two are shown so nobody reaches for them.</p>
+      <div class="plate stretch">
+        <div class="off"><div class="w" style="font-stretch:62%">Altitude 42.5</div><div class="cap use"><b>62</b> Too tight to read at speed</div></div>
+        <div><div class="w" style="font-stretch:75%">Altitude 42.5</div><div class="cap use"><b>75 Narrow</b> live numbers, vehicle numerals, page titles</div></div>
+        <div><div class="w" style="font-stretch:87.5%">Altitude 42.5</div><div class="cap use"><b>87.5 Semi</b> key legends, parameter names, tabs</div></div>
+        <div><div class="w" style="font-stretch:100%">Altitude 42.5</div><div class="cap use"><b>100 Normal</b> sentences: intent, help, events</div></div>
+        <div class="off"><div class="w" style="font-stretch:125%;font-size:26px">Altitude 42.5</div><div class="cap use"><b>125 Wide</b> the product name only</div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.3</small>Six sizes</h2>
+      <p>Each size has one job. Labels are sentence case in graphite and sit above their value. Every figure is tabular so a changing value never shifts its neighbours.</p>
+      <div class="plate scale">
+        <span class="sz">64</span><span style="font-size:64px;line-height:56px;font-weight:700;font-stretch:75%">3</span><span class="cap">Narrow 700. The selected vehicle.</span>
+        <span class="sz">40</span><span style="font-size:40px;line-height:40px;font-weight:500;font-stretch:75%">42.5<span style="font-size:13px;color:#5E5E59"> m</span>&emsp;7.1<span style="font-size:13px;color:#5E5E59"> m/s</span></span><span class="cap">Narrow 500. Primary readouts, page titles.</span>
+        <span class="sz">24</span><span style="font-size:24px;font-weight:500;font-stretch:75%">139 m&emsp;2.4 km&emsp;6 min</span><span class="cap">Narrow 500. Secondary readouts.</span>
+        <span class="sz">16</span><span style="font-size:16px;font-weight:600">Mission, waypoint 4 of 9</span><span class="cap">Normal 600. Mode, command text.</span>
+        <span class="sz">13</span><span>Flying to waypoint 4 of 9, 109 m ahead. <b>Hold all</b></span><span class="cap">Normal 400 and 600. Body, legends.</span>
+        <span class="sz">11</span><span style="font-size:11px;color:#5E5E59">Altitude above home&emsp;F3&emsp;Hold to confirm</span><span class="cap">Normal 400. Labels, units, key captions.</span>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 1 of 4</span><span>Mark and type</span><span>Rev A, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 2 ══════════════════════════ -->
+<article class="sheet" id="s2">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>2</em></header>
+  <nav class="index">
+    <div class="code">2</div>
+    <a href="#s1"><b>1</b>Mark and type</a>
+    <a class="on" href="#s2"><b>2</b>Colour</a>
+    <a href="#s3"><b>3</b>Keys and fields</a>
+    <a href="#s4"><b>4</b>Selection and empty states</a>
+  </nav>
+  <div class="body">
+    <div class="lede"><h1>Colour</h1><p>A quiet screen means nothing needs you. The bars below are drawn to budget: each colour's width is roughly how much of a working screen it covers. Signal colours are slivers on purpose. Click any colour to change it on every sheet.</p></div>
+
+    <section class="part">
+      <h2><small>2.1</small>Day budget</h2>
+      <div class="plate"><div class="budget" data-scope="day"></div><div class="budget-scale cap"><span>Most of the screen</span><span>A few pixels, when something happens</span></div></div>
+    </section>
+    <section class="part">
+      <h2><small>2.2</small>Night budget</h2>
+      <p>Night is not an inversion. Surfaces drop to near black, text stays off-white, and each signal colour gets brighter so it keeps its contrast against the dark.</p>
+      <div class="plate"><div class="budget night" data-scope="night"></div></div>
+    </section>
+
+    <section class="part">
+      <h2><small>2.3</small>Who may use what</h2>
+      <p>If a use is not listed, the element stays neutral. When two rules collide, the alarm wins.</p>
+      <div class="plate">
+        <table class="matrix">
+          <thead><tr><th>Colour</th><th>Means</th><th>May fill</th><th>Never</th></tr></thead>
+          <tbody>
+            <tr><td><span class="sw" style="background:var(--ink)"></span><b>Ink</b></td><td>This is the one you are acting on.</td><td>The selected row, the selected vehicle, a latched slot.</td><td class="never">Headings, decoration, more than one row per list.</td></tr>
+            <tr><td><span class="sw" style="background:var(--caution)"></span><b>Caution</b></td><td>Look soon.</td><td>The vehicle numeral, the value that crossed its limit, the acknowledge key.</td><td class="never">A whole row or module.</td></tr>
+            <tr><td><span class="sw" style="background:var(--warning)"></span><b>Warning</b></td><td>Act now.</td><td>Same as caution, plus Hold all, which is always red so the hand learns where it is.</td><td class="never">Errors in a text field: those are a red bar, not a red field.</td></tr>
+            <tr><td><span class="sw" style="background:var(--auto)"></span><b>Autopilot</b></td><td>The vehicle is flying itself.</td><td>Mode names, intent bar, mission progress, the second line in a plot.</td><td class="never">Links, focus, "primary" buttons.</td></tr>
+            <tr><td><span class="sw" style="background:var(--auto);outline:2px solid var(--auto);outline-offset:2px;background:transparent"></span><b>Focus ring</b></td><td>The keyboard is here.</td><td>2 px ring, 2 px away from the edge.</td><td class="never">Mouse hover.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 2 of 4</span><span>Colour</span><span>Rev A, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 3 ══════════════════════════ -->
+<article class="sheet" id="s3">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>3</em></header>
+  <nav class="index">
+    <div class="code">3</div>
+    <a href="#s1"><b>1</b>Mark and type</a>
+    <a href="#s2"><b>2</b>Colour</a>
+    <a class="on" href="#s3"><b>3</b>Keys and fields</a>
+    <a href="#s4"><b>4</b>Selection and empty states</a>
+  </nav>
+  <div class="body">
+    <div class="lede"><h1>Keys and fields</h1><p>A ground station is used with eyes on the map. A key has to say three things without being looked at closely: what it does, whether it is on, and whether it needs a hold. Three studies, one chosen.</p></div>
+
+    <section class="part">
+      <h2><small>3.1</small>Key studies</h2>
+      <div class="plate studies">
+        <div><div class="head"><b>A. Caption key</b><span class="verdict no">Not chosen</span></div>
+          <div class="ex"><div class="st-a"><small>Press</small><span>Arm</span></div><div class="st-a on"><small>View</small><span>Map</span></div><div class="st-a"><small>Hold</small><span>Land</span></div></div>
+          <p class="pros cap">The mockup's key. A caption above the legend. "On" turns the whole key black, which collides with selection. The caption is noise on most keys.</p></div>
+        <div><div class="head"><b>B. Latch key</b><span class="verdict yes">Chosen</span></div>
+          <div class="ex">
+            <button class="lk"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button>
+            <button class="lk" aria-pressed="true"><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button>
+            <button class="lk hold is-half"><span class="slot"></span><span class="lg">Land</span></button></div>
+          <p class="pros cap">A slot above the legend. Empty is off, filled is on, so "on" never borrows the selection colour. On a hold key the slot runs full width and fills as you hold.</p></div>
+        <div><div class="head"><b>C. Panel legend</b><span class="verdict no">Not chosen</span></div>
+          <div class="ex"><div class="st-c"><i>A</i><span>Arm</span></div><div class="st-c on"><i>V</i><span>Map</span></div><div class="st-c"><i>L</i><span>Land</span></div></div>
+          <p class="pros cap">Legend printed on the panel, key carries the shortcut, like hardware. Beautiful, but the target is small and the label is not part of the thing you press.</p></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>3.2</small>Latch key, construction</h2>
+      <div class="plate anat">
+        <svg viewBox="0 0 560 250" width="100%" aria-label="Latch key drawn at three times size with dimensions">
+          <!-- key at 3x: 88x48 -> 264x144 -->
+          <rect x="120" y="40" width="264" height="144" rx="6" fill="#F6F6F3" stroke="#A9A9A3" stroke-width="3"/>
+          <rect x="121.5" y="184" width="261" height="9" fill="#8E8E88"/>
+          <rect x="150" y="67" width="48" height="15" fill="#E1E1DC" stroke="#A9A9A3"/>
+          <rect x="150" y="67" width="48" height="15" fill="url(#hatch)" opacity="0"/>
+          <text x="345" y="76" style="font-size:30px;fill:#5E5E59">A</text>
+          <text x="150" y="160" style="font-size:40px;font-weight:600;font-stretch:87.5%;fill:#000">Arm</text>
+          <!-- dims -->
+          <path class="dim" d="M120 22 H384 M120 16 V28 M384 16 V28"/><text x="252" y="14" text-anchor="middle" class="num">88</text>
+          <path class="dim" d="M100 40 V184 M94 40 H106 M94 184 H106"/><text x="90" y="116" text-anchor="end" class="num">48</text>
+          <path class="dim" d="M100 184 V193 M94 193 H106"/><text x="90" y="198" text-anchor="end" class="num">3</text>
+          <path class="dim" d="M150 96 H198 M150 92 V100 M198 92 V100"/><text x="174" y="110" text-anchor="middle" class="num">16 × 5</text>
+          <path class="dim" d="M120 230 H150 M120 225 V235 M150 225 V235"/><text x="135" y="246" text-anchor="middle" class="num">10</text>
+          <!-- callouts -->
+          <path class="dim" d="M198 74 L430 74"/><circle cx="430" cy="74" r="2" fill="#5E5E59"/><text x="438" y="78" class="num">1</text>
+          <path class="dim" d="M356 66 L430 46"/><circle cx="430" cy="46" r="2" fill="#5E5E59"/><text x="438" y="50" class="num">2</text>
+          <path class="dim" d="M232 150 L430 150"/><circle cx="430" cy="150" r="2" fill="#5E5E59"/><text x="438" y="154" class="num">3</text>
+          <path class="dim" d="M384 189 L430 205"/><circle cx="430" cy="205" r="2" fill="#5E5E59"/><text x="438" y="209" class="num">4</text>
+          <text x="470" y="236" class="cap">Drawn at 3 : 1</text>
+        </svg>
+        <ol>
+          <li><div><b>Slot</b><span>16 × 5, recessed. Empty is off, ink is latched, hatched is unavailable. Hold keys: full width, fills in 600 ms.</span></div></li>
+          <li><div><b>Shortcut</b><span>11 px graphite, top right. Omitted on hold keys; holds are never a single keystroke.</span></div></li>
+          <li><div><b>Legend</b><span>13 px semi 600, bottom left. A verb or a noun, never both. One or two words.</span></div></li>
+          <li><div><b>Skirt</b><span>3 px. It is what makes the face read as pressable. Pressing drops the face 2 px onto it.</span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>3.3</small>Every state</h2>
+      <p>Hover, press, latch and hold the keys below. The red key is the only one that changes colour; the rest change depth or fill the slot.</p>
+      <div class="plate duo" id="keystates">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="row">
+            <div class="lab"><button class="lk"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Rest</span></div>
+            <div class="lab"><button class="lk is-hover"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Hover</span></div>
+            <div class="lab"><button class="lk is-down"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Pressed</span></div>
+            <div class="lab"><button class="lk" aria-pressed="true" data-latch><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button><span class="cap">Latched</span></div>
+          </div>
+          <div class="row">
+            <div class="lab"><button class="lk hold"><span class="slot"></span><span class="lg">Return</span></button><span class="cap">Hold key</span></div>
+            <div class="lab"><button class="lk hold is-half"><span class="slot"></span><span class="lg">Return</span></button><span class="cap">Holding</span></div>
+            <div class="lab"><button class="lk hold" disabled><span class="slot"></span><span class="lg">Land</span></button><span class="cap">Hold, not now</span></div>
+            <div class="lab"><button class="lk focus"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap">Focus</span></div>
+          </div>
+          <div class="row">
+            <div class="lab"><button class="lk mode"><span class="slot"></span><kbd>M</kbd><span class="lg"><span class="sub">Mode</span><span style="color:var(--auto)">Mission</span></span></button><span class="cap">Mode key</span></div>
+            <div class="lab"><button class="lk hold stop"><span class="slot"></span><span class="lg">Hold all</span></button><span class="cap">The red key</span></div>
+            <div class="lab"><button class="lk" disabled><span class="slot"></span><kbd>D</kbd><span class="lg">Disarm</span></button><span class="cap">Not now</span></div>
+          </div>
+          <div class="lab"><div class="band"><button class="lk" aria-pressed="true" data-band><span class="slot"></span><span class="lg">Fly</span></button><button class="lk" data-band><span class="slot"></span><span class="lg">Plan</span></button><button class="lk" data-band><span class="slot"></span><span class="lg">Analyze</span></button><button class="lk" data-band><span class="slot"></span><span class="lg">Setup</span></button></div><span class="cap">Band selector: one skirt, one slot lit. Workspaces, views, units.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>3.4</small>Field studies</h2>
+      <div class="plate studies">
+        <div><div class="head"><b>A. Prompt well</b><span class="verdict no">Not chosen</span></div><div class="ex" style="background:#EBEBE7;padding:0"><div class="fs-a"><b>›</b>Type a command</div></div><p class="pros cap">The mockup's field. Clear as a field, silent about who will receive the command.</p></div>
+        <div><div class="head"><b>B. Rule only</b><span class="verdict no">Not chosen</span></div><div class="ex" style="background:#EBEBE7;padding:0 0 8px"><div class="fs-b">Type a command</div></div><p class="pros cap">Light and calm. Too easy to lose on a busy deck, and it does not look like a place to type.</p></div>
+        <div><div class="head"><b>C. Scope well</b><span class="verdict yes">Chosen</span></div><div class="ex" style="background:#EBEBE7;padding:0"><div class="well" style="width:100%"><span class="scope"><small>To</small>3</span><input tabindex="-1" placeholder="Type a command"><span class="cap-k">/</span></div></div><p class="pros cap">The recipient is printed inside the field, in ink, before you type. Nobody sends "land" to the wrong vehicle.</p></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>3.5</small>Scope well, every state</h2>
+      <p>Type in the first field. The scope chip changes to "station" for things that are not commands, like a page or a parameter.</p>
+      <div class="plate duo" id="fieldstates">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="fld"><div class="well"><span class="scope"><small>To</small>3</span><input placeholder="Type a command, a mode or a page" data-live><span class="cap-k">/</span></div><div class="msg" data-msg>Commands go to the selected vehicle.</div></div>
+          <div class="fld"><div class="well is-focus"><span class="scope"><small>To</small>3, 5</span><input value="return" tabindex="-1"><span class="ghost" style="left:122px">&nbsp;to launch</span></div><div class="msg">Focused, with a suggestion. Tab accepts.</div></div>
+          <div class="fld"><div class="well"><span class="scope station"><small>Open</small>Page</span><input value="BAT_LOW_THR" tabindex="-1"></div><div class="msg">Not a command, so the chip steps back.</div></div>
+          <div class="fld"><div class="well is-error"><span class="scope"><small>To</small>9</span><input value="land" tabindex="-1"></div><div class="msg"><i></i>No vehicle 9. The fleet is 1 to 5.</div></div>
+          <div class="fld"><div class="well is-off"><span class="scope station"><small>To</small>—</span><input value="" placeholder="Select a vehicle first" tabindex="-1" disabled></div><div class="msg">Nothing selected. The field says why it is quiet.</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 3 of 4</span><span>Keys and fields</span><span>Rev A, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 4 ══════════════════════════ -->
+<article class="sheet" id="s4">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>4</em></header>
+  <nav class="index">
+    <div class="code">4</div>
+    <a href="#s1"><b>1</b>Mark and type</a>
+    <a href="#s2"><b>2</b>Colour</a>
+    <a href="#s3"><b>3</b>Keys and fields</a>
+    <a class="on" href="#s4"><b>4</b>Selection and empty states</a>
+  </nav>
+  <div class="body">
+    <div class="lede"><h1>Selection and empty states</h1><p>Highlighting is a ranking. Each step up is stronger than the one below it and there is only one way to show each. Empty is never blank: it says which kind of empty it is.</p></div>
+
+    <section class="part">
+      <h2><small>4.1</small>Five strengths of highlight</h2>
+      <p>From weakest to strongest. Alarms sit on top of selection: a selected vehicle with low battery keeps its amber value inside the ink row.</p>
+      <div class="plate duo" id="hl">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="list">
+            <div class="li"><span class="n">1</span><span>Hold<small>Rest, nothing to say</small></span><span class="val">71 %</span></div>
+            <div class="li hov"><span class="n">2</span><span>Mission<small>Hover, the well colour</small></span><span class="val a">64 %</span></div>
+            <div class="li grp"><span class="n">4</span><span>Landing<small>In the group, ink edge</small></span><span class="val a">48 %</span></div>
+            <div class="li sel"><span class="n">3</span><span>Mission<small>Selected, ink fill</small></span><span class="val c">24 %</span></div>
+            <div class="li"><span class="n">7</span><span>Mission<small>Warning, only the value</small></span><span class="val w">12 %</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>4.2</small>Four kinds of nothing</h2>
+      <p>A dash, a zero, a hatch and a grey number mean different things. Mixing them up is how people misread an instrument.</p>
+      <div class="plate duo" id="nulls">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="nulls">
+            <div><span class="cap">Ground speed</span><span class="big">0.0<span class="u">m/s</span></span><span class="cap"><b>Zero.</b> A real measurement. Shown normally.</span></div>
+            <div><span class="cap">Altitude</span><span class="big">—</span><span class="cap"><b>No data yet.</b> Waiting for the first GPS fix.</span></div>
+            <div class="na"><span class="cap">Airspeed</span><span class="big" style="color:var(--faint)">n/a</span><span class="cap"><b>Not fitted.</b> Hatched: it will never have a value.</span></div>
+            <div class="stale"><span class="cap">Link</span><span class="big">92<span class="u">%</span></span><span class="age">8 s old</span><span class="cap"><b>Stale.</b> Last value in grey, age in amber.</span></div>
+          </div>
+          <div class="emptyview">
+            <svg class="reg" style="left:14px;top:14px" viewBox="0 0 20 20"><path d="M10 0v20M0 10h20" stroke="currentColor"/><circle cx="10" cy="10" r="5" fill="none" stroke="currentColor"/></svg>
+            <svg class="reg" style="right:14px;bottom:14px" viewBox="0 0 20 20"><path d="M10 0v20M0 10h20" stroke="currentColor"/><circle cx="10" cy="10" r="5" fill="none" stroke="currentColor"/></svg>
+            <h4>Camera</h4><p>No video from vehicle 3. Its camera is off; turn it on in Setup, Payload.</p>
+          </div>
+          <span class="cap"><b>Empty view.</b> Registration marks, the view's name in the rule colour, and one sentence that says what to do.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 4 of 4</span><span>Selection and empty states</span><span>Rev A, December 2026</span></footer>
+</article>
+
+<script>
+/* night copies of each day plate */
+document.querySelectorAll('.duo').forEach((duo) => {
+  const day = duo.querySelector('.surf');
+  const n = day.cloneNode(true);
+  n.classList.add('night');
+  n.querySelector('.cap b').textContent = 'Night';
+  n.querySelectorAll('[data-live]').forEach((x) => x.removeAttribute('data-live'));
+  duo.appendChild(n);
+});
+
+/* colour budgets with live pickers */
+const BUDGET = [['chassis', 18], ['panel', 30], ['sunk', 14], ['key', 9], ['edge', 3], ['skirt', 2], ['rule', 3], ['ink', 8], ['graphite', 4], ['faint', 2.5], ['auto', 2.2], ['caution', 1.6], ['warning', 1.6]];
+const nightRule = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).find((r) => r.selectorText === '.night');
+const read = (scope, n) => (scope === 'night' ? nightRule.style.getPropertyValue('--' + n) : getComputedStyle(document.documentElement).getPropertyValue('--' + n)).trim();
+const write = (scope, n, v) => scope === 'night' ? nightRule.style.setProperty('--' + n, v) : document.documentElement.style.setProperty('--' + n, v);
+const lum = (hex) => { const h = hex.replace('#', ''); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+function drawBudgets() {
+  document.querySelectorAll('.budget').forEach((el) => {
+    const scope = el.dataset.scope;
+    el.innerHTML = BUDGET.map(([n, w]) => {
+      const v = read(scope, n);
+      return `<label class="c" style="flex:${w} 1 0;background:var(--${n});color:${lum(v) > 0.5 ? '#000' : '#fff'}" title="${n} ${v}">
+        <input type="color" value="${v}" data-scope="${scope}" data-name="${n}"><b>${w >= 3 ? n : ''}</b><span>${w >= 3 ? v : ''}</span></label>`;
+    }).join('');
+  });
+}
+drawBudgets();
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.name) { write(t.dataset.scope, t.dataset.name, t.value); const c = t.closest('.c'); c.style.color = lum(t.value) > 0.5 ? '#000' : '#fff'; const s = c.querySelector('span'); if (s.textContent) s.textContent = t.value; }
+  if (t.hasAttribute('data-live')) {
+    const v = t.value.trim().toLowerCase(), well = t.closest('.well'), chip = well.querySelector('.scope'), msg = t.closest('.fld').querySelector('[data-msg]');
+    const page = /^[a-z]+_[a-z_]*$/i.test(v) || ['setup', 'analyze', 'plan', 'settings', 'parameters'].includes(v);
+    chip.classList.toggle('station', page);
+    chip.innerHTML = page ? '<small>Open</small>Page' : '<small>To</small>3';
+    msg.textContent = !v ? 'Commands go to the selected vehicle.' : page ? 'Opens a page. Nothing is sent to a vehicle.' : `Enter sends “${t.value}” to vehicle 3.`;
+  }
+});
+
+/* latching and bands */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.band .lk');
+  if (b) { b.parentElement.querySelectorAll('.lk').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    if (b.dataset.t) { document.querySelectorAll('.duo').forEach((d) => { const [day, night] = d.children; day.hidden = b.dataset.t === 'night'; night.hidden = b.dataset.t === 'day'; d.style.gridTemplateColumns = b.dataset.t === 'both' ? '1fr 1fr' : '1fr'; }); }
+    return; }
+  const l = e.target.closest('.lk[data-latch]');
+  if (l) l.setAttribute('aria-pressed', l.getAttribute('aria-pressed') !== 'true');
+});
+
+/* hold: the slot fills; release early and it drains */
+document.addEventListener('pointerdown', (e) => {
+  const k = e.target.closest('.lk.hold'); if (!k || k.disabled) return;
+  k.classList.remove('is-half', 'done'); void k.offsetWidth; k.classList.add('holding');
+  const t = setTimeout(() => { k.classList.add('done'); setTimeout(() => k.classList.remove('done'), 900); }, parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hold')));
+  const up = () => { clearTimeout(t); k.classList.remove('holding'); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointerup', up);
+});
+</script>
+</body>
+</html>

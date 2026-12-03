@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics standards — dsb ground control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Goldman:wght@400;700&family=Inter:wght@400;600&family=Open+Sans:wght@400;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════════════════
+   TOKENS. Every plate on these sheets is drawn from this block.
+   Edit a value here, or click a colour bar on sheet 2.
+   Day rule: light means touch. Only things you press are near white.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --chassis:     #A4A39C;   /* frame between modules */
+  --panel:       #D3D2CB;   /* module face, mineral grey */
+  --sunk:        #C5C4BD;   /* wells, windows, the stage */
+  --key:         #EEEDE8;   /* key face: the only near-white */
+  --edge:        #8C8B85;   /* key outline */
+  --skirt:       #6E6D68;   /* the 3 px under a key face */
+  --rule:        #B9B8B1;   /* rules inside a module */
+  --ink:         #000000;
+  --graphite:    #45453F;
+  --faint:       #76756F;
+  --on-ink:      #D3D2CB;
+  --dark-key:    #2B2B28;   /* round vehicle keys */
+  --caution:     #E89B00;
+  --warning:     #D9231A;
+  --warning-deep:#8E140E;
+  --on-signal:   #FFFFFF;
+  --auto:        #1A56A3;
+  --grille-dot:  rgb(0 0 0 / 0.2);
+
+  --face: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mark: 'Goldman', var(--face);
+  --narrow: 75%; --semi: 87.5%; --wide: 125%;
+  --hold: 600ms;
+
+  /* the manual itself */
+  --paper: #DCDBD5; --paper-2: #4A4A44; --paper-rule: #B4B3AC; --desk: #8E8D87;
+}
+.night {
+  --chassis:     #0F0F0E;
+  --panel:       #1E1E1C;
+  --sunk:        #161615;
+  --key:         #2E2E2B;
+  --edge:        #474743;
+  --skirt:       #050505;
+  --rule:        #31312E;
+  --ink:         #EBEBE7;
+  --graphite:    #A3A39C;
+  --faint:       #6E6E68;
+  --on-ink:      #0F0F0E;
+  --dark-key:    #0A0A09;
+  --caution:     #F0A61A;
+  --warning:     #EE3B30;
+  --warning-deep:#7A120C;
+  --on-signal:   #FFFFFF;
+  --auto:        #6E9FE6;
+  --grille-dot:  rgb(255 255 255 / 0.07);
+}
+
+/* ════ the manual ═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--desk) radial-gradient(circle, rgb(0 0 0 / 0.13) 1px, transparent 1.4px) 0 0 / 6px 6px; }
+body { font-family: var(--face); font-size: 13px; line-height: 18px; color: #000; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; padding: 0 0 80px; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: none; }
+
+.grille { background-image: radial-gradient(circle, var(--grille-dot) 1px, transparent 1.4px); background-size: 6px 6px; }
+
+/* the chosen focus: crop marks */
+.crop-on::after, .lk:focus-visible::after, .rk:focus-visible::after, .tb:focus-visible::after, .slab:focus-visible::after, .tw-b:focus-visible::after, .cover:focus-visible::after, .well:focus-within::after {
+  content: ""; position: absolute; inset: -6px; pointer-events: none; --c: var(--ink);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 8px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 8px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 8px 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 8px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 8px 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 8px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 8px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 8px;
+  background-repeat: no-repeat;
+}
+
+.bar { position: sticky; top: 0; z-index: 20; background: var(--desk); }
+.bar .in { width: 1240px; margin: 0 auto; height: 64px; display: flex; align-items: center; gap: 20px; }
+.bar .in > span { font-weight: 600; margin-right: auto; color: #000; }
+
+.sheet { width: 1240px; margin: 0 auto 40px; background: var(--paper); color: #000; display: grid; grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: auto 1fr auto; box-shadow: 0 2px 0 rgb(0 0 0 / 0.25); }
+.sheet > header, .sheet > footer { grid-column: 1 / -1; display: grid; grid-template-columns: 208px 1fr auto; align-items: center; padding: 0 40px; }
+.sheet > header { border-bottom: 2px solid #000; height: 48px; }
+.sheet > header b { font-stretch: var(--wide); font-weight: 700; }
+.sheet > header span { color: var(--paper-2); }
+.sheet > header em { font-style: normal; font-stretch: var(--narrow); font-weight: 700; font-size: 20px; }
+.sheet > footer { border-top: 1px solid var(--paper-rule); height: 36px; color: var(--paper-2); font-size: 11px; }
+.index { padding: 32px 16px 32px 40px; border-right: 1px solid var(--paper-rule); display: flex; flex-direction: column; gap: 6px; }
+.index a { color: var(--paper-2); text-decoration: none; font-size: 11px; line-height: 14px; display: grid; grid-template-columns: 24px 1fr; }
+.index a b { color: #000; font-weight: 600; }
+.index a.on { color: #000; font-weight: 600; }
+.index .code { font-size: 96px; line-height: 80px; font-weight: 700; font-stretch: var(--narrow); letter-spacing: -0.03em; margin-bottom: 20px; }
+.body { padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 44px; min-width: 0; }
+.lede h1 { font-size: 40px; line-height: 40px; font-weight: 700; font-stretch: var(--narrow); letter-spacing: -0.01em; }
+.lede p { max-width: 64ch; margin-top: 10px; font-size: 16px; line-height: 22px; color: #22221F; }
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.part > h2 { font-size: 16px; font-weight: 700; display: grid; grid-template-columns: 48px 1fr; align-items: baseline; border-top: 1px solid #000; padding-top: 8px; }
+.part > h2 small { font-weight: 400; font-size: 16px; color: var(--paper-2); }
+.part > p { max-width: 72ch; color: #22221F; padding-left: 48px; }
+.plate { margin-left: 48px; min-width: 0; }
+.cap { font-size: 11px; line-height: 14px; color: var(--paper-2); }
+.cap b { color: #000; font-weight: 600; }
+.verdict { font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 5px; white-space: nowrap; }
+.verdict.yes { background: #000; color: var(--paper); }
+.verdict.half { box-shadow: inset 0 0 0 1px #000; }
+.verdict.no { color: var(--paper-2); text-decoration: line-through; }
+
+/* ════ sheet 1: mark and type ═══════════════════════════════════ */
+.marks { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--paper-rule); }
+.mk { background: var(--paper); height: 168px; padding: 16px 20px; display: grid; grid-template-rows: auto 1fr auto; }
+.mk.dk { background: #0F0F0E; color: #EBEBE7; }
+.mk.dk .cap { color: #A3A39C; } .mk.dk .cap b { color: #EBEBE7; }
+.mk .art { display: flex; align-items: center; gap: 24px; overflow: hidden; white-space: nowrap; }
+.mark-a { font-stretch: var(--wide); font-weight: 700; font-size: 30px; }
+.mark-a span { font-weight: 400; opacity: 0.6; }
+.mark-b { font-family: var(--mark); font-weight: 700; font-size: 34px; line-height: 1; }
+.mark-b.s { font-size: 15px; } .mark-b.xs { font-size: 11px; }
+
+.faces { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2px; background: var(--paper-rule); }
+.face { background: var(--paper); padding: 20px 22px 22px; display: grid; grid-template-columns: auto 1fr; column-gap: 28px; row-gap: 14px; align-content: start; }
+.face .aa { grid-row: span 2; font-size: 168px; line-height: 132px; font-weight: 700; letter-spacing: -0.04em; }
+.face h3 { font-size: 24px; line-height: 26px; font-weight: 700; }
+.face dl { display: grid; grid-template-columns: 64px 1fr; row-gap: 3px; font-size: 11px; line-height: 14px; }
+.face dt { color: var(--paper-2); }
+.face .glyphs { grid-column: 1 / -1; font-size: 22px; line-height: 30px; border-top: 1px solid var(--paper-rule); padding-top: 10px; }
+.face .glyphs span { color: var(--paper-2); }
+.axis { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 18px; border-top: 1px solid var(--paper-rule); padding-top: 10px; }
+.axis span:not(.cap) { font-size: 40px; line-height: 40px; font-weight: 700; }
+.axis .cap { margin-left: auto; }
+
+.mx { display: grid; grid-template-columns: 96px repeat(5, minmax(0, 1fr)); border-top: 1px solid #000; }
+.mx > * { border-bottom: 1px solid var(--paper-rule); padding: 8px 8px 8px 0; min-width: 0; }
+.mx .h { font-size: 11px; color: var(--paper-2); padding-top: 6px; padding-bottom: 6px; }
+.mx .rh { font-size: 11px; line-height: 14px; color: var(--paper-2); }
+.mx .rh b { display: block; color: #000; font-size: 13px; }
+.mx .c { font-size: 34px; line-height: 40px; color: #A3A29B; white-space: nowrap; overflow: hidden; }
+.mx .c.use { color: #000; }
+.mx .c small { display: block; font-size: 11px; line-height: 13px; color: var(--paper-2); font-stretch: 100%; font-weight: 400; }
+
+.widths { border-top: 1px solid #000; }
+.widths > div { display: grid; grid-template-columns: 64px minmax(0, 1fr) 200px; align-items: baseline; border-bottom: 1px solid var(--paper-rule); padding: 8px 0; }
+.widths .w { font-size: 36px; line-height: 44px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.widths .off .w { color: #A3A29B; }
+.widths b { font-size: 16px; }
+
+.figs { display: grid; grid-template-columns: 140px 140px 1fr; gap: 32px; align-items: start; }
+.figs .col { font-size: 32px; line-height: 38px; font-weight: 500; font-stretch: var(--narrow); text-align: right; border-top: 1px solid #000; padding-top: 6px; }
+.figs .col.p { font-variant-numeric: proportional-nums; }
+.figs .col .cap { text-align: left; font-size: 11px; margin-bottom: 4px; }
+
+.scale { display: grid; grid-template-columns: 72px minmax(0, 1fr) 220px; border-top: 1px solid #000; }
+.scale > * { padding: 10px 0; border-bottom: 1px solid var(--paper-rule); display: flex; align-items: baseline; }
+.scale .sz { font-weight: 700; font-size: 16px; }
+
+.trial { display: grid; grid-template-columns: 132px minmax(0, 1.5fr) minmax(0, 1fr) 72px 72px 150px; border-top: 1px solid #000; align-items: center; }
+.trial > * { border-bottom: 1px solid var(--paper-rule); padding: 10px 10px 10px 0; min-width: 0; min-height: 58px; display: flex; flex-direction: column; justify-content: center; }
+.trial .h { font-size: 11px; color: var(--paper-2); min-height: 0; padding: 6px 0; }
+.trial .s11 { font-size: 11px; line-height: 14px; white-space: nowrap; overflow: hidden; font-variant-numeric: normal; }
+.trial .s40 { font-size: 40px; line-height: 40px; white-space: nowrap; overflow: hidden; font-variant-numeric: normal; }
+.trial .xh, .trial .tn { font-size: 16px; font-weight: 600; }
+.trial .verdict { align-self: flex-start; }
+.trial .row-t b { font-size: 13px; }
+.trial > .cap { font-size: 11px; }
+
+/* ════ sheet 2: colour ══════════════════════════════════════════ */
+.budget { display: flex; height: 148px; gap: 2px; }
+.budget .c { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; min-width: 0; cursor: pointer; overflow: hidden; }
+.budget .c input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.budget .c b { font-weight: 600; font-size: 11px; line-height: 13px; white-space: nowrap; }
+.budget .c span { font-size: 11px; line-height: 13px; white-space: nowrap; text-transform: uppercase; opacity: 0.75; }
+.budget-scale { display: flex; justify-content: space-between; margin-top: 6px; }
+.matrix { width: 100%; border-collapse: collapse; }
+.matrix th, .matrix td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--paper-rule); vertical-align: top; }
+.matrix th { font-weight: 400; color: var(--paper-2); font-size: 11px; border-bottom: 1px solid #000; }
+.matrix td:first-child { width: 150px; }
+.matrix .sw { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
+.matrix .never { color: var(--paper-2); }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--paper-rule); }
+.compare > div { background: var(--paper); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.mini { background: var(--chassis); display: grid; grid-template-columns: 1fr 1.4fr; gap: 2px; height: 150px; padding: 2px; }
+.mini > div { background-color: var(--panel); padding: 10px 12px; color: var(--ink); display: flex; flex-direction: column; gap: 8px; }
+.mini .big { font-size: 40px; line-height: 40px; font-weight: 500; font-stretch: var(--narrow); }
+.mini .big small { font-size: 13px; color: var(--graphite); }
+.mini .l { font-size: 11px; color: var(--graphite); }
+.mini .keys { display: flex; gap: 8px; margin-top: auto; }
+
+/* ════ shared plate surfaces (live tokens) ══════════════════════ */
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; background: #000; padding: 2px; }
+.surf { background-color: var(--panel); color: var(--ink); padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.surf .cap { color: var(--graphite); } .surf .cap b { color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.lab { display: flex; flex-direction: column; gap: 7px; }
+
+/* ════ 1. latch key ════════════════════════════════════════════ */
+.lk {
+  --w: 88px;
+  position: relative; min-width: var(--w); height: 48px; flex: none;
+  background: var(--key); color: var(--ink); border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt);
+  margin-bottom: 3px; padding: 9px 10px 8px;
+  display: grid; grid-template-rows: 6px 1fr; grid-template-columns: 1fr auto;
+  font-weight: 600; white-space: nowrap;
+  transition: transform 60ms, box-shadow 60ms;
+}
+.lk .slot { grid-column: 1; width: 16px; height: 5px; background: var(--sunk); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35); position: relative; overflow: hidden; }
+.lk kbd { grid-column: 2; grid-row: 1 / span 2; align-self: start; font: inherit; font-weight: 400; font-size: 11px; line-height: 10px; color: var(--graphite); margin-top: -2px; }
+.lk .lg { grid-column: 1 / -1; align-self: end; line-height: 16px; }
+.lk:hover, .lk.is-hover { background: color-mix(in srgb, var(--key), var(--ink) 5%); }
+.lk:active, .lk.is-down { transform: translateY(2px); box-shadow: 0 0 0 1px var(--edge), 0 1px 0 0 var(--skirt); }
+.lk[aria-pressed="true"] .slot { background: var(--ink); box-shadow: none; }
+.lk:disabled { background: var(--panel); box-shadow: 0 0 0 1px var(--rule); transform: none; color: var(--faint); cursor: not-allowed; margin-bottom: 0; margin-top: 3px; }
+.lk:disabled .slot { background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 3px); box-shadow: none; }
+.lk:disabled kbd { color: var(--faint); }
+.lk.hold .slot { width: 100%; grid-column: 1 / -1; }
+.lk.hold .slot::after { content: ""; position: absolute; inset: 0; width: 0; background: var(--ink); }
+.lk.hold.holding .slot::after { width: 100%; transition: width var(--hold) linear; }
+.lk.hold.is-half .slot::after { width: 55%; }
+.lk.hold.done .slot::after { width: 100%; }
+.lk.hold kbd { display: none; }
+.lk.stop { --w: 152px; background: var(--warning); color: var(--on-signal); box-shadow: 0 0 0 1px var(--warning-deep), 0 3px 0 0 var(--warning-deep); }
+.lk.stop:hover { background: color-mix(in srgb, var(--warning), #fff 8%); }
+.lk.stop .slot { background: var(--warning-deep); }
+.lk.stop .slot::after { background: var(--on-signal); }
+.lk.stop:active { box-shadow: 0 0 0 1px var(--warning-deep), 0 1px 0 0 var(--warning-deep); }
+.lk .sub { display: block; font-weight: 400; font-size: 11px; line-height: 11px; color: var(--graphite); }
+.lk.mode { --w: 120px; }
+
+/* ════ 2. round key, after the ET66 ═════════════════════════════ */
+.pad { display: inline-flex; gap: 10px; padding: 10px 12px 20px; background: var(--sunk); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25); }
+.rk { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #EEEDE8;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--dark-key), #fff 14%), var(--dark-key) 62%);
+  box-shadow: 0 0 0 1px #000, 0 2px 0 #000; transition: transform 60ms; text-align: center; }
+.rk:active { transform: translateY(2px); box-shadow: 0 0 0 1px #000; }
+.rk.fn { color: var(--ink); font-size: 12px; font-weight: 600; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--key), #fff 40%), var(--key) 62%); box-shadow: 0 0 0 1px var(--edge), 0 2px 0 var(--skirt); }
+.rk.alarm { color: var(--caution); }
+.rk::before { content: ""; position: absolute; bottom: -13px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--rule); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.3); }
+.rk[aria-pressed="true"]::before { background: var(--ink); box-shadow: none; }
+
+/* ════ 3. slide switch, after Braun's sliders ═══════════════════ */
+.sl { --n: 3; --i: 0; --cell: 64px; display: inline-flex; flex-direction: column; gap: 6px; }
+.sl .track { position: relative; width: calc(var(--n) * var(--cell) + 4px); height: 30px; background: var(--sunk); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35), inset 0 0 0 1px var(--edge); cursor: pointer; }
+.sl .track::before { content: ""; position: absolute; left: 10px; right: 10px; top: 14px; height: 2px; background: var(--rule); }
+.sl .thumb { position: absolute; top: 2px; left: calc(2px + var(--i) * var(--cell)); width: var(--cell); height: 26px; background: var(--key); box-shadow: 0 0 0 1px var(--edge), 0 2px 0 var(--skirt); border-radius: 1px; transition: left 140ms cubic-bezier(.3,.7,.2,1); }
+.sl .thumb::after { content: ""; position: absolute; left: 50%; top: 7px; width: 13px; height: 12px; margin-left: -6px; background: repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px 4px); }
+.sl .stops { display: flex; padding-left: 2px; }
+.sl .stops button { width: var(--cell); font-size: 11px; line-height: 14px; color: var(--graphite); text-align: center; position: relative; }
+.sl .stops button[aria-checked="true"] { color: var(--ink); font-weight: 600; }
+.sl .stops button.auto[aria-checked="true"] { color: var(--auto); }
+.sl .stops button:focus-visible { box-shadow: 0 2px 0 var(--ink); }
+#theme { --desk-ink: #000; }
+#theme .track { --sunk: #7E7D77; --edge: #4E4D48; --rule: #6A6964; }
+#theme .thumb { --key: #EEEDE8; --edge: #4E4D48; --skirt: #3A3936; }
+#theme .stops button { color: #2A2A27; }
+#theme .stops button[aria-checked="true"] { color: #000; }
+
+/* ════ 4. guarded key, after aircraft switch guards ═════════════ */
+.guard { position: relative; display: inline-block; }
+.guard .cover { position: absolute; inset: -5px -5px -8px; z-index: 2; transform-origin: 50% 0; transition: transform 200ms cubic-bezier(.3,.7,.2,1);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 55%, transparent) 0 2px, transparent 2px 7px), color-mix(in srgb, var(--panel) 40%, transparent);
+  box-shadow: inset 0 0 0 2px var(--ink); display: flex; align-items: flex-end; justify-content: center; }
+.guard .cover span { background: var(--ink); color: var(--on-ink); font-size: 11px; font-weight: 600; line-height: 14px; padding: 1px 8px; }
+.guard.open .cover { transform: perspective(240px) rotateX(80deg); }
+.guard.open .cover span { visibility: hidden; }
+
+/* ════ 5. thumbwheel, for setpoints ═════════════════════════════ */
+.tw { display: inline-flex; align-items: stretch; height: 51px; }
+.tw-b { position: relative; width: 36px; background: var(--key); box-shadow: 0 0 0 1px var(--edge), 0 3px 0 var(--skirt); margin-bottom: 3px; font-size: 18px; font-weight: 500; text-align: center; color: var(--ink); transition: transform 60ms; }
+.tw-b:active { transform: translateY(2px); box-shadow: 0 0 0 1px var(--edge), 0 1px 0 var(--skirt); }
+.tw-win { width: 104px; margin: 0 1px 3px; background: var(--sunk); box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.14), inset 0 0 0 1px var(--edge); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5px; position: relative; overflow: hidden; cursor: ns-resize; touch-action: none; user-select: none; }
+.tw-win .ticks { position: absolute; top: 1px; left: 1px; right: 1px; height: 9px; background: repeating-linear-gradient(90deg, var(--graphite) 0 1px, transparent 1px 6px); background-position-x: var(--tx, 0px); }
+.tw-win::after { content: ""; position: absolute; left: 50%; top: 0; width: 2px; height: 13px; margin-left: -1px; background: var(--warning); }
+.tw-win b { font-size: 24px; line-height: 24px; font-weight: 500; font-stretch: var(--narrow); }
+.tw-win b small { font-size: 11px; color: var(--graphite); font-weight: 400; margin-left: 2px; }
+
+/* ════ 6. Swiss tab ════════════════════════════════════════════ */
+.tabs { display: flex; gap: 2px; }
+.tb { position: relative; width: 96px; padding: 8px 0 0; border-top: 1px solid var(--rule); color: var(--faint); display: flex; flex-direction: column; }
+.tb b { font-size: 26px; line-height: 28px; font-weight: 700; font-stretch: var(--narrow); }
+.tb small { font-size: 11px; line-height: 14px; }
+.tb:hover { color: var(--graphite); border-top-color: var(--graphite); }
+.tb[aria-selected="true"] { color: var(--ink); border-top: 5px solid var(--ink); padding-top: 4px; }
+
+/* ════ 7. slab, the brutalist key ═══════════════════════════════ */
+.slab { position: relative; display: flex; flex-direction: column; padding: 8px 14px 9px; background: var(--caution); color: #000; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); margin: 0 4px 4px 0; transition: transform 60ms, box-shadow 60ms; }
+.slab b { font-size: 16px; line-height: 18px; font-weight: 800; font-stretch: var(--semi); }
+.slab small { font-size: 11px; line-height: 13px; }
+.slab:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+
+/* retired / rejected studies */
+.st-a { width: 88px; height: 48px; padding: 6px 12px 8px; background: var(--key); border-radius: 3px; box-shadow: inset 0 -2px 0 var(--edge), 0 0 0 1px var(--edge); display: flex; flex-direction: column; justify-content: space-between; font-weight: 600; }
+.st-a small { font-weight: 400; font-size: 11px; color: var(--graphite); line-height: 12px; }
+.st-a.on { background: var(--ink); color: var(--on-ink); box-shadow: 0 0 0 1px var(--ink); }
+.st-a.on small { color: var(--faint); }
+.pill { width: 52px; height: 30px; border-radius: 15px; background: #34C759; position: relative; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1); }
+.pill::after { content: ""; position: absolute; right: 2px; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3); }
+
+/* study grid */
+.studies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: #000; padding: 2px; }
+.study { background: var(--paper); padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.study .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.study .head b { font-size: 16px; line-height: 20px; font-weight: 700; font-stretch: var(--semi); }
+.study .from { font-size: 11px; line-height: 14px; color: var(--paper-2); margin-top: -8px; }
+.study .ex { display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 120px; padding: 16px 12px; background-color: var(--panel); color: var(--ink); }
+.study .job { display: grid; grid-template-columns: 32px 1fr; font-size: 11px; line-height: 14px; }
+.study .job dt { color: var(--paper-2); }
+.study p { color: #22221F; font-size: 12px; line-height: 16px; }
+.study.dim .ex { opacity: 0.7; }
+.study .ex { padding: 16px 8px; }
+.study .ex .lk { --w: 72px; }
+.study .ex .lk.stop { --w: 152px; }
+.study .pad { gap: 6px; padding: 10px 10px 20px; }
+.study .rk { width: 32px; height: 32px; font-size: 15px; }
+.study .rk.fn { font-size: 11px; }
+.study .tb { width: 76px; }
+
+/* ════ the scope field ═════════════════════════════════════════ */
+.fld { width: 100%; max-width: 440px; }
+.well { height: 48px; display: flex; align-items: center; background-color: var(--sunk); box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.14), inset 0 0 0 1px var(--edge); position: relative; }
+.night .well { box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.6), inset 0 0 0 1px var(--edge); }
+.well .scope { align-self: stretch; margin: 6px; padding: 0 8px; display: flex; flex-direction: column; justify-content: center; background: var(--ink); color: var(--on-ink); font-weight: 600; line-height: 14px; min-width: 52px; }
+.well .scope small { font-weight: 400; font-size: 10px; line-height: 11px; opacity: 0.7; }
+.well .scope.station { background: transparent; color: var(--graphite); box-shadow: inset 0 0 0 1px var(--edge); }
+.well input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 16px; padding: 0 8px; color: var(--ink); }
+.well input::placeholder { color: var(--faint); }
+.well input:focus { outline: none; }
+.well .ghost { position: absolute; pointer-events: none; font-size: 16px; color: var(--faint); }
+.well .cap-k { margin-right: 8px; font-size: 11px; color: var(--graphite); box-shadow: 0 0 0 1px var(--edge), 0 2px 0 var(--edge); background: var(--key); padding: 0 6px; line-height: 16px; border-radius: 2px; }
+.well.is-error { box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.14), inset 0 0 0 1px var(--edge), inset 0 -3px 0 var(--warning); }
+.well.is-off { background-color: var(--panel); box-shadow: inset 0 0 0 1px var(--rule); }
+.well.is-off input { color: var(--faint); }
+.fld .msg { margin-top: 7px; display: flex; gap: 6px; align-items: baseline; color: var(--graphite); font-size: 11px; min-height: 14px; }
+.fld .msg i { width: 8px; height: 8px; background: var(--warning); flex: none; align-self: center; }
+
+/* focus studies */
+.foci { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: #000; padding: 2px; }
+.foci > div { background: var(--panel); color: var(--ink); padding: 24px 18px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.foci .cap { color: var(--graphite); } .foci .cap b { color: var(--ink); }
+.f-ring { outline: 2px solid var(--auto) !important; outline-offset: 3px; }
+.f-bar { box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt), 0 9px 0 0 var(--ink) !important; }
+.f-inv kbd { background: var(--ink); color: var(--on-ink) !important; padding: 2px 3px; margin: -4px -4px 0 0 !important; }
+
+/* anatomy drawing */
+.anat { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.anat svg text { font-family: var(--face); font-size: 11px; fill: #4A4A44; }
+.anat svg .dim { stroke: #4A4A44; stroke-width: 0.75; fill: none; }
+.anat svg .num { font-weight: 700; fill: #000; font-size: 12px; }
+.anat ol { list-style: none; counter-reset: a; display: flex; flex-direction: column; gap: 8px; }
+.anat li { counter-increment: a; display: grid; grid-template-columns: 22px 1fr; }
+.anat li::before { content: counter(a); font-weight: 700; font-size: 16px; }
+.anat li b { display: block; }
+.anat li span { color: var(--paper-2); }
+
+/* ════ selection, null ═════════════════════════════════════════ */
+.list { background: var(--panel); box-shadow: 0 0 0 1px var(--rule); }
+.li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; min-height: 40px; padding: 0 12px 0 0; border-bottom: 1px solid var(--rule); }
+.li:last-child { border-bottom: 0; }
+.li .n { font-weight: 700; font-size: 17px; text-align: center; }
+.li small { display: block; color: var(--graphite); font-size: 11px; line-height: 13px; }
+.li.hov { background: var(--sunk); }
+.li.sel { background: var(--ink); color: var(--on-ink); }
+.li.sel small { color: var(--faint); }
+.li.grp { box-shadow: inset 4px 0 0 var(--ink); }
+.li .val { font-weight: 600; font-size: 15px; }
+.li .val.c { background: var(--caution); color: #000; padding: 0 4px; }
+.li .val.w { background: var(--warning); color: var(--on-signal); padding: 0 4px; }
+.li .val.a { color: var(--auto); }
+.nulls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: var(--chassis); padding: 2px; }
+.nulls > div { background-color: var(--panel); padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 4px; min-height: 108px; }
+.nulls .big { font-size: 40px; line-height: 40px; font-weight: 500; font-stretch: var(--narrow); }
+.nulls .u { font-size: 13px; color: var(--graphite); margin-left: 3px; }
+.nulls .stale .big { color: var(--faint); }
+.nulls .stale .age { align-self: flex-start; background: var(--caution); color: #000; font-weight: 600; font-size: 11px; padding: 0 4px; }
+.emptyview { position: relative; height: 150px; background-color: var(--sunk); }
+.emptyview svg.reg { position: absolute; width: 20px; height: 20px; color: var(--graphite); }
+.emptyview h4 { position: absolute; left: 48px; top: 26px; font-size: 64px; line-height: 60px; font-weight: 700; font-stretch: var(--narrow); color: var(--ink); opacity: 0.18; letter-spacing: -0.02em; }
+.emptyview p { position: absolute; left: 50px; top: 94px; color: var(--ink); max-width: 38ch; background: var(--sunk); padding: 0 6px 0 0; }
+
+@media print { html { background: #fff; } .bar { display: none; } .sheet { margin: 0; break-after: page; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="in">
+  <span>Graphics standards, five sheets. Every control on these sheets works.</span>
+  <div class="sl" id="theme" style="--cell:56px">
+    <div class="track"><span class="thumb"></span></div>
+    <div class="stops" role="radiogroup" aria-label="Show plates in"><button role="radio" aria-checked="true" data-t="both">Both</button><button role="radio" aria-checked="false" data-t="day">Day</button><button role="radio" aria-checked="false" data-t="night">Night</button></div>
+  </div>
+</div></div>
+
+<!-- ══════════════════════════ SHEET 1 ══════════════════════════ -->
+<article class="sheet" id="s1">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>1</em></header>
+  <nav class="index">
+    <div class="code">1</div>
+    <a class="on" href="#s1"><b>1</b>Mark and type</a>
+    <a href="#s2"><b>2</b>Colour</a>
+    <a href="#s3"><b>3</b>The control family</a>
+    <a href="#s4"><b>4</b>Keys, fields, focus</a>
+    <a href="#s5"><b>5</b>Selection and empty</a>
+  </nav>
+  <div class="body">
+    <div class="lede"><h1>Mark and type</h1><p>Two typefaces with no overlap. Goldman is the company and appears once per screen. Archivo is everything else: its width axis lets one family be tight enough for twenty live numbers and open enough for a sentence.</p></div>
+
+    <section class="part">
+      <h2><small>1.1</small>The mark</h2>
+      <p>A names the product, B names the company. B is the digital-atc mark set in Goldman with no symbol and no subtitle: the letters carry it alone.</p>
+      <div class="plate marks">
+        <div class="mk"><span class="cap"><b>A</b> Archivo, width 125, weight 700</span><div class="art"><span class="mark-a">dsb <span>ground control</span></span></div><span class="cap">Product name. Ink on panel, never coloured.</span></div>
+        <div class="mk"><span class="cap"><b>B</b> Goldman, weight 700</span><div class="art"><span class="mark-b">dsb robotics</span><span class="mark-b s">dsb robotics</span></div><span class="cap">Company mark at 34 and 15 px. Below 15 px, use A.</span></div>
+        <div class="mk dk"><span class="cap"><b>A</b> on night</span><div class="art"><span class="mark-a">dsb <span>ground control</span></span></div><span class="cap">Off-white on near black.</span></div>
+        <div class="mk dk"><span class="cap"><b>B</b> on night</span><div class="art"><span class="mark-b">dsb robotics</span><span class="mark-b s">dsb robotics</span></div><span class="cap">Same letters, same weight. No glow, no outline.</span></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.2</small>Two typefaces</h2>
+      <div class="plate faces">
+        <div class="face">
+          <span class="aa" style="font-stretch:75%">Aa</span>
+          <h3>Archivo</h3>
+          <dl><dt>Designer</dt><dd>Omnibus-Type</dd><dt>Axes</dt><dd>Weight 100 to 900, width 62 to 125</dd><dt>Licence</dt><dd>SIL Open Font License, Google Fonts</dd><dt>Role</dt><dd>Every word and every number on screen</dd></dl>
+          <div class="axis"><span style="font-stretch:62%">R</span><span style="font-stretch:75%">R</span><span style="font-stretch:87.5%">R</span><span style="font-stretch:100%">R</span><span style="font-stretch:112%">R</span><span style="font-stretch:125%">R</span><span class="cap">One letter, width 62 to 125</span></div>
+          <div class="glyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br><span>0123456789 % ° ± × m/s km h:m:s</span></div>
+        </div>
+        <div class="face" style="grid-template-columns:1fr">
+          <span class="aa" style="font-family:var(--mark);font-size:120px;line-height:112px;letter-spacing:0;grid-row:auto">dsb</span>
+          <h3 style="font-family:var(--mark)">Goldman</h3>
+          <dl><dt>Weights</dt><dd>400 and 700</dd><dt>Licence</dt><dd>SIL Open Font License, Google Fonts</dd><dt>Role</dt><dd>The company mark. Nothing else.</dd></dl>
+          <div class="glyphs" style="font-family:var(--mark);font-weight:700">abcdefghijklm<br>nopqrstuvwxyz</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.3</small>Width and weight</h2>
+      <p>The grid of Archivo, drawn with one figure. Black cells are in use; grey cells are allowed by the font but not by this standard. Condensed widths only ever appear large: under 16 px everything is normal width.</p>
+      <div class="plate mx">
+        <span class="h"></span><span class="h">400</span><span class="h">500</span><span class="h">600</span><span class="h">700</span><span class="h">800</span>
+        <span class="rh"><b>Narrow</b>75</span>
+        <span class="c" style="font-stretch:75%;font-weight:400">42.5</span><span class="c use" style="font-stretch:75%;font-weight:500">42.5<small>Readouts, 24 px up</small></span><span class="c" style="font-stretch:75%;font-weight:600">42.5</span><span class="c use" style="font-stretch:75%;font-weight:700">42.5<small>Titles, 24 px up</small></span><span class="c" style="font-stretch:75%;font-weight:800">42.5</span>
+        <span class="rh"><b>Semi</b>87.5</span>
+        <span class="c" style="font-stretch:87.5%;font-weight:400">42.5</span><span class="c" style="font-stretch:87.5%;font-weight:500">42.5</span><span class="c use" style="font-stretch:87.5%;font-weight:600">42.5<small>Tables, 16 px up</small></span><span class="c" style="font-stretch:87.5%;font-weight:700">42.5</span><span class="c use" style="font-stretch:87.5%;font-weight:800">42.5<small>Alarm slab, 16 px</small></span>
+        <span class="rh"><b>Normal</b>100</span>
+        <span class="c use" style="font-weight:400">42.5<small>Body, labels</small></span><span class="c" style="font-weight:500">42.5</span><span class="c use" style="font-weight:600">42.5<small>Key legends</small></span><span class="c use" style="font-weight:700">42.5<small>Headings</small></span><span class="c" style="font-weight:800">42.5</span>
+        <span class="rh"><b>Wide</b>125</span>
+        <span class="c" style="font-stretch:125%;font-weight:400">42.5</span><span class="c" style="font-stretch:125%;font-weight:500">42.5</span><span class="c" style="font-stretch:125%;font-weight:600">42.5</span><span class="c use" style="font-stretch:125%;font-weight:700">42.5<small>Mark A only</small></span><span class="c" style="font-stretch:125%;font-weight:800">42.5</span>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.4</small>Width is the job</h2>
+      <p>The same line at each width. Narrow buys room, normal buys legibility. Narrow letters close up their counters, so a condensed 8 starts to look like a 0 when it is small. The rule: the smaller the text, the wider it is set.</p>
+      <div class="plate widths">
+        <div class="off"><b>62</b><span class="w" style="font-stretch:62%">Altitude above home 42.5 m</span><span class="cap">Too tight to read at a glance</span></div>
+        <div><b>75</b><span class="w" style="font-stretch:75%">Altitude above home 42.5 m</span><span class="cap">Readouts and titles, 24 px and up</span></div>
+        <div><b>87.5</b><span class="w" style="font-stretch:87.5%">Altitude above home 42.5 m</span><span class="cap">Dense tables, 16 px and up</span></div>
+        <div><b>100</b><span class="w" style="font-stretch:100%">Altitude above home 42.5 m</span><span class="cap">Everything under 16 px: labels, legends, sentences</span></div>
+        <div class="off"><b>125</b><span class="w" style="font-stretch:125%;font-size:28px">Altitude above home 42.5 m</span><span class="cap">Mark A only</span></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.5</small>Legibility trial</h2>
+      <p>Archivo against the faces most often recommended for data work, tested on the criteria in Valiotti's field guide to fonts for data visualization: a tall x-height, open apertures so 8 and 0 or 6 and 5 never merge, and figures that line up. The x-height and figure columns are measured by this page in your browser, not copied from a spec sheet.</p>
+      <div class="plate trial">
+        <span class="h">Face</span><span class="h">At 11 px, label size</span><span class="h">At 40 px</span><span class="h">x-height</span><span class="h">Figures</span><span class="h">Verdict</span>
+        <div class="row-t" data-f="Archivo" data-st="normal"><b>Archivo</b><span class="cap">Normal width</span></div><span class="s11" style="font-family:Archivo">Revenue $8,520.65 1lI 0O ce</span><span class="s40" style="font-family:Archivo">8,520.65</span><span class="xh"></span><span class="tn"></span><span><span class="verdict yes">Chosen</span></span>
+        <div class="row-t" data-f="Archivo" data-st="condensed"><b>Archivo</b><span class="cap">Width 75</span></div><span class="s11" style="font-family:Archivo;font-stretch:75%">Revenue $8,520.65 1lI 0O ce</span><span class="s40" style="font-family:Archivo;font-stretch:75%">8,520.65</span><span class="xh"></span><span class="tn"></span><span><span class="verdict half">Only 24 px and up</span></span>
+        <div class="row-t" data-f="Inter" data-st="normal"><b>Inter</b><span class="cap">The common UI default</span></div><span class="s11" style="font-family:Inter">Revenue $8,520.65 1lI 0O ce</span><span class="s40" style="font-family:Inter">8,520.65</span><span class="xh"></span><span class="tn"></span><span class="cap">Excellent, but no width axis and seen everywhere.</span>
+        <div class="row-t" data-f="Open Sans" data-st="normal"><b>Open Sans</b><span class="cap">The safe BI choice</span></div><span class="s11" style="font-family:'Open Sans'">Revenue $8,520.65 1lI 0O ce</span><span class="s40" style="font-family:'Open Sans'">8,520.65</span><span class="xh"></span><span class="tn"></span><span class="cap">Reliable, but wide numbers cost room on a dense panel.</span>
+        <div class="row-t" data-f="Bebas Neue" data-st="normal"><b>Bebas Neue</b><span class="cap">Condensed display</span></div><span class="s11" style="font-family:'Bebas Neue'">Revenue $8,520.65 1lI 0O ce</span><span class="s40" style="font-family:'Bebas Neue'">8,520.65</span><span class="xh"></span><span class="tn"></span><span class="cap"><b>Never for data.</b> Closed counters: at 11 px the 8 and 0 merge.</span>
+      </div>
+      <p class="cap" style="font-size:11px">x-height is the height of a lowercase x as a share of a capital H; higher reads better small. Bebas Neue has no lowercase, so it scores 100 % and still fails. "Fixed" means the font's figures are equal width before any setting is applied; Archivo needs <b>tabular-nums</b>, which this standard sets on the body.</p>
+    </section>
+
+    <section class="part">
+      <h2><small>1.6</small>Figures hold still</h2>
+      <p>Every number uses tabular figures, so a value that changes twice a second never makes its column shimmer.</p>
+      <div class="plate figs">
+        <div class="col p"><div class="cap">Proportional, not used</div>11.1<br>42.5<br>108.0<br>7.7</div>
+        <div class="col"><div class="cap"><b>Tabular, always</b></div>11.1<br>42.5<br>108.0<br>7.7</div>
+        <p style="color:#22221F;padding-top:24px;max-width:44ch">Look at the ones in 11.1 against the 7.7: proportional ones are narrow, so decimal points drift. Tabular is switched on once, on the body, so nobody has to remember it.</p>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.7</small>Six sizes</h2>
+      <div class="plate scale">
+        <span class="sz">64</span><span style="font-size:64px;line-height:56px;font-weight:700;font-stretch:75%">3</span><span class="cap">Narrow 700. The selected vehicle.</span>
+        <span class="sz">40</span><span style="font-size:40px;line-height:40px;font-weight:500;font-stretch:75%">42.5<span style="font-size:13px;color:#4A4A44"> m</span>&emsp;7.1<span style="font-size:13px;color:#4A4A44"> m/s</span></span><span class="cap">Narrow 500. Primary readouts, page titles.</span>
+        <span class="sz">24</span><span style="font-size:24px;font-weight:500;font-stretch:75%">139 m&emsp;2.4 km&emsp;6 min</span><span class="cap">Narrow 500. Secondary readouts.</span>
+        <span class="sz">16</span><span style="font-size:16px;font-weight:600">Mission, waypoint 4 of 9</span><span class="cap">Normal 600. Mode, command text. Smallest size where semi is allowed.</span>
+        <span class="sz">13</span><span>Flying to waypoint 4 of 9, 109 m ahead.&ensp;<b>Hold all</b></span><span class="cap">Normal 400 and 600. Body, legends.</span>
+        <span class="sz">11</span><span style="font-size:11px;color:#4A4A44">Altitude above home&emsp;F3&emsp;Hold to confirm</span><span class="cap">Normal 400. Labels, units, shortcuts.</span>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 1 of 5</span><span>Mark and type</span><span>Rev B, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 2 ══════════════════════════ -->
+<article class="sheet" id="s2">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>2</em></header>
+  <nav class="index">
+    <div class="code">2</div>
+    <a href="#s1"><b>1</b>Mark and type</a>
+    <a class="on" href="#s2"><b>2</b>Colour</a>
+    <a href="#s3"><b>3</b>The control family</a>
+    <a href="#s4"><b>4</b>Keys, fields, focus</a>
+    <a href="#s5"><b>5</b>Selection and empty</a>
+  </nav>
+  <div class="body">
+    <div class="lede"><h1>Colour</h1><p>Two rules. A quiet screen means nothing needs you. And in daylight, light means touch: only the faces you can press are near white. Everything else steps down into mineral grey, so the screen stops glaring and your hand finds the keys.</p></div>
+
+    <section class="part">
+      <h2><small>2.1</small>Light means touch</h2>
+      <p>Revision A painted every surface near white, so keys, panels and empty space all competed. Revision B keeps the layout and moves only the surfaces.</p>
+      <div class="plate compare">
+        <div><span class="cap"><b>Rev A</b> Everything near white</span>
+          <div class="mini" style="--chassis:#C9C9C4;--panel:#EBEBE7;--sunk:#E1E1DC;--key:#F6F6F3;--edge:#A9A9A3;--skirt:#8E8E88;--rule:#D3D3CE;--graphite:#5E5E59">
+            <div><span class="l">Altitude</span><span class="big">42.5<small> m</small></span></div>
+            <div><span class="l">Vehicle 3</span><div class="keys"><button class="lk" tabindex="-1"><span class="slot"></span><span class="lg">Arm</span></button><button class="lk" tabindex="-1" aria-pressed="true"><span class="slot"></span><span class="lg">Map</span></button></div></div>
+          </div></div>
+        <div><span class="cap"><b>Rev B</b> Only the keys are light</span>
+          <div class="mini">
+            <div><span class="l">Altitude</span><span class="big">42.5<small> m</small></span></div>
+            <div class="grille"><span class="l">Vehicle 3</span><div class="keys"><button class="lk" tabindex="-1"><span class="slot"></span><span class="lg">Arm</span></button><button class="lk" tabindex="-1" aria-pressed="true"><span class="slot"></span><span class="lg">Map</span></button></div></div>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>2.2</small>The grille</h2>
+      <p>Where a panel has nothing to show, it shows perforation, like the speaker grille on a Braun radio. It reads as "machine, nothing here" instead of as a missing picture, and gives the day panel texture without adding a colour. One token: <b>--grille-dot</b>.</p>
+      <div class="plate duo">
+        <div class="surf grille" style="height:120px;justify-content:flex-end"><span class="cap"><b>Day</b> 1 px dots on a 6 px pitch</span></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>2.3</small>Day budget</h2>
+      <p>Each colour's width is roughly how much of a working screen it covers. Signal colours are slivers on purpose. Click any bar to change that colour on every sheet.</p>
+      <div class="plate"><div class="budget" data-scope="day"></div><div class="budget-scale cap"><span>Most of the screen</span><span>A few pixels, when something happens</span></div></div>
+    </section>
+    <section class="part">
+      <h2><small>2.4</small>Night budget</h2>
+      <p>Night is not an inversion. Surfaces drop to near black, text stays off-white, and each signal colour gets brighter so it keeps its contrast.</p>
+      <div class="plate"><div class="budget night" data-scope="night"></div></div>
+    </section>
+
+    <section class="part">
+      <h2><small>2.5</small>Who may use what</h2>
+      <p>If a use is not listed, the element stays neutral. When two rules collide, the alarm wins.</p>
+      <div class="plate">
+        <table class="matrix">
+          <thead><tr><th>Colour</th><th>Means</th><th>May fill</th><th>Never</th></tr></thead>
+          <tbody>
+            <tr><td><span class="sw" style="background:#000"></span><b>Ink</b></td><td>This is the one you are acting on.</td><td>The selected row, a lit slot, the selected tab, focus marks.</td><td class="never">Decoration, boxes around headings.</td></tr>
+            <tr><td><span class="sw" style="background:var(--key);box-shadow:0 0 0 1px var(--edge)"></span><b>Key white</b></td><td>You can press this.</td><td>Key faces, slide thumbs.</td><td class="never">Panels, cards, backgrounds.</td></tr>
+            <tr><td><span class="sw" style="background:var(--caution)"></span><b>Caution</b></td><td>Look soon.</td><td>The vehicle numeral, the value past its limit, the acknowledge slab.</td><td class="never">A whole row or module.</td></tr>
+            <tr><td><span class="sw" style="background:var(--warning)"></span><b>Warning</b></td><td>Act now.</td><td>Same as caution, plus Hold all, which is always red so the hand learns where it is.</td><td class="never">Filling a text field. Errors get a red bar.</td></tr>
+            <tr><td><span class="sw" style="background:var(--auto)"></span><b>Autopilot</b></td><td>The vehicle is flying itself.</td><td>Mode names, intent, mission progress.</td><td class="never">Links, focus, "primary" buttons.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 2 of 5</span><span>Colour</span><span>Rev B, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 3 ══════════════════════════ -->
+<article class="sheet" id="s3">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>3</em></header>
+  <nav class="index">
+    <div class="code">3</div>
+    <a href="#s1"><b>1</b>Mark and type</a>
+    <a href="#s2"><b>2</b>Colour</a>
+    <a class="on" href="#s3"><b>3</b>The control family</a>
+    <a href="#s4"><b>4</b>Keys, fields, focus</a>
+    <a href="#s5"><b>5</b>Selection and empty</a>
+  </nav>
+  <div class="body">
+    <div class="lede"><h1>The control family</h1><p>One button shape for everything is why most ground stations feel like web forms. A Braun radio has keys, sliders and dials, and each tells your hand what kind of choice it is. This sheet gives every kind of decision its own control. Try them.</p></div>
+
+    <section class="part">
+      <h2><small>3.1</small>Nine studies</h2>
+      <div class="plate studies">
+
+        <div class="study"><div class="head"><b>Latch key</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">The original key, with its caption replaced by a slot</div>
+          <div class="ex"><button class="lk" data-latch><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><button class="lk" data-latch aria-pressed="true"><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button><button class="lk hold"><span class="slot"></span><span class="lg">Land</span></button></div>
+          <dl class="job"><dt>Job</dt><dd>Commands and views. Anything pressed once.</dd></dl>
+          <p>The slot says on or off without turning the key black, so "on" never looks like "selected". On hold keys the slot becomes a progress track.</p></div>
+
+        <div class="study"><div class="head"><b>Round key</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">After the Braun ET66 calculator, Rams and Lubs, 1987</div>
+          <div class="ex"><div class="pad"><button class="rk" data-pick>1</button><button class="rk" data-pick>2</button><button class="rk alarm" data-pick aria-pressed="true">3</button><button class="rk" data-pick>4</button><button class="rk" data-pick>5</button><button class="rk fn" data-all>All</button></div></div>
+          <dl class="job"><dt>Job</dt><dd>Picking vehicles. Dark keys are vehicles, the light key is a function.</dd></dl>
+          <p>A lamp under each key shows who is selected. The numeral turns amber when that vehicle needs you, so the keypad doubles as a fleet summary.</p></div>
+
+        <div class="study"><div class="head"><b>Slide switch</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">After the slide controls on Braun radios and appliances</div>
+          <div class="ex"><div class="sl"><div class="track"><span class="thumb"></span></div><div class="stops" role="radiogroup" aria-label="Flight assist"><button role="radio" aria-checked="true">Manual</button><button role="radio" aria-checked="false">Assisted</button><button role="radio" aria-checked="false" class="auto">Auto</button></div></div></div>
+          <dl class="job"><dt>Job</dt><dd>Two to four fixed positions: assist level, units, day and night.</dd></dl>
+          <p>Every position is always visible and the thumb physically sits on one. You can read the setting from across the room. The theme switch at the top of this page is one.</p></div>
+
+        <div class="study"><div class="head"><b>Guarded key</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">After the flip covers over aircraft arm and fire switches</div>
+          <div class="ex"><div class="guard"><button class="lk hold stop" tabindex="-1"><span class="slot"></span><span class="lg">Hold all</span></button><button class="cover" aria-label="Lift the guard"><span>Lift</span></button></div></div>
+          <dl class="job"><dt>Job</dt><dd>Arm, Hold all, anything that cannot be undone.</dd></dl>
+          <p>Two deliberate acts: lift the guard, then hold. The guard drops back after five seconds, so a sleeve or a stray click cannot fire it.</p></div>
+
+        <div class="study"><div class="head"><b>Thumbwheel</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">After setpoint wheels on lab and flight instruments</div>
+          <div class="ex"><div class="tw" data-v="42" data-step="1" data-min="0" data-max="120" data-unit="m"><button class="tw-b" data-d="-1">−</button><div class="tw-win"><span class="ticks"></span><b>42<small>m</small></b></div><button class="tw-b" data-d="1">+</button></div></div>
+          <dl class="job"><dt>Job</dt><dd>Numeric setpoints: altitude, speed, radius.</dd></dl>
+          <p>Scroll or drag on the window, or tap the ends. The scale slides under a fixed red index, so you see the number moving, not only that it changed.</p></div>
+
+        <div class="study"><div class="head"><b>Swiss tab</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">After the grid and type of the International Typographic Style</div>
+          <div class="ex"><div class="tabs" role="tablist"><button class="tb" role="tab" aria-selected="true"><b>Fly</b><small>F1</small></button><button class="tb" role="tab" aria-selected="false"><b>Plan</b><small>F2</small></button><button class="tb" role="tab" aria-selected="false"><b>Analyze</b><small>F3</small></button></div></div>
+          <dl class="job"><dt>Job</dt><dd>Workspaces. Where you are, not what you do.</dd></dl>
+          <p>No box, only type and a rule; the selected tab gets the heavy rule. Keys act and tabs place you, so they must not look alike.</p></div>
+
+        <div class="study"><div class="head"><b>Slab</b><span class="verdict half">One job only</span></div>
+          <div class="from">After brutalist web design: raw border, hard shadow, no blur</div>
+          <div class="ex"><button class="slab"><b>Acknowledge</b><small>Battery 24 % on 3</small></button></div>
+          <dl class="job"><dt>Job</dt><dd>Acknowledging an alarm. It exists only while one stands.</dd></dl>
+          <p>Too loud for daily controls, which is exactly why it suits the one moment the screen must shout. Pressing it collapses the shadow.</p></div>
+
+        <div class="study dim"><div class="head"><b>Caption key</b><span class="verdict no">Retired</span></div>
+          <div class="from">The original mockup's key</div>
+          <div class="ex"><div class="st-a"><small>Press</small><span>Arm</span></div><div class="st-a on"><small>View</small><span>Map</span></div></div>
+          <dl class="job"><dt>Job</dt><dd>Replaced by the latch key.</dd></dl>
+          <p>The caption was noise on most keys, and "on" turned the key black, which collided with selection.</p></div>
+
+        <div class="study dim"><div class="head"><b>Pill toggle</b><span class="verdict no">Rejected</span></div>
+          <div class="from">From phone settings screens</div>
+          <div class="ex"><span class="pill"></span></div>
+          <dl class="job"><dt>Job</dt><dd>None.</dd></dl>
+          <p>It says on or off but not what is on, borrows a green that means nothing here, and looks like every app. The slide switch does the job with words.</p></div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 3 of 5</span><span>The control family</span><span>Rev B, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 4 ══════════════════════════ -->
+<article class="sheet" id="s4">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>4</em></header>
+  <nav class="index">
+    <div class="code">4</div>
+    <a href="#s1"><b>1</b>Mark and type</a>
+    <a href="#s2"><b>2</b>Colour</a>
+    <a href="#s3"><b>3</b>The control family</a>
+    <a class="on" href="#s4"><b>4</b>Keys, fields, focus</a>
+    <a href="#s5"><b>5</b>Selection and empty</a>
+  </nav>
+  <div class="body">
+    <div class="lede"><h1>Keys, fields, focus</h1><p>The latch key is the control used most, so it gets a construction drawing and every state. Focus gets its own mark, borrowed from the printer: four crop corners that say "here" without spending a colour that already means something.</p></div>
+
+    <section class="part">
+      <h2><small>4.1</small>Latch key, construction</h2>
+      <div class="plate anat">
+        <svg viewBox="0 0 560 250" width="100%" aria-label="Latch key drawn at three times size with dimensions">
+          <rect x="120" y="40" width="264" height="144" rx="6" fill="#EEEDE8" stroke="#8C8B85" stroke-width="3"/>
+          <rect x="121.5" y="184" width="261" height="9" fill="#6E6D68"/>
+          <rect x="150" y="67" width="48" height="15" fill="#C5C4BD" stroke="#8C8B85"/>
+          <text x="345" y="76" style="font-size:30px;fill:#45453F">A</text>
+          <text x="150" y="160" style="font-size:40px;font-weight:600;fill:#000">Arm</text>
+          <path class="dim" d="M120 22 H384 M120 16 V28 M384 16 V28"/><text x="252" y="14" text-anchor="middle" class="num">88</text>
+          <path class="dim" d="M100 40 V184 M94 40 H106 M94 184 H106"/><text x="90" y="116" text-anchor="end" class="num">48</text>
+          <path class="dim" d="M100 184 V193 M94 193 H106"/><text x="90" y="198" text-anchor="end" class="num">3</text>
+          <path class="dim" d="M150 96 H198 M150 92 V100 M198 92 V100"/><text x="174" y="110" text-anchor="middle" class="num">16 × 5</text>
+          <path class="dim" d="M120 230 H150 M120 225 V235 M150 225 V235"/><text x="135" y="246" text-anchor="middle" class="num">10</text>
+          <path class="dim" d="M198 74 L430 74"/><circle cx="430" cy="74" r="2" fill="#4A4A44"/><text x="438" y="78" class="num">1</text>
+          <path class="dim" d="M356 66 L430 46"/><circle cx="430" cy="46" r="2" fill="#4A4A44"/><text x="438" y="50" class="num">2</text>
+          <path class="dim" d="M232 150 L430 150"/><circle cx="430" cy="150" r="2" fill="#4A4A44"/><text x="438" y="154" class="num">3</text>
+          <path class="dim" d="M384 189 L430 205"/><circle cx="430" cy="205" r="2" fill="#4A4A44"/><text x="438" y="209" class="num">4</text>
+          <text x="470" y="236">Drawn at 3 : 1</text>
+        </svg>
+        <ol>
+          <li><div><b>Slot</b><span>16 × 5, recessed. Empty is off, ink is latched, hatched is unavailable. Hold keys: full width, fills in 600 ms.</span></div></li>
+          <li><div><b>Shortcut</b><span>11 px graphite, top right. Omitted on hold keys; a hold is never one keystroke.</span></div></li>
+          <li><div><b>Legend</b><span>13 px, normal width, weight 600, bottom left. One or two words. Never condensed at this size.</span></div></li>
+          <li><div><b>Skirt</b><span>3 px. It makes the face read as pressable. Pressing drops the face 2 px onto it.</span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>4.2</small>Focus, four studies</h2>
+      <p>Focus has to show on every surface, including the red key and the black selected row, without meaning anything else.</p>
+      <div class="plate foci">
+        <div><button class="lk f-ring" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Blue ring.</b> Rejected. Blue means the autopilot is flying; focus would spend that meaning.</span></div>
+        <div><button class="lk f-bar" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Ink bar.</b> Rejected. Reads as the selected tab.</span></div>
+        <div><button class="lk f-inv" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Inverted shortcut.</b> Rejected. Too small to find across a busy screen.</span></div>
+        <div><button class="lk crop-on" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Crop marks.</b> Chosen. Four ink corners, 8 px long, 6 px out. The same mark on keys, fields and tabs. Press Tab anywhere on this page to see it.</span></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>4.3</small>Every key state</h2>
+      <p>The red key is the only one that changes colour; the rest change depth or fill the slot.</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="row">
+            <div class="lab"><button class="lk"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Rest</span></div>
+            <div class="lab"><button class="lk is-hover"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Hover</span></div>
+            <div class="lab"><button class="lk is-down"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Pressed</span></div>
+            <div class="lab"><button class="lk" aria-pressed="true" data-latch><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button><span class="cap">Latched</span></div>
+          </div>
+          <div class="row">
+            <div class="lab"><button class="lk hold"><span class="slot"></span><span class="lg">Return</span></button><span class="cap">Hold key</span></div>
+            <div class="lab"><button class="lk hold is-half"><span class="slot"></span><span class="lg">Return</span></button><span class="cap">Holding</span></div>
+            <div class="lab"><button class="lk hold" disabled><span class="slot"></span><span class="lg">Land</span></button><span class="cap">Hold, not now</span></div>
+            <div class="lab"><button class="lk crop-on"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap">Focus</span></div>
+          </div>
+          <div class="row">
+            <div class="lab"><button class="lk mode"><span class="slot"></span><kbd>M</kbd><span class="lg"><span class="sub">Mode</span><span style="color:var(--auto)">Mission</span></span></button><span class="cap">Mode key</span></div>
+            <div class="lab"><button class="lk hold stop"><span class="slot"></span><span class="lg">Hold all</span></button><span class="cap">The red key</span></div>
+            <div class="lab"><button class="lk" disabled><span class="slot"></span><kbd>D</kbd><span class="lg">Disarm</span></button><span class="cap">Not now</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>4.4</small>Scope field, every state</h2>
+      <p>The recipient is printed inside the field before you type, so nobody sends "land" to the wrong vehicle. Type in the first field: anything that is not a command switches the chip to "Open page".</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="fld"><div class="well"><span class="scope"><small>To</small>3</span><input placeholder="Type a command, a mode or a page" data-live><span class="cap-k">/</span></div><div class="msg" data-msg>Commands go to the selected vehicle.</div></div>
+          <div class="fld"><div class="well crop-on"><span class="scope"><small>To</small>3, 5</span><input value="return" tabindex="-1"><span class="ghost" style="left:122px">&nbsp;to launch</span></div><div class="msg">Focused, with a suggestion. Tab accepts.</div></div>
+          <div class="fld"><div class="well"><span class="scope station"><small>Open</small>Page</span><input value="BAT_LOW_THR" tabindex="-1"></div><div class="msg">Not a command, so the chip steps back.</div></div>
+          <div class="fld"><div class="well is-error"><span class="scope"><small>To</small>9</span><input value="land" tabindex="-1"></div><div class="msg"><i></i>No vehicle 9. The fleet is 1 to 5.</div></div>
+          <div class="fld"><div class="well is-off grille"><span class="scope station"><small>To</small>—</span><input value="" placeholder="Select a vehicle first" tabindex="-1" disabled></div><div class="msg">Nothing selected. The field says why it is quiet.</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 4 of 5</span><span>Keys, fields, focus</span><span>Rev B, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 5 ══════════════════════════ -->
+<article class="sheet" id="s5">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>5</em></header>
+  <nav class="index">
+    <div class="code">5</div>
+    <a href="#s1"><b>1</b>Mark and type</a>
+    <a href="#s2"><b>2</b>Colour</a>
+    <a href="#s3"><b>3</b>The control family</a>
+    <a href="#s4"><b>4</b>Keys, fields, focus</a>
+    <a class="on" href="#s5"><b>5</b>Selection and empty</a>
+  </nav>
+  <div class="body">
+    <div class="lede"><h1>Selection and empty states</h1><p>Highlighting is a ranking. Each step up is stronger than the one below and there is only one way to show each. Empty is never blank: it says which kind of empty it is.</p></div>
+
+    <section class="part">
+      <h2><small>5.1</small>Five strengths of highlight</h2>
+      <p>From weakest to strongest. Alarms sit on top of selection: a selected vehicle with low battery keeps its amber value inside the ink row.</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="list">
+            <div class="li"><span class="n">1</span><span>Hold<small>Rest, nothing to say</small></span><span class="val">71 %</span></div>
+            <div class="li hov"><span class="n">2</span><span>Mission<small>Hover, the well colour</small></span><span class="val a">64 %</span></div>
+            <div class="li grp"><span class="n">4</span><span>Landing<small>In the group, ink edge</small></span><span class="val a">48 %</span></div>
+            <div class="li sel"><span class="n">3</span><span>Mission<small>Selected, ink fill</small></span><span class="val c">24 %</span></div>
+            <div class="li"><span class="n">7</span><span>Mission<small>Warning, only the value</small></span><span class="val w">12 %</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>5.2</small>Four kinds of nothing</h2>
+      <p>A zero, a dash, the grille and a grey number mean different things. Mixing them up is how people misread an instrument.</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="nulls">
+            <div><span class="cap">Ground speed</span><span class="big">0.0<span class="u">m/s</span></span><span class="cap"><b>Zero.</b> A real measurement. Shown normally.</span></div>
+            <div><span class="cap">Altitude</span><span class="big">—</span><span class="cap"><b>No data yet.</b> Waiting for the first GPS fix.</span></div>
+            <div class="grille"><span class="cap">Airspeed</span><span class="big">&nbsp;</span><span class="cap"><b>Not fitted.</b> Grille: it will never have a value.</span></div>
+            <div class="stale"><span class="cap">Link</span><span class="big">92<span class="u">%</span></span><span class="age">8 s old</span><span class="cap"><b>Stale.</b> Last value in grey, age in amber.</span></div>
+          </div>
+          <div class="emptyview grille">
+            <svg class="reg" style="left:14px;top:14px" viewBox="0 0 20 20"><path d="M10 0v20M0 10h20" stroke="currentColor"/><circle cx="10" cy="10" r="5" fill="none" stroke="currentColor"/></svg>
+            <svg class="reg" style="right:14px;bottom:14px" viewBox="0 0 20 20"><path d="M10 0v20M0 10h20" stroke="currentColor"/><circle cx="10" cy="10" r="5" fill="none" stroke="currentColor"/></svg>
+            <h4>Camera</h4><p>No video from vehicle 3. Its camera is off; turn it on in Setup, Payload.</p>
+          </div>
+          <span class="cap"><b>Empty view.</b> Grille, registration marks, the view's name in faint ink, and one sentence that says what to do.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 5 of 5</span><span>Selection and empty states</span><span>Rev B, December 2026</span></footer>
+</article>
+
+<script>
+/* night copy of every day plate */
+document.querySelectorAll('.duo').forEach((duo) => {
+  const n = duo.querySelector('.surf').cloneNode(true);
+  n.classList.add('night');
+  const lab = n.querySelector('.cap b'); if (lab) lab.textContent = 'Night';
+  n.querySelectorAll('[data-live]').forEach((x) => x.removeAttribute('data-live'));
+  duo.appendChild(n);
+});
+
+/* legibility trial: measured in the browser */
+document.fonts.ready.then(() => {
+  const ctx = document.createElement('canvas').getContext('2d');
+  document.querySelectorAll('.trial .row-t').forEach((row) => {
+    ctx.font = `400 100px "${row.dataset.f}"`;
+    if ('fontStretch' in ctx) ctx.fontStretch = row.dataset.st;
+    const xh = ctx.measureText('x').actualBoundingBoxAscent / ctx.measureText('H').actualBoundingBoxAscent;
+    const fixed = Math.abs(ctx.measureText('1111').width - ctx.measureText('0000').width) < 1;
+    let n = row.nextElementSibling.nextElementSibling.nextElementSibling;
+    n.textContent = Math.round(xh * 100) + ' %';
+    n.nextElementSibling.textContent = fixed ? 'Fixed' : 'Varies';
+  });
+});
+
+/* colour budgets with live pickers */
+const BUDGET = [['chassis', 14], ['panel', 32], ['sunk', 13], ['key', 9], ['edge', 3], ['skirt', 2], ['rule', 3], ['ink', 8], ['graphite', 4], ['faint', 2.5], ['auto', 2.2], ['caution', 1.6], ['warning', 1.6]];
+const nightRule = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).find((r) => r.selectorText === '.night');
+const read = (scope, n) => (scope === 'night' ? nightRule.style.getPropertyValue('--' + n) : getComputedStyle(document.documentElement).getPropertyValue('--' + n)).trim();
+const write = (scope, n, v) => scope === 'night' ? nightRule.style.setProperty('--' + n, v) : document.documentElement.style.setProperty('--' + n, v);
+const lum = (hex) => { const h = hex.replace('#', ''); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+document.querySelectorAll('.budget').forEach((el) => {
+  const scope = el.dataset.scope;
+  el.innerHTML = BUDGET.map(([n, w]) => { const v = read(scope, n);
+    return `<label class="c" style="flex:${w} 1 0;background:var(--${n});color:${lum(v) > 0.45 ? '#000' : '#fff'}" title="${n} ${v}"><input type="color" value="${v}" data-scope="${scope}" data-name="${n}"><b>${w >= 3 ? n : ''}</b><span>${w >= 3 ? v : ''}</span></label>`; }).join('');
+});
+
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.name) { write(t.dataset.scope, t.dataset.name, t.value); const c = t.closest('.c'); c.style.color = lum(t.value) > 0.45 ? '#000' : '#fff'; const s = c.querySelector('span'); if (s.textContent) s.textContent = t.value; }
+  if (t.hasAttribute('data-live')) {
+    const v = t.value.trim().toLowerCase(), chip = t.closest('.well').querySelector('.scope'), msg = t.closest('.fld').querySelector('[data-msg]');
+    const page = /^[a-z]+_[a-z_]*$/i.test(v) || ['setup', 'analyze', 'plan', 'settings', 'parameters'].includes(v);
+    chip.classList.toggle('station', page);
+    chip.innerHTML = page ? '<small>Open</small>Page' : '<small>To</small>3';
+    msg.textContent = !v ? 'Commands go to the selected vehicle.' : page ? 'Opens a page. Nothing is sent to a vehicle.' : `Enter sends “${t.value}” to vehicle 3.`;
+  }
+});
+
+/* slide switches */
+function slideTo(sl, i) {
+  const stops = sl.querySelectorAll('.stops button');
+  sl.style.setProperty('--i', i);
+  stops.forEach((b, j) => b.setAttribute('aria-checked', j === i));
+  const t = stops[i].dataset.t;
+  if (t) document.querySelectorAll('.duo').forEach((d) => { const [day, night] = d.children; day.hidden = t === 'night'; night.hidden = t === 'day'; d.style.gridTemplateColumns = t === 'both' ? '' : 'minmax(0,1fr)'; });
+}
+document.querySelectorAll('.sl').forEach((sl) => {
+  const stops = [...sl.querySelectorAll('.stops button')];
+  sl.style.setProperty('--n', stops.length);
+  stops.forEach((b, i) => b.addEventListener('click', () => slideTo(sl, i)));
+  sl.querySelector('.track').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); slideTo(sl, Math.min(stops.length - 1, Math.floor((e.clientX - r.left) / (r.width / stops.length)))); });
+});
+
+/* clicks: latch, round keys, tabs, guards */
+document.addEventListener('click', (e) => {
+  const l = e.target.closest('.lk[data-latch]');
+  if (l) l.setAttribute('aria-pressed', l.getAttribute('aria-pressed') !== 'true');
+  const r = e.target.closest('.rk[data-pick]');
+  if (r) r.setAttribute('aria-pressed', r.getAttribute('aria-pressed') !== 'true');
+  const all = e.target.closest('.rk[data-all]');
+  if (all) { const ks = all.parentElement.querySelectorAll('[data-pick]'); const on = [...ks].every((k) => k.getAttribute('aria-pressed') === 'true'); ks.forEach((k) => k.setAttribute('aria-pressed', !on)); }
+  const t = e.target.closest('.tb');
+  if (t) t.parentElement.querySelectorAll('.tb').forEach((x) => x.setAttribute('aria-selected', x === t));
+  const c = e.target.closest('.cover');
+  if (c) { const g = c.parentElement, k = g.querySelector('.lk'); g.classList.add('open'); k.tabIndex = 0; clearTimeout(g._t); g._t = setTimeout(() => { if (!k.classList.contains('holding')) { g.classList.remove('open'); k.tabIndex = -1; } }, 5000); }
+});
+
+/* hold keys: the slot fills; release early and it drains */
+document.addEventListener('pointerdown', (e) => {
+  const k = e.target.closest('.lk.hold'); if (!k || k.disabled) return;
+  k.classList.remove('is-half', 'done'); void k.offsetWidth; k.classList.add('holding');
+  const t = setTimeout(() => { k.classList.add('done'); setTimeout(() => { k.classList.remove('done'); const g = k.closest('.guard'); if (g) g.classList.remove('open'); }, 900); }, parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hold')));
+  const up = () => { clearTimeout(t); k.classList.remove('holding'); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointerup', up);
+});
+
+/* thumbwheels */
+document.querySelectorAll('.tw').forEach((tw) => {
+  const win = tw.querySelector('.tw-win'), out = win.querySelector('b'), ticks = win.querySelector('.ticks');
+  const set = (v) => { v = Math.max(+tw.dataset.min, Math.min(+tw.dataset.max, v)); tw.dataset.v = v; out.innerHTML = `${v}<small>${tw.dataset.unit}</small>`; ticks.style.setProperty('--tx', `${-v * 3}px`); };
+  tw.querySelectorAll('.tw-b').forEach((b) => b.addEventListener('click', () => set(+tw.dataset.v + +b.dataset.d * +tw.dataset.step)));
+  win.addEventListener('wheel', (e) => { e.preventDefault(); set(+tw.dataset.v + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+  let y0 = null, v0 = 0;
+  win.addEventListener('pointerdown', (e) => { y0 = e.clientY; v0 = +tw.dataset.v; win.setPointerCapture(e.pointerId); });
+  win.addEventListener('pointermove', (e) => { if (y0 !== null) set(v0 + Math.round((y0 - e.clientY) / 4)); });
+  win.addEventListener('pointerup', () => { y0 = null; });
+  set(+tw.dataset.v);
+});
+</script>
+</body>
+</html>

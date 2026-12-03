@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsb ground control — graphics standards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Goldman:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   TOKENS — edit here, or use the colour pickers on page 2.
+   Day is the default; .night overrides the same names.
+   "Copy tokens" on page 2 gives you this block back with your edits.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  /* neutrals */
+  --chassis:    #CFCAC0;  /* hairline between modules */
+  --frame:      #E4E0D6;  /* rail and deck: what you operate */
+  --panel:      #F5F3EE;  /* modules: what you read */
+  --panel-sunk: #ECE9E2;  /* stage and recessed windows: what you look at */
+  --key:        #FCFBF8;  /* raised key face */
+  --key-edge:   #B4AFA3;  /* key skirt and outline */
+  --key-grey:   #DCD8CE;  /* disabled and idle */
+  --rule:       #E0DCD3;  /* rules inside a module */
+  --ink:        #1E1F1C;
+  --graphite:   #5F5C55;
+  --faint:      #95918A;
+  --on-ink:     #F5F3EE;  /* text on an ink fill */
+  /* signal: action, state, alarm */
+  --signal:     #E85D04;  /* engaged lamp */
+  --caution:    #F2AE00;
+  --warning:    #D62828;
+  --warning-edge:#921B1B;
+  --on-warning: #FFFFFF;
+  /* tints: categories */
+  --auto:       #3A6795;  /* the autopilot is flying */
+  --olive:      #6E7B3C;  /* second data series */
+  /* depth */
+  --raise:  inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -2px 0 var(--key-edge), 0 0 0 1px var(--key-edge);
+  --recess: inset 0 1px 2px rgb(60 50 30 / 0.12);
+  --dots:   #D9D4C9;      /* null-area pattern */
+
+  /* type */
+  --face: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --mark: 'Goldman', 'Archivo', sans-serif;
+  --narrow: 75%; --semi: 87.5%; --wide: 125%;
+  --t-11: 11px; --t-13: 13px; --t-16: 16px; --t-24: 24px; --t-40: 40px; --t-64: 64px;
+
+  /* shape */
+  --u: 8px; --gap: 1px; --key-h: 48px; --key-r: 3px; --hold-ms: 600ms;
+}
+.night {
+  --chassis:    #45423B;
+  --frame:      #22211E;
+  --panel:      #2B2A26;
+  --panel-sunk: #1C1B18;
+  --key:        #3A3833;
+  --key-edge:   #121210;
+  --key-grey:   #312F2B;
+  --rule:       #393731;
+  --ink:        #EDE9E0;
+  --graphite:   #A9A498;
+  --faint:      #76726A;
+  --on-ink:     #1E1F1C;
+  --signal:     #FF7A1F;
+  --caution:    #F2AE00;
+  --warning:    #E5383B;
+  --warning-edge:#7A1416;
+  --on-warning: #FFFFFF;
+  --auto:       #86A9D4;
+  --olive:      #AAB86E;
+  --raise:  inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 -2px 0 var(--key-edge), 0 0 0 1px var(--key-edge);
+  --recess: inset 0 1px 3px rgb(0 0 0 / 0.55);
+  --dots:   #34322D;
+}
+
+/* ═══ sheet layout ═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #8E8A82; }
+body { font-family: var(--face); font-size: var(--t-13); line-height: 18px; color: var(--ink); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; padding: 32px 0 64px; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; text-align: left; }
+.sheet { width: 1120px; margin: 0 auto 32px; background: var(--panel); padding: 48px 56px 56px; position: relative; }
+.folio { display: grid; grid-template-columns: 1fr auto; align-items: end; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 32px; }
+.folio h1 { font-size: var(--t-40); line-height: 40px; font-weight: 700; font-stretch: var(--narrow); letter-spacing: -0.01em; }
+.folio .no { font-stretch: var(--narrow); font-size: var(--t-64); line-height: 52px; font-weight: 700; color: var(--key-grey); }
+.folio p { color: var(--graphite); margin-top: 6px; }
+.cols { display: grid; grid-template-columns: 240px 1fr; gap: 40px; padding: 24px 0; border-top: 1px solid var(--chassis); }
+.cols:first-of-type { border-top: 0; padding-top: 0; }
+.cols > header h2 { font-size: var(--t-16); font-weight: 700; line-height: 20px; }
+.cols > header p { color: var(--graphite); margin-top: 6px; }
+.cols > header ul { margin: 10px 0 0 16px; color: var(--graphite); }
+.cols > header li { margin-bottom: 4px; }
+.cap { font-size: var(--t-11); color: var(--graphite); line-height: 14px; }
+.cap b { color: var(--ink); font-weight: 600; }
+.code { font-family: var(--face); font-stretch: var(--semi); font-size: var(--t-11); color: var(--faint); }
+.toolbar { position: sticky; top: 0; z-index: 5; width: 1120px; margin: -32px auto 24px; display: flex; gap: 8px; align-items: center; padding: 10px 0; background: #8E8A82; color: #1E1F1C; }
+.toolbar .t { margin-right: auto; font-weight: 600; }
+
+/* ═══ page 1: mark and type ══════════════════════════════════ */
+.marks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); background: var(--chassis); }
+.markcell { background: var(--panel); padding: 28px 28px 20px; display: flex; flex-direction: column; gap: 18px; min-height: 220px; }
+.markcell.dark { background: #1E1F1C; color: #F5F3EE; }
+.markcell .stage { flex: 1; display: flex; align-items: center; gap: 16px; }
+.mark-a { white-space: nowrap; font-stretch: var(--wide); font-weight: 700; font-size: 28px; letter-spacing: -0.01em; }
+.mark-a span { font-weight: 400; color: var(--graphite); }
+.markcell.dark .mark-a span { color: #A9A498; }
+.mark-b { white-space: nowrap; font-family: var(--mark); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: 0.01em; }
+.mark-b small { display: block; font-family: var(--face); font-weight: 500; font-size: 13px; letter-spacing: 0.02em; margin-top: 8px; color: var(--graphite); }
+.markcell.dark .mark-b small { color: #A9A498; }
+.dish { width: 52px; height: 52px; flex: none; }
+.mark-rule { display: flex; gap: 24px; align-items: center; }
+.mark-rule img { height: 22px; }
+
+.specimen { display: grid; gap: 0; }
+.spec { display: grid; grid-template-columns: 120px 1fr 220px; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.spec:last-child { border-bottom: 0; }
+.widths { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); background: var(--chassis); }
+.widths > div { background: var(--panel); padding: 16px; }
+.widths .big { font-size: 56px; line-height: 56px; font-weight: 600; letter-spacing: -0.01em; margin: 8px 0; }
+
+/* ═══ page 2: colour ═════════════════════════════════════════ */
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--gap); background: var(--chassis); }
+.sw { color: var(--ink); background: var(--panel); display: flex; flex-direction: column; }
+.sw .chipc { height: 72px; position: relative; box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.08); }
+.sw input[type=color] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.sw .meta { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; }
+.sw .meta b { font-weight: 600; }
+.sw .meta .hex { font-stretch: var(--semi); color: var(--graphite); text-transform: uppercase; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.pair > div > .cap { margin-bottom: 8px; }
+.ladder { display: flex; height: 56px; }
+.ladder div { flex: 1; display: flex; align-items: flex-end; padding: 6px 8px; font-size: var(--t-11); }
+.rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); background: var(--chassis); }
+.rules > div { background: var(--panel); padding: 14px 16px; }
+.rules b { display: block; margin-bottom: 4px; }
+.rules p { color: var(--graphite); }
+
+/* ═══ page 3: controls. Same classes as the mockup. ══════════ */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); background: #8E8A82; }
+.board { background: var(--frame); color: var(--ink); padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 18px; }
+.board > .cap { display: flex; justify-content: space-between; }
+.board .ttl { font-weight: 700; font-size: var(--t-13); color: var(--ink); }
+.line { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.cell { display: flex; flex-direction: column; gap: 6px; }
+
+.key { flex: none; position: relative; overflow: hidden; height: var(--key-h); min-width: 92px; padding: 6px 14px 8px; background: var(--key); border-radius: var(--key-r);
+  box-shadow: var(--raise); display: flex; flex-direction: column; justify-content: space-between; font-weight: 600; font-stretch: var(--semi); white-space: nowrap; color: var(--ink); }
+.key small { font-size: var(--t-11); font-weight: 400; color: var(--graphite); line-height: 12px; position: relative; }
+.key span { position: relative; }
+.key:hover, .key.is-hover { background: color-mix(in srgb, var(--key) 70%, #fff 30%); }
+.night .key:hover, .night .key.is-hover { background: color-mix(in srgb, var(--key) 85%, #fff 15%); }
+.key:active, .key.is-down { box-shadow: var(--recess), inset 0 0 0 1px var(--key-edge); background: var(--panel-sunk); padding-top: 7px; padding-bottom: 7px; }
+.key[aria-pressed="true"] { background: var(--panel-sunk); box-shadow: var(--recess), inset 0 0 0 1px var(--key-edge); }
+.key[aria-pressed="true"]::after { content: ""; position: absolute; top: 8px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); }
+.night .key[aria-pressed="true"]::after { box-shadow: 0 0 6px var(--signal); }
+.key:disabled { background: var(--frame); box-shadow: inset 0 0 0 1px var(--key-grey); color: var(--faint); cursor: not-allowed; }
+.key:disabled small { color: var(--faint); }
+.key.hold small { color: var(--ink); font-weight: 600; }
+.key.hold::before { content: ""; position: absolute; inset: 0; width: 0; background: var(--ink); }
+.key.hold.holding::before { width: 100%; transition: width var(--hold-ms) linear; }
+.key.hold.is-half::before { width: 55%; }
+.key.hold.holding, .key.hold.holding small, .key.hold.is-half { color: var(--ink); }
+.key.hold.is-half span, .key.hold.is-half small { mix-blend-mode: difference; color: #fff; }
+.key.hold.holding span, .key.hold.holding small { mix-blend-mode: difference; color: #fff; }
+.key.stop { background: var(--warning); color: var(--on-warning); min-width: 140px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -2px 0 var(--warning-edge), 0 0 0 1px var(--warning-edge); }
+.key.stop small { color: var(--on-warning); }
+.key.stop::before { background: var(--warning-edge); }
+.key.mode span { color: var(--auto); }
+.key.focus { outline: 2px solid var(--auto); outline-offset: 2px; }
+
+.field { height: 40px; min-width: 260px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: var(--panel); box-shadow: var(--recess), inset 0 0 0 1px var(--chassis); color: var(--faint); font-size: var(--t-16); }
+.field.focus { box-shadow: inset 0 0 0 2px var(--auto); color: var(--ink); }
+.field kbd { margin-left: auto; font: inherit; font-size: var(--t-11); color: var(--graphite); border: 1px solid var(--chassis); padding: 0 5px; border-radius: 2px; }
+
+.tabs { display: flex; gap: var(--gap); background: var(--chassis); width: max-content; }
+.tabs button { position: relative; height: 36px; padding: 0 14px 0 22px; background: var(--frame); font-weight: 600; font-stretch: var(--semi); color: var(--ink); }
+.tabs button::before, .seg button::before { content: ""; position: absolute; left: 9px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--key-grey); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.2); }
+.tabs button[aria-pressed="true"] { background: var(--panel); box-shadow: inset 0 -2px 0 var(--ink); }
+.tabs button[aria-pressed="true"]::before, .seg button[aria-pressed="true"]::before { background: var(--signal); box-shadow: none; }
+.seg { display: flex; gap: 4px; }
+.seg button { position: relative; padding: 6px 12px 6px 22px; background: var(--key); box-shadow: var(--raise); border-radius: 2px; }
+.seg button[aria-pressed="true"] { background: var(--panel-sunk); box-shadow: var(--recess), inset 0 0 0 1px var(--key-edge); }
+
+.module { background: var(--panel); box-shadow: 0 0 0 1px var(--chassis); }
+.module .mh { height: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-weight: 600; border-bottom: 1px solid var(--rule); }
+.row { display: flex; justify-content: space-between; align-items: center; min-height: 40px; padding: 4px 14px; border-bottom: 1px solid var(--rule); }
+.row:last-child { border-bottom: 0; }
+.row .l { display: flex; flex-direction: column; }
+.row .l small { color: var(--graphite); font-size: var(--t-11); }
+.row.is-hover { background: var(--panel-sunk); }
+.row.is-sel { background: var(--ink); color: var(--on-ink); }
+.row.is-sel small { color: var(--faint); }
+.flag { padding: 0 5px; font-weight: 600; font-size: var(--t-11); }
+.flag.c { background: var(--caution); color: #1E1F1C; }
+.flag.w { background: var(--warning); color: var(--on-warning); }
+.flag.a { background: var(--auto); color: var(--panel); }
+
+.chips { display: flex; gap: 4px; padding: 12px 14px; }
+.chip { min-width: 40px; height: 40px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: var(--key); box-shadow: var(--raise); border-radius: var(--key-r); font-weight: 700; font-stretch: var(--narrow); font-size: var(--t-16); color: var(--ink); }
+.chip i { width: 22px; height: 3px; background: currentColor; opacity: 0.85; }
+.chip.auto { color: var(--auto); }
+.chip.idle { color: var(--faint); background: var(--panel-sunk); box-shadow: inset 0 0 0 1px var(--chassis); }
+.chip.sel { background: var(--ink); color: var(--on-ink); box-shadow: 0 0 0 1px var(--ink); }
+.chip.c { background: var(--caution); color: #1E1F1C; box-shadow: none; }
+.chip.w { background: var(--warning); color: var(--on-warning); box-shadow: none; }
+
+.window { background: var(--panel-sunk); box-shadow: var(--recess); display: grid; grid-template-columns: 1fr 1fr; margin: 12px 14px 14px; }
+.window > div { padding: 10px 12px 12px; }
+.window > div + div { box-shadow: inset 1px 0 0 var(--chassis); }
+.window .n { font-size: var(--t-40); line-height: 40px; font-weight: 500; font-stretch: var(--narrow); letter-spacing: -0.01em; }
+.window .u { color: var(--graphite); margin-left: 3px; }
+.window .n.c { background: var(--caution); color: #1E1F1C; padding: 0 4px; margin-left: -4px; }
+.meter { position: relative; height: 6px; margin-top: 8px; background: linear-gradient(90deg, var(--warning) 0 15%, var(--caution) 15% 25%, var(--key-grey) 25%); }
+.meter i { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
+
+.annun { display: flex; height: 36px; background: var(--frame); box-shadow: 0 0 0 1px var(--chassis); }
+.annun .msg { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--graphite); }
+.annun .msg::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--faint); }
+.annun.c .msg, .annun.w .msg { color: var(--ink); font-weight: 600; }
+.annun.c .msg::before { background: var(--caution); border-color: var(--caution); }
+.annun.w .msg::before { background: var(--warning); border-color: var(--warning); }
+.annun .ack { padding: 0 14px; font-weight: 600; display: flex; align-items: center; }
+.annun.c .ack { background: var(--caution); color: #1E1F1C; }
+.annun.w .ack { background: var(--warning); color: var(--on-warning); }
+
+.intent { border-left: 4px solid var(--auto); padding: 2px 0 2px 10px; }
+.intent.you { border-color: var(--ink); }
+.intent.idle { border-color: var(--key-grey); }
+.intent small { display: block; color: var(--graphite); font-size: var(--t-11); }
+
+.null { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--gap); background: var(--chassis); }
+.null > div { height: 120px; position: relative; }
+.null .grille { background: radial-gradient(circle, var(--rule) 1.2px, transparent 1.7px) 0 0 / 9px 9px, var(--panel); }
+.night .null .grille { background: radial-gradient(circle, var(--chassis) 1.2px, transparent 1.7px) 0 0 / 9px 9px, var(--panel); }
+.null .paper { background: radial-gradient(circle, var(--dots) 0.9px, transparent 1.3px) 0 0 / 16px 16px, var(--panel-sunk); }
+.null .empty { background: var(--panel-sunk); padding: 14px; }
+.null .empty h4 { font-size: 40px; line-height: 40px; font-weight: 700; font-stretch: var(--narrow); color: var(--key-grey); }
+.null .empty p { color: var(--graphite); margin-top: 6px; }
+.null .lab { position: absolute; left: 8px; bottom: 6px; font-size: var(--t-11); color: var(--graphite); background: var(--panel); padding: 0 4px; }
+
+.legend3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+.legend3 > div { border-top: 2px solid var(--ink); padding-top: 8px; }
+.legend3 b { display: block; margin-bottom: 4px; }
+.legend3 p { color: var(--graphite); }
+
+@media print {
+  html, body { background: #fff; padding: 0; }
+  .toolbar { display: none; }
+  .sheet { margin: 0; page-break-after: always; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="t">Graphics standards, ground control. Three sheets.</span>
+  <div class="seg" id="modeSeg"><button aria-pressed="true" data-m="both">Day and night</button><button data-m="day">Day only</button><button data-m="night">Night only</button></div>
+  <button class="key" id="copy" style="height:32px;min-width:0;justify-content:center"><span>Copy tokens</span></button>
+</div>
+
+<!-- ═══════════════════ SHEET 1 ═══════════════════ -->
+<section class="sheet">
+  <div class="folio"><div><h1>Mark and type</h1><p>One family, three widths. Width does the work that other systems give to extra typefaces.</p></div><span class="no">1</span></div>
+
+  <div class="cols">
+    <header><h2>The mark</h2><p>Two candidates, side by side. Left is the mockup's wordmark. Right is the dsb robotics mark from digital-atc: the dish and Goldman.</p>
+      <ul><li>Set the mark in ink on bone, or bone on ink. No other colours.</li><li>The dish keeps its three blues; it is the only place they appear.</li><li>Clear space: the height of the "d" on every side.</li></ul></header>
+    <div class="marks">
+      <div class="markcell"><span class="cap"><b>A</b> Mockup wordmark, Archivo wide 700</span><div class="stage"><div class="mark-a">dsb <span>ground control</span></div></div></div>
+      <div class="markcell"><span class="cap"><b>B</b> digital-atc mark, Goldman 700 with dish</span>
+        <div class="stage"><svg class="dish" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a7.31 7.31 0 0 0 10 10Z" stroke="#2f6690" stroke-width="3"/><path d="m9 15 3-3" stroke="#2f6690" stroke-width="3"/><path d="M17 13a6 6 0 0 0-6-6" stroke="#81c3d7" stroke-width="3"/><path d="M21 13A10 10 0 0 0 11 3" stroke="#3a7ca5" stroke-width="3"/></svg>
+          <div class="mark-b">dsb robotics<small>ground control</small></div></div></div>
+      <div class="markcell dark"><span class="cap" style="color:#A9A498"><b style="color:#F5F3EE">A</b> on ink</span><div class="stage"><div class="mark-a">dsb <span>ground control</span></div></div></div>
+      <div class="markcell dark"><span class="cap" style="color:#A9A498"><b style="color:#F5F3EE">B</b> on ink, and in the rail at 16 px</span>
+        <div class="stage"><svg class="dish" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a7.31 7.31 0 0 0 10 10Z" stroke="#3a7ca5" stroke-width="3"/><path d="m9 15 3-3" stroke="#3a7ca5" stroke-width="3"/><path d="M17 13a6 6 0 0 0-6-6" stroke="#81c3d7" stroke-width="3"/><path d="M21 13A10 10 0 0 0 11 3" stroke="#5a9cc5" stroke-width="3"/></svg>
+          <div class="mark-b">dsb robotics<small>ground control</small></div></div>
+        <div class="mark-rule"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M4 10a7.31 7.31 0 0 0 10 10Z" stroke="#3a7ca5" stroke-width="3.5"/><path d="m9 15 3-3" stroke="#3a7ca5" stroke-width="3.5"/><path d="M17 13a6 6 0 0 0-6-6" stroke="#81c3d7" stroke-width="3.5"/><path d="M21 13A10 10 0 0 0 11 3" stroke="#5a9cc5" stroke-width="3.5"/></svg><span style="font-family:var(--mark);font-weight:700;font-size:16px;white-space:nowrap">dsb robotics</span><img src="assets/dsb_robotics.png" alt="Original dsb robotics wordmark file" style="filter:invert(1);opacity:.85"></div></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <header><h2>Widths</h2><p>Archivo is one variable font. Pick the width by job, not by taste.</p></header>
+    <div class="widths">
+      <div><span class="cap"><b>Narrow 75</b> numbers you read at a glance</span><div class="big" style="font-stretch:var(--narrow)">42.5</div><span class="code">font-stretch: var(--narrow)</span></div>
+      <div><span class="cap"><b>Semi 87.5</b> key labels, table names</span><div class="big" style="font-stretch:var(--semi);font-size:44px">Return</div><span class="code">font-stretch: var(--semi)</span></div>
+      <div><span class="cap"><b>Normal 100</b> sentences, descriptions</span><div class="big" style="font-size:32px;font-weight:500">Holding position</div><span class="code">font-stretch: 100%</span></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <header><h2>Scale</h2><p>Six sizes on an 8 px grid. Labels are sentence case in graphite; never all caps.</p><ul><li>Every number uses tabular figures so live values do not jitter.</li></ul></header>
+    <div class="specimen">
+      <div class="spec"><span class="cap"><b>64</b> narrow 700</span><span style="font-size:64px;line-height:60px;font-weight:700;font-stretch:var(--narrow)">3</span><span class="cap">Selected vehicle number</span></div>
+      <div class="spec"><span class="cap"><b>40</b> narrow 500</span><span style="font-size:40px;line-height:40px;font-weight:500;font-stretch:var(--narrow)">42.5 <span style="font-size:13px;color:var(--graphite)">m</span></span><span class="cap">Primary readouts, page titles</span></div>
+      <div class="spec"><span class="cap"><b>24</b> narrow 500</span><span style="font-size:24px;font-weight:500;font-stretch:var(--narrow)">139 m &nbsp; 7 min &nbsp; 2.4 km</span><span class="cap">Secondary readouts, stats</span></div>
+      <div class="spec"><span class="cap"><b>16</b> 600</span><span style="font-size:16px;font-weight:600">Mission, waypoint 4 of 9</span><span class="cap">Mode, command field, h3</span></div>
+      <div class="spec"><span class="cap"><b>13</b> 400 / 600</span><span>Flying to waypoint 4 of 9, 109 m ahead. <b>Hold all</b></span><span class="cap">Body, keys, rows</span></div>
+      <div class="spec"><span class="cap"><b>11</b> 400</span><span class="cap" style="font-size:11px">Altitude above home &nbsp; Hold to confirm &nbsp; F3</span><span class="cap">Labels, units, key captions</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SHEET 2 ═══════════════════ -->
+<section class="sheet">
+  <div class="folio"><div><h1>Colour</h1><p>Colour is meaning. If nothing needs a person, nothing on screen is saturated. Click any swatch to change it everywhere on these sheets.</p></div><span class="no">2</span></div>
+
+  <div class="cols">
+    <header><h2>Neutrals</h2><p>Three tones zone the screen, so you know where you are without borders shouting.</p>
+      <ul><li><b>Frame</b>: what you operate (rail, deck).</li><li><b>Panel</b>: what you read (modules).</li><li><b>Sunk</b>: what you look at (map, plots).</li></ul></header>
+    <div>
+      <div class="cap" style="margin-bottom:8px"><b>Day</b></div>
+      <div class="swatches" data-scope="day" data-set="chassis frame panel panel-sunk key key-edge key-grey rule ink graphite faint on-ink"></div>
+      <div class="cap" style="margin:16px 0 8px"><b>Night</b> same names, warm charcoal instead of bone. Text is never pure white.</div>
+      <div class="swatches night" data-scope="night" data-set="chassis frame panel panel-sunk key key-edge key-grey rule ink graphite faint on-ink"></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <header><h2>Signal and tint</h2><p>Signal colours are saturated and rare. Tints are muted and only sort things into kinds.</p></header>
+    <div>
+      <div class="swatches" data-scope="day" data-set="signal caution warning warning-edge auto olive"></div>
+      <div class="swatches night" data-scope="night" data-set="signal caution warning warning-edge auto olive" style="margin-top:var(--gap)"></div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <header><h2>What each colour may do</h2><p>If a use is not in this table, it stays neutral.</p></header>
+    <div class="rules">
+      <div><b><span class="flag" style="background:var(--signal);color:#fff">Signal orange</span></b><p>The lamp on an engaged switch: active workspace, active view, a latched option. A dot, never a fill.</p></div>
+      <div><b><span class="flag c">Caution amber</span></b><p>Something needs a look soon. Fills the vehicle number, the value that crossed, and the acknowledge key.</p></div>
+      <div><b><span class="flag w">Warning red</span></b><p>Act now. Also Hold all, the one key that is always red, so the hand learns where it is.</p></div>
+      <div><b><span class="flag a">Autopilot slate</span></b><p>The vehicle is flying itself: the mode name, the intent bar, mission progress, the chip numeral.</p></div>
+      <div><b><span class="flag" style="background:var(--olive);color:#fff">Olive</span></b><p>Second series in a plot or a tick in the signal tree. Never a status.</p></div>
+      <div><b><span class="flag" style="background:var(--ink);color:var(--on-ink)">Ink fill</span></b><p>Selection only: the selected vehicle and the selected row. One per list.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SHEET 3 ═══════════════════ -->
+<section class="sheet">
+  <div class="folio"><div><h1>Controls and states</h1><p>Every control in four depths: raised (press me), sunk with a lamp (on), filled with ink (selected), flat and faint (not now). Day left, night right.</p></div><span class="no">3</span></div>
+
+  <div class="duo" id="duo">
+    <div class="board" id="board">
+      <div class="cap"><span class="ttl">Keys</span><span>48 px tall, 3 px radius, caption on top</span></div>
+      <div class="line">
+        <div class="cell"><button class="key"><small>&nbsp;</small><span>Arm</span></button><span class="cap">Raised</span></div>
+        <div class="cell"><button class="key is-hover"><small>&nbsp;</small><span>Arm</span></button><span class="cap">Hover</span></div>
+        <div class="cell"><button class="key is-down"><small>&nbsp;</small><span>Arm</span></button><span class="cap">Pressed</span></div>
+        <div class="cell"><button class="key" aria-pressed="true"><small>&nbsp;</small><span>Map</span></button><span class="cap">Engaged</span></div>
+        <div class="cell"><button class="key" disabled><small>&nbsp;</small><span>Disarm</span></button><span class="cap">Not now</span></div>
+        <div class="cell"><button class="key focus"><small>&nbsp;</small><span>Hold</span></button><span class="cap">Keyboard focus</span></div>
+      </div>
+      <div class="line">
+        <div class="cell"><button class="key hold"><small>Hold</small><span>Return</span></button><span class="cap">Must be held</span></div>
+        <div class="cell"><button class="key hold is-half"><small>Hold</small><span>Return</span></button><span class="cap">Being held</span></div>
+        <div class="cell"><button class="key hold" disabled><small>Hold</small><span>Land</span></button><span class="cap">Hold, not now</span></div>
+        <div class="cell"><button class="key mode"><small>Mode M</small><span>Mission</span></button><span class="cap">Mode key</span></div>
+        <div class="cell"><button class="key hold stop"><small>Hold to confirm</small><span>Hold all</span></button><span class="cap">The red key</span></div>
+      </div>
+      <div class="cap" style="margin-top:4px"><span class="ttl">Selectors</span><span>Lamp shows which one is on</span></div>
+      <div class="tabs"><button aria-pressed="true">Fly</button><button>Plan</button><button>Analyze</button><button>Setup</button></div>
+      <div class="seg"><button aria-pressed="true">Metres</button><button>Feet</button></div>
+      <div class="line"><div class="field">› Type a command<kbd>/</kbd></div><div class="field focus">› rtl 3_</div></div>
+
+      <div class="cap" style="margin-top:4px"><span class="ttl">Lists and vehicles</span><span>Ink fill means selected, one per list</span></div>
+      <div class="module">
+        <div class="mh">Logs<span class="cap">5 on this station</span></div>
+        <div class="row is-sel"><span class="l">Quad C<small>Today 13:48, 18 min</small></span><span class="flag c">Battery caution</span></div>
+        <div class="row is-hover"><span class="l">Quad B<small>Hover</small></span></div>
+        <div class="row"><span class="l">Quad A<small>Rest</small></span><span class="flag a">Running</span></div>
+        <div class="chips"><span class="chip">1<i></i></span><span class="chip auto">2<i></i></span><span class="chip sel">3<i></i></span><span class="chip c">4<i></i></span><span class="chip w">5<i></i></span><span class="chip idle">6<i></i></span></div>
+        <div class="cap" style="padding:0 14px 12px">Nominal, autopilot, selected, caution, warning, idle</div>
+      </div>
+
+      <div class="cap" style="margin-top:4px"><span class="ttl">Readouts and alarms</span><span>Values sit in a recessed window</span></div>
+      <div class="module">
+        <div class="window"><div><span class="cap">Altitude above home</span><div><span class="n">42.5</span><span class="u">m</span></div></div><div><span class="cap">Battery</span><div><span class="n c">24</span><span class="u">%</span></div><div class="meter"><i style="left:24%"></i></div></div></div>
+        <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:10px">
+          <div class="intent">Flying to waypoint 4 of 9<small>Autopilot</small></div>
+          <div class="intent you">Holding position, waiting for you<small>Set by you</small></div>
+        </div>
+      </div>
+      <div class="annun"><div class="msg">No cautions</div></div>
+      <div class="annun c"><div class="msg">7 Link quality 64 %</div><button class="ack">Acknowledge</button></div>
+      <div class="annun w"><div class="msg">3 Battery critical, return now</div><button class="ack">Acknowledge</button></div>
+
+      <div class="cap" style="margin-top:4px"><span class="ttl">Null areas</span><span>Empty space is a material, not nothing</span></div>
+      <div class="null">
+        <div class="grille"><span class="lab">Grille: end of a column</span></div>
+        <div class="paper"><span class="lab">Drafting dots: the stage</span></div>
+        <div class="empty"><h4>Camera</h4><p>Video from vehicle 3 goes here.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend3">
+    <div><b>Raised</b><p>Key face with a light top edge and a 2 px skirt. It invites a press.</p></div>
+    <div><b>Sunk with a lamp</b><p>Engaged and latched. The orange dot is the only orange on screen.</p></div>
+    <div><b>Ink fill</b><p>The thing everything else is acting on. Never more than one per list.</p></div>
+    <div><b>Flat and faint</b><p>Not available right now. Still shown, so the layout never shifts.</p></div>
+  </div>
+</section>
+
+<script>
+const root = document.documentElement;
+const NIGHT_SEL = '.night';
+const nightRule = [...document.styleSheets[1]?.cssRules || document.styleSheets[0].cssRules].find((r) => r.selectorText === NIGHT_SEL)
+  || [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).find((r) => r.selectorText === NIGHT_SEL);
+
+/* night board: a clone of the day board in the night scope */
+const day = document.getElementById('board');
+const night = day.cloneNode(true); night.id = 'boardNight'; night.classList.add('night');
+day.after(night);
+
+/* swatches with live pickers */
+const get = (scope, name) => scope === 'night' ? nightRule.style.getPropertyValue('--' + name).trim() : getComputedStyle(root).getPropertyValue('--' + name).trim();
+const set = (scope, name, val) => scope === 'night' ? nightRule.style.setProperty('--' + name, val) : root.style.setProperty('--' + name, val);
+function drawSwatches() {
+  document.querySelectorAll('.swatches').forEach((box) => {
+    const scope = box.dataset.scope;
+    box.innerHTML = box.dataset.set.split(' ').map((n) => {
+      const v = get(scope, n);
+      return `<label class="sw"><span class="chipc" style="background:var(--${n})"><input type="color" value="${v.length === 7 ? v : '#000000'}" data-scope="${scope}" data-name="${n}"></span>
+        <span class="meta"><b>${n}</b><span class="hex">${v}</span></span></label>`;
+    }).join('');
+  });
+}
+drawSwatches();
+document.addEventListener('input', (e) => {
+  const t = e.target; if (!t.dataset.name) return;
+  set(t.dataset.scope, t.dataset.name, t.value);
+  t.closest('.sw').querySelector('.hex').textContent = t.value;
+});
+
+/* day / night view */
+document.getElementById('modeSeg').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  const m = b.dataset.m, duo = document.getElementById('duo');
+  day.hidden = m === 'night'; night.hidden = m === 'day';
+  duo.style.gridTemplateColumns = m === 'both' ? '1fr 1fr' : '1fr';
+});
+
+/* hold demo on the real hold keys */
+document.addEventListener('pointerdown', (e) => {
+  const k = e.target.closest('.key.hold'); if (!k || k.disabled) return;
+  k.classList.remove('is-half'); k.classList.add('holding');
+  const up = () => { k.classList.remove('holding'); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointerup', up);
+});
+
+/* copy tokens back out, with your edits */
+document.getElementById('copy').addEventListener('click', async () => {
+  const names = [...new Set([...document.querySelectorAll('.swatches')].flatMap((b) => b.dataset.set.split(' ')))];
+  const block = (sel, scope) => `${sel} {\n${names.map((n) => `  --${n}: ${get(scope, n)};`).join('\n')}\n}`;
+  const txt = block(':root', 'day') + '\n' + block('.night', 'night');
+  try { await navigator.clipboard.writeText(txt); document.querySelector('#copy span').textContent = 'Copied'; }
+  catch { console.log(txt); document.querySelector('#copy span').textContent = 'See console'; }
+  setTimeout(() => (document.querySelector('#copy span').textContent = 'Copy tokens'), 1500);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphics standards — dsb ground control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Goldman:wght@400;700&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Saira:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@400;500;600;700&family=Saira+Condensed:wght@400;500;600;700&family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Semi+Condensed:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════════════════
+   TOKENS. Every plate on these sheets is drawn from this block.
+   Edit a value here, click a colour bar on sheet 2, or pick a type
+   pairing in the rail on the left.
+   Day rule: light means touch. Only things you press are near white.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --chassis:     #A4A39C;
+  --panel:       #D3D2CB;
+  --sunk:        #C5C4BD;
+  --key:         #EEEDE8;
+  --edge:        #8C8B85;
+  --skirt:       #6E6D68;
+  --rule:        #B9B8B1;
+  --ink:         #000000;
+  --graphite:    #45453F;
+  --faint:       #76756F;
+  --on-ink:      #D3D2CB;
+  --caution:     #E89B00;
+  --warning:     #D9231A;
+  --warning-deep:#8E140E;
+  --on-signal:   #FFFFFF;
+  --auto:        #1A56A3;
+  --grille-dot:  rgb(0 0 0 / 0.2);
+
+  /* type: three cuts. The rail on the left rewrites these five lines. */
+  --face:        'Archivo', 'Helvetica Neue', Arial, sans-serif;   /* text, under 16 px */
+  --face-semi:   'Archivo', 'Helvetica Neue', Arial, sans-serif;   /* dense tables, 16 px up */
+  --face-narrow: 'Archivo', 'Helvetica Neue', Arial, sans-serif;   /* readouts, 24 px up */
+  --semi: 87.5%; --narrow: 75%;
+  --mark: 'Goldman', var(--face);
+  --hold: 600ms;
+
+  --paper: #DCDBD5; --paper-2: #4A4A44; --paper-rule: #B4B3AC; --desk: #8E8D87;
+}
+.night {
+  --chassis:     #0F0F0E;
+  --panel:       #1E1E1C;
+  --sunk:        #161615;
+  --key:         #2E2E2B;
+  --edge:        #474743;
+  --skirt:       #050505;
+  --rule:        #31312E;
+  --ink:         #EBEBE7;
+  --graphite:    #A3A39C;
+  --faint:       #6E6E68;
+  --on-ink:      #0F0F0E;
+  --caution:     #F0A61A;
+  --warning:     #EE3B30;
+  --warning-deep:#7A120C;
+  --on-signal:   #FFFFFF;
+  --auto:        #6E9FE6;
+  --grille-dot:  rgb(255 255 255 / 0.07);
+}
+
+/* ════ the manual ═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--desk) radial-gradient(circle, rgb(0 0 0 / 0.13) 1px, transparent 1.4px) 0 0 / 6px 6px; }
+body { font-family: var(--face); font-size: 13px; line-height: 18px; color: #000; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; padding: 0 0 80px 240px; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: none; }
+.fn-n { font-family: var(--face-narrow); font-stretch: var(--narrow); }
+.fn-s { font-family: var(--face-semi); font-stretch: var(--semi); }
+.grille { background-image: radial-gradient(circle, var(--grille-dot) 1px, transparent 1.4px); background-size: 6px 6px; }
+
+/* focus: crop marks */
+.crop-on::after, .lk:focus-visible::after, .tb:focus-visible::after, .seg button:focus-visible::after, .scrub:focus-visible::after, .sv:focus-visible::after, .sv-c button:focus-visible::after, .combo:focus-visible::after, .well:focus-within::after, .ss:focus-visible::after, .sa:focus-visible::after, .twb:focus-visible::after, .tw:has(.win:focus-visible)::after {
+  content: ""; position: absolute; inset: -6px; pointer-events: none; --c: var(--ink);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 8px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 8px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 8px 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 8px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 8px 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 8px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 8px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 8px;
+  background-repeat: no-repeat;
+}
+
+/* ════ the type rail ═══════════════════════════════════════════ */
+.rail { position: fixed; left: 0; top: 0; bottom: 0; width: 224px; background: var(--paper); border-right: 2px solid #000; display: flex; flex-direction: column; z-index: 30; overflow-y: auto; }
+.rail > header { padding: 18px 18px 14px; border-bottom: 2px solid #000; }
+.rail > header b { display: block; font-size: 16px; line-height: 20px; }
+.rail > header span { font-size: 11px; line-height: 14px; color: var(--paper-2); display: block; margin-top: 4px; }
+.combo { position: relative; width: 100%; display: grid; grid-template-columns: 22px 1fr; padding: 12px 18px 14px; border-bottom: 1px solid var(--paper-rule); color: #000; }
+.combo > i { font-style: normal; font-weight: 700; font-size: 13px; }
+.combo b { font-size: 18px; line-height: 22px; font-weight: 600; display: block; }
+.combo .smp { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+.combo .smp span:first-child { font-size: 26px; line-height: 30px; font-weight: 400; }
+.combo .smp span:last-child { font-size: 30px; line-height: 30px; font-weight: 600; }
+.combo small { display: block; font-size: 11px; line-height: 14px; color: var(--paper-2); margin-top: 6px; font-family: var(--face); }
+.combo:hover { background: #D2D1CA; }
+.combo[aria-checked="true"] { background: #000; color: var(--paper); }
+.combo[aria-checked="true"] small { color: #A3A29B; }
+.rail footer { margin-top: auto; padding: 14px 18px; font-size: 11px; line-height: 14px; color: var(--paper-2); }
+
+.bar { position: sticky; top: 0; z-index: 20; background: var(--desk); }
+.bar .in { width: 1240px; margin: 0 auto; height: 60px; display: flex; align-items: center; gap: 16px; }
+.bar .in > span { font-weight: 600; margin-right: auto; color: #000; }
+.bar .seg { --ink: #000; --on-ink: var(--paper); }
+
+.sheet { width: 1240px; margin: 0 auto 40px; background: var(--paper); color: #000; display: grid; grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: auto 1fr auto; box-shadow: 0 2px 0 rgb(0 0 0 / 0.25); }
+.sheet > header, .sheet > footer { grid-column: 1 / -1; display: grid; grid-template-columns: 208px 1fr auto; align-items: center; padding: 0 40px; }
+.sheet > header { border-bottom: 2px solid #000; height: 48px; }
+.sheet > header b, .mark-a { font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 700; }
+.sheet > header span { color: var(--paper-2); }
+.sheet > header em { font-style: normal; font-weight: 700; font-size: 20px; }
+.sheet > footer { border-top: 1px solid var(--paper-rule); height: 36px; color: var(--paper-2); font-size: 11px; }
+.index { padding: 32px 16px 32px 40px; border-right: 1px solid var(--paper-rule); display: flex; flex-direction: column; gap: 6px; }
+.index a { color: var(--paper-2); text-decoration: none; font-size: 11px; line-height: 14px; display: grid; grid-template-columns: 24px 1fr; }
+.index a b { color: #000; font-weight: 600; }
+.index a.on { color: #000; font-weight: 600; }
+.index .code { font-size: 96px; line-height: 80px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 20px; }
+.body { padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 44px; min-width: 0; }
+.lede h1 { font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.01em; }
+.lede p { max-width: 64ch; margin-top: 10px; font-size: 16px; line-height: 22px; color: #22221F; }
+.part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.part > h2 { font-size: 16px; font-weight: 700; display: grid; grid-template-columns: 48px 1fr; align-items: baseline; border-top: 1px solid #000; padding-top: 8px; }
+.part > h2 small { font-weight: 400; font-size: 16px; color: var(--paper-2); }
+.part > p { max-width: 72ch; color: #22221F; padding-left: 48px; }
+.plate { margin-left: 48px; min-width: 0; }
+.cap { font-size: 11px; line-height: 14px; color: var(--paper-2); }
+.cap b { color: #000; font-weight: 600; }
+.verdict { font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 5px; white-space: nowrap; }
+.verdict.yes { background: #000; color: var(--paper); }
+.verdict.half { box-shadow: inset 0 0 0 1px #000; }
+.verdict.no { color: var(--paper-2); text-decoration: line-through; }
+
+/* ════ cover: the type specimen ════════════════════════════════ */
+.cover { grid-template-columns: minmax(0, 1fr); }
+.cover > header { grid-template-columns: 1fr auto auto; gap: 32px; }
+.cv-band { background: #000; color: var(--paper); overflow: hidden; padding: 44px 40px 0; position: relative; }
+.cv-band .dg { font-size: 232px; line-height: 186px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.cv-band .lbl { position: absolute; left: 40px; top: 16px; font-size: 11px; line-height: 14px; color: #A3A29B; }
+.cv-band .lbl b { color: var(--paper); font-weight: 600; }
+.cv-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; border-bottom: 2px solid #000; }
+.cv-grid > div { padding: 24px 28px 28px 40px; border-right: 1px solid var(--paper-rule); display: flex; flex-direction: column; gap: 12px; }
+.cv-grid > div + div { padding-left: 28px; }
+.cv-grid > div:last-child { border-right: 0; padding-right: 40px; }
+.cv-name { font-size: 76px; line-height: 76px; font-weight: 700; letter-spacing: -0.02em; }
+.cv-fams { display: grid; grid-template-columns: 64px 1fr; row-gap: 3px; font-size: 11px; line-height: 14px; }
+.cv-fams dt { color: var(--paper-2); }
+.cv-note { font-size: 16px; line-height: 22px; color: #22221F; max-width: 34ch; }
+.tele { display: grid; grid-template-columns: 1fr auto 28px; align-items: baseline; border-top: 1px solid #000; }
+.tele > * { border-bottom: 1px solid var(--paper-rule); padding: 5px 0 4px; }
+.tele .k { font-size: 11px; color: var(--paper-2); }
+.tele .v { font-size: 30px; line-height: 32px; font-weight: 500; text-align: right; }
+.tele .u { font-size: 11px; color: var(--paper-2); padding-left: 5px; }
+.tele .v.c { color: #B87600; }
+.mixed { font-size: 24px; line-height: 32px; }
+.mixed b { font-weight: 600; }
+.mixed.sm { font-size: 13px; line-height: 18px; color: #22221F; }
+.cv-cuts { display: grid; grid-template-columns: repeat(3, 1fr) 1.2fr; }
+.cv-cuts > div { padding: 18px 20px 20px 40px; border-right: 1px solid var(--paper-rule); display: flex; flex-direction: column; gap: 6px; }
+.cv-cuts > div + div { padding-left: 20px; }
+.cv-cuts > div:last-child { border-right: 0; padding-right: 40px; }
+.cv-cuts .big { font-size: 88px; line-height: 84px; letter-spacing: -0.02em; }
+.cv-cuts .chk { font-size: 22px; line-height: 30px; font-weight: 500; }
+.cv-cuts .chk div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--paper-rule); }
+.cv-cuts .chk.p { font-variant-numeric: proportional-nums; }
+.tag { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 5px; background: #000; color: var(--paper); align-self: flex-start; }
+.tag.off { background: var(--warning); color: #fff; }
+
+/* ════ sheet 1 ══════════════════════════════════════════════════ */
+.marks { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--paper-rule); }
+.mk { background: var(--paper); height: 168px; padding: 16px 20px; display: grid; grid-template-rows: auto 1fr auto; }
+.mk.dk { background: #0F0F0E; color: #EBEBE7; }
+.mk.dk .cap { color: #A3A39C; } .mk.dk .cap b { color: #EBEBE7; }
+.mk .art { display: flex; align-items: center; gap: 24px; white-space: nowrap; overflow: hidden; }
+.mark-a { font-size: 30px; }
+.mark-a span { font-weight: 400; opacity: 0.6; }
+.mark-b { font-family: var(--mark); font-weight: 700; font-size: 34px; line-height: 1; }
+.mark-b.s { font-size: 15px; }
+
+.pairs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; background: #000; padding: 2px; }
+.pair { background: var(--paper); padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; }
+.pair[aria-current="true"] { box-shadow: inset 0 0 0 3px #000; }
+.pair b { font-size: 20px; line-height: 24px; font-weight: 600; }
+.pair .n { font-size: 44px; line-height: 48px; white-space: nowrap; overflow: hidden; font-weight: 600; letter-spacing: -0.01em; }
+.pair .t { font-size: 13px; line-height: 18px; }
+.pair .cap { margin-top: auto; }
+
+.cuts { border-top: 1px solid #000; }
+.cuts > div { display: grid; grid-template-columns: 120px minmax(0, 1fr) 220px; align-items: baseline; border-bottom: 1px solid var(--paper-rule); padding: 10px 0; }
+.cuts .w { font-size: 36px; line-height: 44px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.cuts .nm { font-size: 11px; line-height: 14px; color: var(--paper-2); }
+.cuts .nm b { display: block; font-size: 13px; color: #000; }
+
+.figs { display: grid; grid-template-columns: 140px 140px 1fr; gap: 32px; align-items: start; }
+.figs .col { font-size: 32px; line-height: 38px; font-weight: 500; text-align: right; border-top: 1px solid #000; padding-top: 6px; }
+.figs .col.p { font-variant-numeric: proportional-nums; }
+.figs .col .cap { text-align: left; font-family: var(--face); font-stretch: 100%; margin-bottom: 4px; }
+
+.scale { display: grid; grid-template-columns: 72px minmax(0, 1fr) 240px; border-top: 1px solid #000; }
+.scale > * { padding: 10px 0; border-bottom: 1px solid var(--paper-rule); display: flex; align-items: baseline; }
+.scale .sz { font-weight: 700; font-size: 16px; }
+
+/* ════ sheet 2: colour ══════════════════════════════════════════ */
+.budget { display: flex; height: 148px; gap: 2px; }
+.budget .c { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; min-width: 0; cursor: pointer; overflow: hidden; }
+.budget .c input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.budget .c b { font-weight: 600; font-size: 11px; line-height: 13px; white-space: nowrap; }
+.budget .c span { font-size: 11px; line-height: 13px; white-space: nowrap; text-transform: uppercase; opacity: 0.75; }
+.budget-scale { display: flex; justify-content: space-between; margin-top: 6px; }
+.matrix { width: 100%; border-collapse: collapse; }
+.matrix th, .matrix td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--paper-rule); vertical-align: top; }
+.matrix th { font-weight: 400; color: var(--paper-2); font-size: 11px; border-bottom: 1px solid #000; }
+.matrix td:first-child { width: 150px; }
+.matrix .sw { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
+.matrix .never { color: var(--paper-2); }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--paper-rule); }
+.compare > div { background: var(--paper); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.mini { background: var(--chassis); display: grid; grid-template-columns: 1fr 1.4fr; gap: 2px; height: 150px; padding: 2px; }
+.mini > div { background-color: var(--panel); padding: 10px 12px; color: var(--ink); display: flex; flex-direction: column; gap: 8px; }
+.mini .big { font-size: 40px; line-height: 40px; font-weight: 500; }
+.mini .big small { font-size: 13px; color: var(--graphite); font-family: var(--face); font-stretch: 100%; }
+.mini .l { font-size: 11px; color: var(--graphite); }
+.mini .keys { display: flex; gap: 8px; margin-top: auto; }
+
+/* ════ plate surfaces (live tokens) ════════════════════════════ */
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; background: #000; padding: 2px; }
+.surf { background-color: var(--panel); color: var(--ink); padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.surf .cap { color: var(--graphite); } .surf .cap b { color: var(--ink); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.lab { display: flex; flex-direction: column; gap: 7px; }
+
+/* ════ latch key ═══════════════════════════════════════════════ */
+.lk { --w: 88px; position: relative; min-width: var(--w); height: 48px; flex: none; background: var(--key); color: var(--ink); border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt); margin-bottom: 3px; padding: 9px 10px 8px;
+  display: grid; grid-template-rows: 6px 1fr; grid-template-columns: 1fr auto; font-weight: 600; white-space: nowrap; transition: transform 60ms, box-shadow 60ms; }
+.lk .slot { grid-column: 1; width: 16px; height: 5px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--edge); position: relative; overflow: hidden; }
+.lk kbd { grid-column: 2; grid-row: 1 / span 2; align-self: start; font: inherit; font-weight: 400; font-size: 11px; line-height: 10px; color: var(--graphite); margin-top: -2px; }
+.lk .lg { grid-column: 1 / -1; align-self: end; line-height: 16px; }
+.lk:hover, .lk.is-hover { background: color-mix(in srgb, var(--key), var(--ink) 5%); }
+.lk:active, .lk.is-down { transform: translateY(2px); box-shadow: 0 0 0 1px var(--edge), 0 1px 0 0 var(--skirt); }
+.lk[aria-pressed="true"] .slot { background: var(--ink); box-shadow: none; }
+.lk:disabled { background: var(--panel); box-shadow: 0 0 0 1px var(--rule); transform: none; color: var(--faint); cursor: not-allowed; margin-bottom: 0; margin-top: 3px; }
+.lk:disabled .slot { background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 3px); box-shadow: none; }
+.lk:disabled kbd { color: var(--faint); }
+.lk.hold .slot { width: 100%; grid-column: 1 / -1; }
+.lk.hold .slot::after { content: ""; position: absolute; inset: 0; width: 0; background: var(--ink); }
+.lk.hold.holding .slot::after { width: 100%; transition: width var(--hold) linear; }
+.lk.hold.is-half .slot::after { width: 55%; }
+.lk.hold.done .slot::after { width: 100%; }
+.lk.hold kbd { display: none; }
+.lk.stop { --w: 152px; background: var(--warning); color: var(--on-signal); box-shadow: 0 0 0 1px var(--warning-deep), 0 3px 0 0 var(--warning-deep); }
+.lk.stop:hover { background: color-mix(in srgb, var(--warning), #fff 8%); }
+.lk.stop .slot { background: var(--warning-deep); box-shadow: none; }
+.lk.stop .slot::after { background: var(--on-signal); }
+.lk.stop:active { box-shadow: 0 0 0 1px var(--warning-deep), 0 1px 0 0 var(--warning-deep); }
+.lk .sub { display: block; font-weight: 400; font-size: 11px; line-height: 11px; color: var(--graphite); }
+.lk.mode { --w: 120px; }
+
+/* ════ segment row ═════════════════════════════════════════════ */
+.seg { display: inline-flex; box-shadow: inset 0 0 0 1px var(--ink); }
+.seg button { position: relative; height: 32px; padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.seg button + button { box-shadow: inset 1px 0 0 var(--ink); }
+.seg button:hover { background: color-mix(in srgb, transparent, var(--ink) 8%); }
+.seg button[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
+.seg button.auto[aria-checked="true"] { background: var(--auto); color: #fff; box-shadow: none; }
+
+/* ════ scrub value ═════════════════════════════════════════════ */
+.scrub { position: relative; width: 208px; display: flex; flex-direction: column; cursor: ew-resize; user-select: none; touch-action: none; }
+.scrub .k { font-size: 11px; line-height: 14px; color: var(--graphite); }
+.scrub .v { font-size: 44px; line-height: 44px; font-weight: 500; }
+.scrub .v small { font-family: var(--face); font-stretch: 100%; font-size: 13px; color: var(--graphite); margin-left: 3px; }
+.scrub .ruler { position: relative; height: 14px; margin-top: 4px; border-top: 1px solid var(--ink);
+  background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 40px) var(--tx, 0px) 0 / 100% 12px repeat-x,
+              repeating-linear-gradient(90deg, var(--graphite) 0 1px, transparent 1px 8px) var(--tx, 0px) 0 / 100% 6px repeat-x; }
+.scrub .ruler::after { content: ""; position: absolute; left: 50%; top: -5px; width: 2px; height: 19px; margin-left: -1px; background: var(--warning); }
+.scrub .h { font-size: 11px; line-height: 14px; color: var(--faint); margin-top: 6px; }
+
+/* ════ Swiss tab ═══════════════════════════════════════════════ */
+.tabs { display: flex; gap: 2px; }
+.tb { position: relative; width: 76px; padding: 8px 0 0; border-top: 1px solid var(--rule); color: var(--faint); display: flex; flex-direction: column; }
+.tb b { font-size: 26px; line-height: 28px; font-weight: 700; }
+.tb small { font-size: 11px; line-height: 14px; }
+.tb:hover { color: var(--graphite); border-top-color: var(--graphite); }
+.tb[aria-selected="true"] { color: var(--ink); border-top: 5px solid var(--ink); padding-top: 4px; }
+
+/* ════ slab variations: amber until acknowledged ═════════════ */
+.sv { position: relative; }
+.sv-a, .sv-b, .sv-d { display: inline-flex; flex-direction: column; padding: 8px 14px 9px; background: var(--caution); color: #000; transition: transform 60ms, box-shadow 60ms; }
+.sv-a b, .sv-b b, .sv-d b { font-size: 16px; line-height: 18px; font-weight: 700; }
+.sv-a small, .sv-b small, .sv-d small { font-size: 11px; line-height: 13px; }
+.sv-a:not(.ack):hover, .sv-b:not(.ack):hover, .sv-d:not(.ack):hover, .sv-e:not(.ack):hover { background: color-mix(in srgb, var(--caution), #fff 14%); }
+.sv-a { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); margin: 0 4px 4px 0; }
+.sv-a:active { transform: translate(4px, 4px); box-shadow: none; }
+.sv-a.ack { background: var(--panel); color: var(--graphite); border-color: var(--edge); box-shadow: inset 5px 0 0 var(--caution); transform: translate(4px, 4px); }
+.sv-b { border: 2px solid var(--ink); }
+.sv-b.ack { background: transparent; color: var(--graphite); border-color: var(--rule); }
+.sv-d { border-left: 8px solid var(--ink); padding-left: 12px; }
+.sv-d.ack { background: var(--sunk); color: var(--graphite); border-left-color: var(--caution); }
+.sv-c { display: flex; align-items: stretch; height: 44px; background: var(--caution); color: #000; width: 100%; }
+.sv-c > span { display: flex; align-items: center; gap: 10px; padding: 0 12px; font-weight: 600; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+.sv-c > span i { font-style: normal; font-weight: 700; font-size: 24px; }
+.sv-c > span em { font-style: normal; overflow: hidden; text-overflow: ellipsis; }
+.sv-c button { position: relative; padding: 0 16px; font-weight: 700; box-shadow: inset 2px 0 0 #000; white-space: nowrap; }
+.sv-c button:hover { background: rgb(0 0 0 / 0.1); }
+.sv-c button:active { background: #000; color: var(--caution); }
+.sv-c.ack { background: var(--sunk); color: var(--graphite); box-shadow: inset 6px 0 0 var(--caution), inset 0 0 0 1px var(--rule); }
+.sv-c.ack > span i { color: var(--ink); }
+.sv-c.ack button { box-shadow: inset 1px 0 0 var(--rule); color: var(--graphite); font-weight: 600; }
+.sv-c.ack button:hover { background: color-mix(in srgb, transparent, var(--ink) 6%); }
+.sv-e { display: inline-block; font-size: 40px; line-height: 46px; font-weight: 700; background: var(--caution); color: #000; padding: 0 10px; }
+.sv-e.ack { background: transparent; color: var(--graphite); box-shadow: inset 0 -4px 0 var(--caution); }
+.slabs { display: flex; flex-direction: column; gap: 0; }
+.slabs > div { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 10px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.slabs > div > i { font-style: normal; font-weight: 700; font-size: 16px; }
+.slabs .ex { display: flex; align-items: center; min-height: 52px; }
+.slabs .cap { margin-top: 8px; max-width: 52ch; }
+.slabs .cap .verdict { margin-right: 4px; }
+.surf .verdict.yes { background: var(--ink); color: var(--on-ink); }
+.surf .verdict.no { color: var(--graphite); }
+.surf .verdict.half { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+
+/* rejected studies, kept as pictures */
+.st-rk { display: inline-flex; gap: 6px; padding: 10px 10px 20px; background: var(--sunk); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25); }
+.st-rk span { position: relative; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #EEEDE8; background: radial-gradient(circle at 50% 38%, #4a4a46, #2B2B28 62%); box-shadow: 0 0 0 1px #000, 0 2px 0 #000; }
+.st-rk span::before { content: ""; position: absolute; bottom: -13px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--rule); }
+.st-rk span.on::before { background: var(--ink); }
+.st-rk span.al { color: var(--caution); }
+/* ════ slide switch: an ink shutter over the words ════════════ */
+.ss { --x: 0px; position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 64px; height: 36px; margin-bottom: 10px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; user-select: none; touch-action: none; }
+.ss span { position: relative; z-index: 1; display: grid; place-items: center; font-weight: 600; color: var(--graphite); transition: color 120ms; pointer-events: none; }
+.ss span.on { color: var(--on-ink); }
+.ss .th { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; background: var(--ink); transform: translateX(var(--x)); transition: transform 180ms cubic-bezier(.3,.7,.2,1); }
+.ss .lv { position: absolute; left: 0; right: 0; bottom: -10px; height: 4px; transition: background-size 180ms cubic-bezier(.3,.7,.2,1);
+  background: linear-gradient(var(--ink), var(--ink)) 0 0 / calc(var(--x) + 32px) 100% no-repeat, linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 2px no-repeat; }
+.ss.dragging .th, .ss.dragging .lv { transition: none; }
+.sa { --x: 0px; position: relative; width: 300px; height: 44px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--edge); user-select: none; touch-action: none; }
+.sa .fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--x) + 32px); background: var(--caution); transition: width 220ms cubic-bezier(.3,.7,.2,1); }
+.sa .t { position: absolute; inset: 0; display: flex; align-items: center; padding-left: 80px; color: var(--graphite); font-weight: 600; pointer-events: none; }
+.sa .th { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; display: grid; place-items: center; font-style: normal; font-weight: 700; background: var(--key); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); transform: translateX(var(--x)); transition: transform 220ms cubic-bezier(.3,.7,.2,1); cursor: grab; touch-action: none; }
+.sa.dragging .th, .sa.dragging .fill { transition: none; }
+.sa.armed { box-shadow: inset 0 0 0 1px var(--caution); }
+.sa.armed .t { color: #000; padding-left: 16px; }
+.sa.armed .th { background: #000; color: var(--caution); box-shadow: none; }
+
+/* ════ thumbwheel: one unit, window shows the neighbours ═══════ */
+.tw { position: relative; display: inline-grid; grid-template-columns: 52px 72px 52px; height: 78px; background: var(--key); box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt); margin-bottom: 3px; }
+.twb { --g: var(--ink); position: relative; background: linear-gradient(var(--g), var(--g)) center / 14px 2px no-repeat; }
+.twb.up { background: linear-gradient(var(--g), var(--g)) center / 14px 2px no-repeat, linear-gradient(var(--g), var(--g)) center / 2px 14px no-repeat; }
+.twb:hover { background-color: color-mix(in srgb, var(--key), var(--ink) 6%); }
+.twb:active { background-color: color-mix(in srgb, var(--key), var(--ink) 14%); }
+.twb:disabled { --g: var(--rule); cursor: not-allowed; background-color: transparent; }
+.tw .win { position: relative; overflow: hidden; cursor: ns-resize; touch-action: none; box-shadow: inset 1px 0 0 var(--edge), inset -1px 0 0 var(--edge);
+  background: linear-gradient(var(--ink), var(--ink)) 0 50% / 6px 2px no-repeat, linear-gradient(var(--ink), var(--ink)) 100% 50% / 6px 2px no-repeat, var(--sunk); }
+.tw .win::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--sunk), transparent 40%), transparent 30%, transparent 70%, color-mix(in srgb, var(--sunk), transparent 40%)); }
+.tw .drum { position: absolute; left: 0; right: 0; top: 0; transition: transform 160ms cubic-bezier(.3,.7,.2,1); }
+.tw .drum span { display: block; height: 26px; line-height: 26px; text-align: center; font-family: var(--face-narrow); font-stretch: var(--narrow); font-size: 17px; font-weight: 500; color: var(--faint); }
+.tw .drum span.on { font-size: 30px; font-weight: 600; color: var(--ink); }
+
+.pill { width: 52px; height: 30px; border-radius: 15px; background: #34C759; position: relative; }
+.pill::after { content: ""; position: absolute; right: 2px; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgb(0 0 0 / 0.3); }
+
+.studies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: #000; padding: 2px; }
+.study { background: var(--paper); padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.study .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.study .head b { font-size: 16px; line-height: 20px; font-weight: 700; }
+.study .from { font-size: 11px; line-height: 14px; color: var(--paper-2); margin-top: -8px; }
+.study .ex { display: flex; gap: 10px; align-items: center; justify-content: center; min-height: 120px; padding: 16px 8px; background-color: var(--panel); color: var(--ink); }
+.study .ex .lk { --w: 72px; }
+.study .job { display: grid; grid-template-columns: 32px 1fr; font-size: 11px; line-height: 14px; }
+.study .job dt { color: var(--paper-2); }
+.study p { color: #22221F; font-size: 12px; line-height: 16px; }
+.study.dim .ex { opacity: 0.6; }
+
+/* ════ scope field ═════════════════════════════════════════════ */
+.fld { width: 100%; max-width: 440px; }
+.well { height: 48px; display: flex; align-items: center; background-color: var(--sunk); box-shadow: inset 0 0 0 1px var(--edge); position: relative; }
+.well .scope { align-self: stretch; margin: 6px; padding: 0 8px; display: flex; flex-direction: column; justify-content: center; background: var(--ink); color: var(--on-ink); font-weight: 600; line-height: 14px; min-width: 52px; }
+.well .scope small { font-weight: 400; font-size: 10px; line-height: 11px; opacity: 0.7; }
+.well .scope.station { background: transparent; color: var(--graphite); box-shadow: inset 0 0 0 1px var(--edge); }
+.well input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 16px; padding: 0 8px; color: var(--ink); }
+.well input::placeholder { color: var(--faint); }
+.well input:focus { outline: none; }
+.well .ghost { position: absolute; pointer-events: none; font-size: 16px; color: var(--faint); }
+.well .cap-k { margin-right: 8px; font-size: 11px; color: var(--graphite); box-shadow: inset 0 0 0 1px var(--edge); padding: 0 6px; line-height: 16px; }
+.well.is-error { box-shadow: inset 0 0 0 1px var(--edge), inset 0 -3px 0 var(--warning); }
+.well.is-off { background-color: var(--panel); box-shadow: inset 0 0 0 1px var(--rule); }
+.well.is-off input { color: var(--faint); }
+.fld .msg { margin-top: 7px; display: flex; gap: 6px; align-items: baseline; color: var(--graphite); font-size: 11px; min-height: 14px; }
+.fld .msg i { width: 8px; height: 8px; background: var(--warning); flex: none; align-self: center; }
+
+.foci { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: #000; padding: 2px; }
+.foci > div { background: var(--panel); color: var(--ink); padding: 24px 18px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.foci .cap { color: var(--graphite); } .foci .cap b { color: var(--ink); }
+.f-ring { outline: 2px solid var(--auto) !important; outline-offset: 3px; }
+.f-bar { box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt), 0 9px 0 0 var(--ink) !important; }
+.f-inv kbd { background: var(--ink); color: var(--on-ink) !important; padding: 2px 3px; margin: -4px -4px 0 0 !important; }
+
+.anat { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.anat svg text { font-family: var(--face); font-size: 11px; fill: #4A4A44; }
+.anat svg .dim { stroke: #4A4A44; stroke-width: 0.75; fill: none; }
+.anat svg .num { font-weight: 700; fill: #000; font-size: 12px; }
+.anat ol { list-style: none; counter-reset: a; display: flex; flex-direction: column; gap: 8px; }
+.anat li { counter-increment: a; display: grid; grid-template-columns: 22px 1fr; }
+.anat li::before { content: counter(a); font-weight: 700; font-size: 16px; }
+.anat li b { display: block; }
+.anat li span { color: var(--paper-2); }
+
+/* ════ selection, null ═════════════════════════════════════════ */
+.list { background: var(--panel); box-shadow: 0 0 0 1px var(--rule); }
+.li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; min-height: 40px; padding: 0 12px 0 0; border-bottom: 1px solid var(--rule); }
+.li:last-child { border-bottom: 0; }
+.li .n { font-weight: 700; font-size: 17px; text-align: center; }
+.li small { display: block; color: var(--graphite); font-size: 11px; line-height: 13px; }
+.li.hov { background: var(--sunk); }
+.li.sel { background: var(--ink); color: var(--on-ink); }
+.li.sel small { color: var(--faint); }
+.li.grp { box-shadow: inset 4px 0 0 var(--ink); }
+.li .val { font-weight: 600; font-size: 15px; }
+.li .val.c { background: var(--caution); color: #000; padding: 0 4px; }
+.li .val.w { background: var(--warning); color: var(--on-signal); padding: 0 4px; }
+.li .val.a { color: var(--auto); }
+.nulls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: var(--chassis); padding: 2px; }
+.nulls > div { background-color: var(--panel); padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 4px; min-height: 108px; }
+.nulls .big { font-size: 40px; line-height: 40px; font-weight: 500; }
+.nulls .u { font-family: var(--face); font-stretch: 100%; font-size: 13px; color: var(--graphite); margin-left: 3px; }
+.nulls .stale .big { color: var(--faint); }
+.nulls .stale .age { align-self: flex-start; background: var(--caution); color: #000; font-weight: 600; font-size: 11px; padding: 0 4px; }
+.emptyview { position: relative; height: 150px; background-color: var(--sunk); }
+.emptyview svg.reg { position: absolute; width: 20px; height: 20px; color: var(--graphite); }
+.emptyview h4 { position: absolute; left: 48px; top: 26px; font-size: 64px; line-height: 60px; font-weight: 700; color: var(--ink); opacity: 0.18; letter-spacing: -0.02em; }
+.emptyview p { position: absolute; left: 50px; top: 94px; color: var(--ink); max-width: 38ch; background: var(--sunk); padding: 0 6px 0 0; }
+
+@media print { html { background: #fff; } body { padding-left: 0; } .bar, .rail { display: none; } .sheet { margin: 0; break-after: page; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<aside class="rail" aria-label="Type pairing">
+  <header><b>Type pairing</b><span>Text face and number face. Pick one; every sheet resets in it.</span></header>
+  <div role="radiogroup" id="combos"></div>
+  <footer>Under 16 px the text face is always used, at normal width. Condensed cuts only appear at 24 px and up.</footer>
+</aside>
+
+<div class="bar"><div class="in">
+  <span>Graphics standards, five sheets and a cover. Every control on these sheets works.</span>
+  <span class="cap" style="color:#000">Plates</span>
+  <div class="seg" role="radiogroup" id="theme"><button role="radio" aria-checked="true" data-t="both">Day and night</button><button role="radio" aria-checked="false" data-t="day">Day</button><button role="radio" aria-checked="false" data-t="night">Night</button></div>
+</div></div>
+
+<!-- ══════════════════════════ COVER ════════════════════════════ -->
+<article class="sheet cover" id="s0">
+  <header><b>dsb ground control</b><span>Graphics standards, type specimen</span><em data-c="idx">1 of 5</em></header>
+  <div class="cv-band">
+    <div class="dg fn-n">0123456789</div>
+    <div class="lbl"><b data-c="narrow">Archivo</b><br>Readout cut, 700, tabular</div>
+  </div>
+  <div class="cv-grid">
+    <div>
+      <div class="cv-name" data-c="name">Archivo</div>
+      <dl class="cv-fams"><dt>Text</dt><dd data-c="text">Archivo</dd><dt>Tables</dt><dd data-c="semi">Archivo, width 87.5</dd><dt>Readouts</dt><dd data-c="narrowL">Archivo, width 75</dd><dt>Designer</dt><dd data-c="by">Omnibus-Type</dd></dl>
+      <p class="cv-note" data-c="note"></p>
+    </div>
+    <div>
+      <span class="cap"><b>Numbers alone.</b> Readout cut, tabular, right aligned.</span>
+      <div class="tele">
+        <span class="k">Mission time</span><span class="v fn-n">00:12:41</span><span class="u"></span>
+        <span class="k">Altitude</span><span class="v fn-n">42.5</span><span class="u">m</span>
+        <span class="k">Ground speed</span><span class="v fn-n">7.1</span><span class="u">m/s</span>
+        <span class="k">Climb</span><span class="v fn-n">−0.4</span><span class="u">m/s</span>
+        <span class="k">Distance</span><span class="v fn-n">1,208</span><span class="u">m</span>
+        <span class="k">Battery</span><span class="v fn-n c">24</span><span class="u">%</span>
+      </div>
+    </div>
+    <div>
+      <span class="cap"><b>Text and numbers together.</b> Text face, tabular figures.</span>
+      <p class="mixed">Vehicle 3 is climbing through <b>42.5 m</b> at <b>7.1 m/s</b> with 24 % battery left. Waypoint 4 of 9 is 109 m ahead.</p>
+      <p class="mixed sm">The same sentence at 13 px, where most of the screen lives: vehicle 3 is climbing through 42.5 m at 7.1 m/s with 24 % battery left.</p>
+      <p class="mixed sm" style="font-size:11px;line-height:14px;color:#4A4A44">And at 11 px, for labels: altitude above home, 8,520.65 m; link 1lI 0O.</p>
+    </div>
+  </div>
+  <div class="cv-cuts">
+    <div><span class="cap"><b>Readout</b> 24 px and up</span><span class="big fn-n" style="font-weight:600">42.5</span><span class="cap" data-c="narrow">Archivo</span></div>
+    <div><span class="cap"><b>Table</b> 16 px and up</span><span class="big fn-s" style="font-weight:600">42.5</span><span class="cap" data-c="semi">Archivo</span></div>
+    <div><span class="cap"><b>Text</b> everything else</span><span class="big" style="font-weight:600">42.5</span><span class="cap" data-c="text">Archivo</span></div>
+    <div>
+      <span class="cap"><b>Do the figures line up?</b></span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chk p fn-n"><div><span class="cap">Proportional</span></div><div><span></span>11.1</div><div><span></span>108.0</div><div><span></span>7.7</div></div>
+        <div class="chk fn-n"><div><span class="cap">Tabular</span></div><div><span></span>11.1</div><div><span></span>108.0</div><div><span></span>7.7</div></div>
+      </div>
+      <span class="tag" data-c="tnum">Tabular figures: checking</span>
+    </div>
+  </div>
+  <footer style="grid-template-columns:1fr auto"><span>Cover. Use the rail on the left to set the whole guide in another pairing.</span><span>Rev C, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 1 ══════════════════════════ -->
+<article class="sheet" id="s1">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>1</em></header>
+  <nav class="index"><div class="code fn-n">1</div>
+    <a class="on" href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a></nav>
+  <div class="body">
+    <div class="lede"><h1 class="fn-n">Mark and type</h1><p>A ground station is mostly numbers. Each pairing below has a text face for words and small labels, and condensed cuts of a related face for numbers that need to be read across a room. The rules for picking them: a tall x-height, open shapes so 8 and 0 never merge, figures that line up, and nothing condensed at small sizes.</p></div>
+
+    <section class="part">
+      <h2><small>1.1</small>The mark</h2>
+      <p>A names the product, B names the company. Both stay fixed whatever pairing is chosen: a mark is not set in the body face.</p>
+      <div class="plate marks">
+        <div class="mk"><span class="cap"><b>A</b> Archivo, width 125, weight 700</span><div class="art"><span class="mark-a">dsb <span>ground control</span></span></div><span class="cap">Product name. Ink on panel, never coloured.</span></div>
+        <div class="mk"><span class="cap"><b>B</b> Goldman, weight 700</span><div class="art"><span class="mark-b">dsb robotics</span><span class="mark-b s">dsb robotics</span></div><span class="cap">Company mark at 34 and 15 px. Below 15 px, use A.</span></div>
+        <div class="mk dk"><span class="cap"><b>A</b> on night</span><div class="art"><span class="mark-a">dsb <span>ground control</span></span></div><span class="cap">Off-white on near black.</span></div>
+        <div class="mk dk"><span class="cap"><b>B</b> on night</span><div class="art"><span class="mark-b">dsb robotics</span><span class="mark-b s">dsb robotics</span></div><span class="cap">Same letters, same weight. No glow, no outline.</span></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.2</small>Five pairings</h2>
+      <p>All five side by side, each in its own faces. Click one, or use the rail, to reset the whole guide in it.</p>
+      <div class="plate pairs" id="pairs"></div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.3</small>Three cuts</h2>
+      <p>The same line in each cut of the current pairing. The smaller the text, the wider it is set: condensed letters close up their counters, and a small condensed 8 starts to look like a 0.</p>
+      <div class="plate cuts">
+        <div><span class="nm"><b>Readout</b>24 px and up</span><span class="w fn-n">Altitude above home 42.5 m</span><span class="cap" data-c="narrowL">Archivo</span></div>
+        <div><span class="nm"><b>Table</b>16 px and up</span><span class="w fn-s">Altitude above home 42.5 m</span><span class="cap" data-c="semi">Archivo</span></div>
+        <div><span class="nm"><b>Text</b>Everything else</span><span class="w">Altitude above home 42.5 m</span><span class="cap" data-c="text">Archivo</span></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.4</small>Figures hold still</h2>
+      <p>Every number uses tabular figures, so a value that changes twice a second never makes its column shimmer.</p>
+      <div class="plate figs">
+        <div class="col p fn-n"><div class="cap">Proportional, not used</div>11.1<br>42.5<br>108.0<br>7.7</div>
+        <div class="col fn-n"><div class="cap"><b>Tabular, always</b></div>11.1<br>42.5<br>108.0<br>7.7</div>
+        <p style="color:#22221F;padding-top:24px;max-width:44ch">Compare the ones in 11.1 with the 7.7: proportional ones are narrow, so decimal points drift. Tabular is switched on once, on the body, so nobody has to remember it.</p>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>1.5</small>Six sizes</h2>
+      <div class="plate scale">
+        <span class="sz">64</span><span class="fn-n" style="font-size:64px;line-height:56px;font-weight:700">3</span><span class="cap">Readout 700. The selected vehicle.</span>
+        <span class="sz">40</span><span class="fn-n" style="font-size:40px;line-height:40px;font-weight:500">42.5<span style="font-size:13px;color:#4A4A44;font-family:var(--face);font-stretch:100%"> m</span>&emsp;7.1<span style="font-size:13px;color:#4A4A44;font-family:var(--face);font-stretch:100%"> m/s</span></span><span class="cap">Readout 500. Primary values, page titles.</span>
+        <span class="sz">24</span><span class="fn-n" style="font-size:24px;font-weight:500">139 m&emsp;2.4 km&emsp;6 min</span><span class="cap">Readout 500. Secondary values.</span>
+        <span class="sz">16</span><span class="fn-s" style="font-size:16px;font-weight:600">BAT_LOW_THR&emsp;3.5 V&emsp;Mission, waypoint 4 of 9</span><span class="cap">Table 600. Parameters, mode, command text.</span>
+        <span class="sz">13</span><span>Flying to waypoint 4 of 9, 109 m ahead.&ensp;<b>Hold all</b></span><span class="cap">Text 400 and 600. Body, key legends.</span>
+        <span class="sz">11</span><span style="font-size:11px;color:#4A4A44">Altitude above home&emsp;F3&emsp;Hold to confirm</span><span class="cap">Text 400. Labels, units, shortcuts.</span>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 1 of 5</span><span>Mark and type</span><span>Rev C, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 2 ══════════════════════════ -->
+<article class="sheet" id="s2">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>2</em></header>
+  <nav class="index"><div class="code fn-n">2</div>
+    <a href="#s1"><b>1</b>Mark and type</a><a class="on" href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a></nav>
+  <div class="body">
+    <div class="lede"><h1 class="fn-n">Colour</h1><p>Two rules. A quiet screen means nothing needs you. And in daylight, light means touch: only the faces you can press are near white. Everything else steps down into mineral grey, so the screen stops glaring and your eye finds the controls.</p></div>
+
+    <section class="part">
+      <h2><small>2.1</small>Light means touch</h2>
+      <p>Revision A painted every surface near white, so keys, panels and empty space all competed. Revision B keeps the layout and moves only the surfaces.</p>
+      <div class="plate compare">
+        <div><span class="cap"><b>Rev A</b> Everything near white</span>
+          <div class="mini" style="--chassis:#C9C9C4;--panel:#EBEBE7;--sunk:#E1E1DC;--key:#F6F6F3;--edge:#A9A9A3;--skirt:#8E8E88;--rule:#D3D3CE;--graphite:#5E5E59">
+            <div><span class="l">Altitude</span><span class="big fn-n">42.5<small> m</small></span></div>
+            <div><span class="l">Vehicle 3</span><div class="keys"><button class="lk" tabindex="-1"><span class="slot"></span><span class="lg">Arm</span></button><button class="lk" tabindex="-1" aria-pressed="true"><span class="slot"></span><span class="lg">Map</span></button></div></div>
+          </div></div>
+        <div><span class="cap"><b>Rev B</b> Only the keys are light</span>
+          <div class="mini">
+            <div><span class="l">Altitude</span><span class="big fn-n">42.5<small> m</small></span></div>
+            <div class="grille"><span class="l">Vehicle 3</span><div class="keys"><button class="lk" tabindex="-1"><span class="slot"></span><span class="lg">Arm</span></button><button class="lk" tabindex="-1" aria-pressed="true"><span class="slot"></span><span class="lg">Map</span></button></div></div>
+          </div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>2.2</small>The grille</h2>
+      <p>Where a panel has nothing to show, it shows a dot field. It reads as "nothing here" instead of as a missing picture, and gives the day panel texture without adding a colour. One token: <b>--grille-dot</b>.</p>
+      <div class="plate duo"><div class="surf grille" style="height:120px;justify-content:flex-end"><span class="cap"><b>Day</b> 1 px dots on a 6 px pitch</span></div></div>
+    </section>
+
+    <section class="part">
+      <h2><small>2.3</small>Day budget</h2>
+      <p>Each colour's width is roughly how much of a working screen it covers. Signal colours are slivers on purpose. Click any bar to change that colour on every sheet.</p>
+      <div class="plate"><div class="budget" data-scope="day"></div><div class="budget-scale cap"><span>Most of the screen</span><span>A few pixels, when something happens</span></div></div>
+    </section>
+    <section class="part">
+      <h2><small>2.4</small>Night budget</h2>
+      <p>Night is not an inversion. Surfaces drop to near black, text stays off-white, and each signal colour gets brighter so it keeps its contrast.</p>
+      <div class="plate"><div class="budget night" data-scope="night"></div></div>
+    </section>
+
+    <section class="part">
+      <h2><small>2.5</small>Who may use what</h2>
+      <p>If a use is not listed, the element stays neutral. When two rules collide, the alarm wins.</p>
+      <div class="plate">
+        <table class="matrix">
+          <thead><tr><th>Colour</th><th>Means</th><th>May fill</th><th>Never</th></tr></thead>
+          <tbody>
+            <tr><td><span class="sw" style="background:#000"></span><b>Ink</b></td><td>This is the one you are acting on.</td><td>The selected row, the chosen segment, a lit slot, the selected tab, focus marks.</td><td class="never">Decoration, boxes around headings.</td></tr>
+            <tr><td><span class="sw" style="background:var(--key);box-shadow:0 0 0 1px var(--edge)"></span><b>Key white</b></td><td>You can press this.</td><td>Key faces, the slide-to-arm thumb, thumbwheel signs.</td><td class="never">Panels, cards, backgrounds.</td></tr>
+            <tr><td><span class="sw" style="background:var(--caution)"></span><b>Caution</b></td><td>Look soon.</td><td>The vehicle numeral, the value past its limit, every alarm until it is acknowledged.</td><td class="never">A whole module.</td></tr>
+            <tr><td><span class="sw" style="background:var(--warning)"></span><b>Warning</b></td><td>Act now.</td><td>Same as caution, plus Hold all, which is always red so the hand learns where it is.</td><td class="never">Filling a text field. Errors get a red bar.</td></tr>
+            <tr><td><span class="sw" style="background:var(--auto)"></span><b>Autopilot</b></td><td>The vehicle is flying itself.</td><td>Mode names, intent, mission progress, the Auto segment.</td><td class="never">Links, focus, "primary" buttons.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 2 of 5</span><span>Colour</span><span>Rev C, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 3 ══════════════════════════ -->
+<article class="sheet" id="s3">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>3</em></header>
+  <nav class="index"><div class="code fn-n">3</div>
+    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a class="on" href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a></nav>
+  <div class="body">
+    <div class="lede"><h1 class="fn-n">The control family</h1><p>A screen is not a panel of plastic. Shaded domes and lamps pretend to be objects you can push, and the pretence breaks the first time you use a mouse. Where a hardware control still earns its place, like the slide switch and the thumbwheel, it keeps its behaviour and loses its costume. Everything is drawn with what a screen does well: type, rules and solid fills.</p></div>
+
+    <section class="part">
+      <h2><small>3.1</small>Nine studies</h2>
+      <div class="plate studies">
+
+        <div class="study"><div class="head"><b>Latch key</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">The original key, its caption replaced by a slot</div>
+          <div class="ex"><button class="lk" data-latch><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><button class="lk" data-latch aria-pressed="true"><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button><button class="lk hold"><span class="slot"></span><span class="lg">Land</span></button></div>
+          <dl class="job"><dt>Job</dt><dd>Commands and views. Anything pressed once.</dd></dl>
+          <p>The one depth cue kept is a flat 3 px skirt with no shading, as in the original mockup. It marks what can be pressed. The slot says on or off; on hold keys it is a progress track.</p></div>
+
+        <div class="study"><div class="head"><b>Segment row</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">For choices with no order</div>
+          <div class="ex"><div class="seg" role="radiogroup" aria-label="Flight assist"><button role="radio" aria-checked="true">Manual</button><button role="radio" aria-checked="false">Assisted</button><button role="radio" aria-checked="false" class="auto">Auto</button></div></div>
+          <dl class="job"><dt>Job</dt><dd>Two to four equal choices: assist level, map layer, day and night.</dd></dl>
+          <p>Every option is visible as a word. The chosen one fills with ink, because ink means selected everywhere in this system. Auto fills blue, because the autopilot is then flying.</p></div>
+
+        <div class="study"><div class="head"><b>Slide switch</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">After Braun's slide controls, without the ribbed thumb</div>
+          <div class="ex"><div class="ss" tabindex="0" role="slider" data-i="1" aria-label="Obstacle avoidance"><i class="th"></i><b class="lv"></b><span>Off</span><span>Low</span><span>High</span></div></div>
+          <dl class="job"><dt>Job</dt><dd>Settings with an order: off, low, high. And slide to arm, on the next plate.</dd></dl>
+          <p>The thumb is an ink shutter that slides over the words and turns the one beneath it light. The bar underneath fills up to the thumb, so the order reads as an amount, which a segment row cannot say.</p></div>
+
+        <div class="study"><div class="head"><b>Scrub value</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">For continuous values</div>
+          <div class="ex"><div class="scrub" tabindex="0" data-v="42" data-min="0" data-max="120" data-unit="m" role="slider" aria-label="Altitude setpoint" aria-valuemin="0" aria-valuemax="120" aria-valuenow="42"><span class="k">Altitude setpoint</span><span class="v fn-n"></span><span class="ruler"></span><span class="h">Drag sideways, or use the arrow keys</span></div></div>
+          <dl class="job"><dt>Job</dt><dd>Numeric setpoints: altitude, speed, radius.</dd></dl>
+          <p>The number is the control. Drag it and a flat scale slides under a fixed red index, so you see the value move, not only that it changed.</p></div>
+
+        <div class="study"><div class="head"><b>Thumbwheel</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">After instrument setpoint wheels</div>
+          <div class="ex"><div class="tw" data-v="4" data-min="1" data-max="9"><button class="twb dn" aria-label="Waypoint down one"></button><div class="win" tabindex="0" role="spinbutton" aria-label="Waypoint" aria-valuemin="1" aria-valuemax="9"><div class="drum"></div></div><button class="twb up" aria-label="Waypoint up one"></button></div></div>
+          <dl class="job"><dt>Job</dt><dd>Small whole numbers, one step at a time: waypoint, vehicle, camera.</dd></dl>
+          <p>One unit instead of three boxes: two equal sign cells and a window. The window shows the numbers either side, so you can see where a step will land. Hold a sign to repeat, or scroll or drag the window.</p></div>
+
+        <div class="study"><div class="head"><b>Swiss tab</b><span class="verdict yes">Chosen</span></div>
+          <div class="from">The grid and type of the International Typographic Style</div>
+          <div class="ex"><div class="tabs" role="tablist"><button class="tb" role="tab" aria-selected="true"><b class="fn-n">Fly</b><small>F1</small></button><button class="tb" role="tab" aria-selected="false"><b class="fn-n">Plan</b><small>F2</small></button><button class="tb" role="tab" aria-selected="false"><b class="fn-n">Analyze</b><small>F3</small></button></div></div>
+          <dl class="job"><dt>Job</dt><dd>Workspaces. Where you are, not what you do.</dd></dl>
+          <p>No box, only type and a rule; the selected tab gets the heavy rule. Keys act and tabs place you, so they must not look alike.</p></div>
+
+        <div class="study"><div class="head"><b>Slab</b><span class="verdict half">One job only</span></div>
+          <div class="from">Brutalist web design. Five variations on plate 3.3</div>
+          <div class="ex" style="padding:16px"><div class="sv sv-c"><span><i class="fn-n">3</i><em data-alt="Battery 24 %, acknowledged 00:12:41">Battery 24 %, return soon</em></span><button data-alt="Acknowledged">Acknowledge</button></div></div>
+          <dl class="job"><dt>Job</dt><dd>Acknowledging an alarm. Amber until someone answers it.</dd></dl>
+          <p>The one place the screen is allowed to shout. Press it: it steps down to a quiet acknowledged state that stays until the alarm clears.</p></div>
+
+        <div class="study dim"><div class="head"><b>Round key</b><span class="verdict no">Rejected</span></div>
+          <div class="from">After the Braun ET66 calculator</div>
+          <div class="ex"><div class="st-rk"><span>1</span><span>2</span><span class="al on">3</span><span>4</span><span>5</span></div></div>
+          <dl class="job"><dt>Job</dt><dd>None. Vehicles are picked in the fleet list.</dd></dl>
+          <p>Shaded domes and lamps imitate a calculator. Beautiful in plastic, a costume on a screen: nothing here can be pushed in.</p></div>
+
+        <div class="study dim"><div class="head"><b>Pill toggle</b><span class="verdict no">Rejected</span></div>
+          <div class="from">From phone settings screens</div>
+          <div class="ex"><span class="pill"></span></div>
+          <dl class="job"><dt>Job</dt><dd>None.</dd></dl>
+          <p>It says on or off but not what is on, borrows a green that means nothing here, and looks like every app.</p></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>3.2</small>Slide switch and thumbwheel</h2>
+      <p>Two controls kept from hardware because what they do is still useful: the costume is gone, the behaviour stays. A slide switch is for settings with an order, and for the one action that should need a deliberate gesture, arming. A thumbwheel is for counting.</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="row" style="gap:28px;align-items:flex-start">
+            <div class="lab"><span class="cap">Obstacle avoidance</span><div class="ss" tabindex="0" role="slider" data-i="2" aria-label="Obstacle avoidance"><i class="th"></i><b class="lv"></b><span>Off</span><span>Low</span><span>High</span></div></div>
+            <div class="lab"><span class="cap">Geofence</span><div class="ss" tabindex="0" role="slider" data-i="0" aria-label="Geofence"><i class="th"></i><b class="lv"></b><span>Off</span><span>On</span></div></div>
+          </div>
+          <div class="lab"><span class="cap">Slide to arm. Let go early and it springs back; slide it back to disarm.</span><div class="sa" tabindex="0" role="slider" aria-label="Slide to arm vehicle 3" aria-valuemin="0" aria-valuemax="1"><b class="fill"></b><span class="t" data-off="Slide to arm vehicle 3" data-on="Vehicle 3 armed">Slide to arm vehicle 3</span><i class="th">Arm</i></div></div>
+          <div class="row" style="gap:28px;align-items:flex-start">
+            <div class="lab"><span class="cap">Waypoint</span><div class="tw" data-v="4" data-min="1" data-max="9"><button class="twb dn" aria-label="Waypoint down one"></button><div class="win" tabindex="0" role="spinbutton" aria-label="Waypoint" aria-valuemin="1" aria-valuemax="9"><div class="drum"></div></div><button class="twb up" aria-label="Waypoint up one"></button></div></div>
+            <div class="lab"><span class="cap">Vehicle, at the first value</span><div class="tw" data-v="1" data-min="1" data-max="5"><button class="twb dn" aria-label="Vehicle down one"></button><div class="win" tabindex="0" role="spinbutton" aria-label="Vehicle" aria-valuemin="1" aria-valuemax="5"><div class="drum"></div></div><button class="twb up" aria-label="Vehicle up one"></button></div></div>
+          </div>
+          <span class="cap"><b>Thumbwheel.</b> Sign cells are equal squares with drawn signs, not type, so minus and plus have the same weight. A sign greys out at the end of the range. The notches on the window mark the reading line.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>3.3</small>Slab, five variations</h2>
+      <p>An alarm has to be the loudest thing on screen until someone answers it. Every variation is amber until acknowledged. Press one and it steps down to a quiet acknowledged state that stays until the alarm clears; press again to bring the alarm back.</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="slabs">
+            <div><i>A</i><div><div class="ex"><button class="sv sv-a"><b data-alt="Acknowledged">Acknowledge</b><small data-alt="Battery 24 % on 3, at 00:12:41">Battery 24 % on 3</small></button></div>
+              <p class="cap"><span class="verdict half">Considered</span><b>Hard shadow.</b> Amber, a heavy border and an offset shadow with no blur. Acknowledging sinks it onto its shadow and it stays down, grey with an amber edge. Clear, but the shadow is still a 3D key in disguise.</p></div></div>
+            <div><i>B</i><div><div class="ex"><button class="sv sv-b"><b data-alt="Acknowledged">Acknowledge</b><small data-alt="Battery 24 % on 3, at 00:12:41">Battery 24 % on 3</small></button></div>
+              <p class="cap"><span class="verdict no">Rejected</span><b>Raw slab.</b> Amber fill and a 2 px rule, nothing else. Honest, but beside the keys it reads as one more key.</p></div></div>
+            <div><i>C</i><div><div class="ex"><div class="sv sv-c"><span><i class="fn-n">3</i><em data-alt="Battery 24 %, acknowledged 00:12:41">Battery 24 %, return soon</em></span><button data-alt="Acknowledged">Acknowledge</button></div></div>
+              <p class="cap"><span class="verdict yes">Chosen</span><b>Alarm bar.</b> It spans the full width of the module it concerns, so where it appears already says what it is about. Acknowledged, it drops to the well colour with an amber edge and the time, so nobody answers it twice.</p></div></div>
+            <div><i>D</i><div><div class="ex"><button class="sv sv-d"><b data-alt="Acknowledged">Acknowledge</b><small data-alt="Battery 24 % on 3, at 00:12:41">Battery 24 % on 3</small></button></div>
+              <p class="cap"><span class="verdict no">Rejected</span><b>Ink edge.</b> Amber with an 8 px ink edge. Acknowledged, the edge turns amber, which is the same mark as "in the group" on sheet 5.</p></div></div>
+            <div><i>E</i><div><div class="ex"><button class="sv sv-e fn-n" data-alt="Acknowledged">Acknowledge</button></div>
+              <p class="cap"><span class="verdict no">Rejected</span><b>Type slab.</b> The word itself on an amber block. Striking on a poster, but it hides who the alarm is about.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 3 of 5</span><span>The control family</span><span>Rev C, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 4 ══════════════════════════ -->
+<article class="sheet" id="s4">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>4</em></header>
+  <nav class="index"><div class="code fn-n">4</div>
+    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a class="on" href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a></nav>
+  <div class="body">
+    <div class="lede"><h1 class="fn-n">Keys, fields, focus</h1><p>The latch key is the control used most, so it gets a construction drawing and every state. Focus gets its own mark, borrowed from the printer: four crop corners that say "here" without spending a colour that already means something.</p></div>
+
+    <section class="part">
+      <h2><small>4.1</small>Latch key, construction</h2>
+      <div class="plate anat">
+        <svg viewBox="0 0 560 250" width="100%" aria-label="Latch key drawn at three times size with dimensions">
+          <rect x="120" y="40" width="264" height="144" rx="6" fill="#EEEDE8" stroke="#8C8B85" stroke-width="3"/>
+          <rect x="121.5" y="184" width="261" height="9" fill="#6E6D68"/>
+          <rect x="150" y="67" width="48" height="15" fill="#C5C4BD" stroke="#8C8B85"/>
+          <text x="345" y="76" style="font-size:30px;fill:#45453F">A</text>
+          <text x="150" y="160" style="font-size:40px;font-weight:600;fill:#000">Arm</text>
+          <path class="dim" d="M120 22 H384 M120 16 V28 M384 16 V28"/><text x="252" y="14" text-anchor="middle" class="num">88</text>
+          <path class="dim" d="M100 40 V184 M94 40 H106 M94 184 H106"/><text x="90" y="116" text-anchor="end" class="num">48</text>
+          <path class="dim" d="M100 184 V193 M94 193 H106"/><text x="90" y="198" text-anchor="end" class="num">3</text>
+          <path class="dim" d="M150 96 H198 M150 92 V100 M198 92 V100"/><text x="174" y="110" text-anchor="middle" class="num">16 × 5</text>
+          <path class="dim" d="M120 230 H150 M120 225 V235 M150 225 V235"/><text x="135" y="246" text-anchor="middle" class="num">10</text>
+          <path class="dim" d="M198 74 L430 74"/><circle cx="430" cy="74" r="2" fill="#4A4A44"/><text x="438" y="78" class="num">1</text>
+          <path class="dim" d="M356 66 L430 46"/><circle cx="430" cy="46" r="2" fill="#4A4A44"/><text x="438" y="50" class="num">2</text>
+          <path class="dim" d="M232 150 L430 150"/><circle cx="430" cy="150" r="2" fill="#4A4A44"/><text x="438" y="154" class="num">3</text>
+          <path class="dim" d="M384 189 L430 205"/><circle cx="430" cy="205" r="2" fill="#4A4A44"/><text x="438" y="209" class="num">4</text>
+          <text x="470" y="236">Drawn at 3 : 1</text>
+        </svg>
+        <ol>
+          <li><div><b>Slot</b><span>16 × 5, outlined. Empty is off, ink is latched, hatched is unavailable. Hold keys: full width, fills in 600 ms.</span></div></li>
+          <li><div><b>Shortcut</b><span>11 px graphite, top right. Omitted on hold keys; a hold is never one keystroke.</span></div></li>
+          <li><div><b>Legend</b><span>13 px text face, weight 600, bottom left. One or two words. Never condensed at this size.</span></div></li>
+          <li><div><b>Skirt</b><span>3 px flat fill, no shading. It marks what can be pressed. Pressing drops the face 2 px onto it.</span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>4.2</small>Focus, four studies</h2>
+      <p>Focus has to show on every surface, including the red key and the black selected row, without meaning anything else.</p>
+      <div class="plate foci">
+        <div><button class="lk f-ring" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Blue ring.</b> Rejected. Blue means the autopilot is flying; focus would spend that meaning.</span></div>
+        <div><button class="lk f-bar" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Ink bar.</b> Rejected. Reads as the selected tab.</span></div>
+        <div><button class="lk f-inv" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Inverted shortcut.</b> Rejected. Too small to find across a busy screen.</span></div>
+        <div><button class="lk crop-on" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Crop marks.</b> Chosen. Four ink corners, 8 px long, 6 px out. The same mark on keys, fields, tabs and segments. Press Tab anywhere on this page to see it.</span></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>4.3</small>Every key state</h2>
+      <p>The red key is the only one that changes colour; the rest change depth or fill the slot.</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="row">
+            <div class="lab"><button class="lk"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Rest</span></div>
+            <div class="lab"><button class="lk is-hover"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Hover</span></div>
+            <div class="lab"><button class="lk is-down"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Pressed</span></div>
+            <div class="lab"><button class="lk" aria-pressed="true" data-latch><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button><span class="cap">Latched</span></div>
+          </div>
+          <div class="row">
+            <div class="lab"><button class="lk hold"><span class="slot"></span><span class="lg">Return</span></button><span class="cap">Hold key</span></div>
+            <div class="lab"><button class="lk hold is-half"><span class="slot"></span><span class="lg">Return</span></button><span class="cap">Holding</span></div>
+            <div class="lab"><button class="lk hold" disabled><span class="slot"></span><span class="lg">Land</span></button><span class="cap">Hold, not now</span></div>
+            <div class="lab"><button class="lk crop-on"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap">Focus</span></div>
+          </div>
+          <div class="row">
+            <div class="lab"><button class="lk mode"><span class="slot"></span><kbd>M</kbd><span class="lg"><span class="sub">Mode</span><span style="color:var(--auto)">Mission</span></span></button><span class="cap">Mode key</span></div>
+            <div class="lab"><button class="lk hold stop"><span class="slot"></span><span class="lg">Hold all</span></button><span class="cap">The red key</span></div>
+            <div class="lab"><button class="lk" disabled><span class="slot"></span><kbd>D</kbd><span class="lg">Disarm</span></button><span class="cap">Not now</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>4.4</small>Scope field, every state</h2>
+      <p>The recipient is printed inside the field before you type, so nobody sends "land" to the wrong vehicle. Type in the first field: anything that is not a command switches the chip to "Open page".</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="fld"><div class="well"><span class="scope"><small>To</small>3</span><input placeholder="Type a command, a mode or a page" data-live><span class="cap-k">/</span></div><div class="msg" data-msg>Commands go to the selected vehicle.</div></div>
+          <div class="fld"><div class="well crop-on"><span class="scope"><small>To</small>3, 5</span><input value="return" tabindex="-1"><span class="ghost" style="left:122px">&nbsp;to launch</span></div><div class="msg">Focused, with a suggestion. Tab accepts.</div></div>
+          <div class="fld"><div class="well"><span class="scope station"><small>Open</small>Page</span><input value="BAT_LOW_THR" tabindex="-1"></div><div class="msg">Not a command, so the chip steps back.</div></div>
+          <div class="fld"><div class="well is-error"><span class="scope"><small>To</small>9</span><input value="land" tabindex="-1"></div><div class="msg"><i></i>No vehicle 9. The fleet is 1 to 5.</div></div>
+          <div class="fld"><div class="well is-off grille"><span class="scope station"><small>To</small>—</span><input value="" placeholder="Select a vehicle first" tabindex="-1" disabled></div><div class="msg">Nothing selected. The field says why it is quiet.</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 4 of 5</span><span>Keys, fields, focus</span><span>Rev C, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 5 ══════════════════════════ -->
+<article class="sheet" id="s5">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>5</em></header>
+  <nav class="index"><div class="code fn-n">5</div>
+    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a class="on" href="#s5"><b>5</b>Selection and empty</a></nav>
+  <div class="body">
+    <div class="lede"><h1 class="fn-n">Selection and empty states</h1><p>Highlighting is a ranking. Each step up is stronger than the one below and there is only one way to show each. Empty is never blank: it says which kind of empty it is.</p></div>
+
+    <section class="part">
+      <h2><small>5.1</small>Five strengths of highlight</h2>
+      <p>From weakest to strongest. Alarms sit on top of selection: a selected vehicle with low battery keeps its amber value inside the ink row.</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="list">
+            <div class="li"><span class="n">1</span><span>Hold<small>Rest, nothing to say</small></span><span class="val">71 %</span></div>
+            <div class="li hov"><span class="n">2</span><span>Mission<small>Hover, the well colour</small></span><span class="val a">64 %</span></div>
+            <div class="li grp"><span class="n">4</span><span>Landing<small>In the group, ink edge</small></span><span class="val a">48 %</span></div>
+            <div class="li sel"><span class="n">3</span><span>Mission<small>Selected, ink fill</small></span><span class="val c">24 %</span></div>
+            <div class="li"><span class="n">7</span><span>Mission<small>Warning, only the value</small></span><span class="val w">12 %</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>5.2</small>Four kinds of nothing</h2>
+      <p>A zero, a dash, the grille and a grey number mean different things. Mixing them up is how people misread an instrument.</p>
+      <div class="plate duo">
+        <div class="surf">
+          <span class="cap"><b>Day</b></span>
+          <div class="nulls">
+            <div><span class="cap">Ground speed</span><span class="big fn-n">0.0<span class="u">m/s</span></span><span class="cap"><b>Zero.</b> A real measurement. Shown normally.</span></div>
+            <div><span class="cap">Altitude</span><span class="big fn-n">—</span><span class="cap"><b>No data yet.</b> Waiting for the first GPS fix.</span></div>
+            <div class="grille"><span class="cap">Airspeed</span><span class="big">&nbsp;</span><span class="cap"><b>Not fitted.</b> Grille: it will never have a value.</span></div>
+            <div class="stale"><span class="cap">Link</span><span class="big fn-n">92<span class="u">%</span></span><span class="age">8 s old</span><span class="cap"><b>Stale.</b> Last value in grey, age in amber.</span></div>
+          </div>
+          <div class="emptyview grille">
+            <svg class="reg" style="left:14px;top:14px" viewBox="0 0 20 20"><path d="M10 0v20M0 10h20" stroke="currentColor"/><circle cx="10" cy="10" r="5" fill="none" stroke="currentColor"/></svg>
+            <svg class="reg" style="right:14px;bottom:14px" viewBox="0 0 20 20"><path d="M10 0v20M0 10h20" stroke="currentColor"/><circle cx="10" cy="10" r="5" fill="none" stroke="currentColor"/></svg>
+            <h4 class="fn-n">Camera</h4><p>No video from vehicle 3. Its camera is off; turn it on in Setup, Payload.</p>
+          </div>
+          <span class="cap"><b>Empty view.</b> Grille, registration marks, the view's name in faint ink, and one sentence that says what to do.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 5 of 5</span><span>Selection and empty states</span><span>Rev C, December 2026</span></footer>
+</article>
+
+<script>
+/* ── type pairings ─────────────────────────────────────────── */
+const SANS = "'Helvetica Neue', Arial, sans-serif";
+const COMBOS = [
+  { id: 'archivo', name: 'Archivo', by: 'Omnibus-Type', text: 'Archivo', semi: 'Archivo', narrow: 'Archivo', sw: ['87.5%', '75%'],
+    semiL: 'Archivo, width 87.5', narrowL: 'Archivo, width 75',
+    note: 'One family with a width axis. All three cuts come from one file, so text and numbers share a rhythm exactly.' },
+  { id: 'barlow', name: 'Barlow', by: 'Jeremy Tribby', text: 'Barlow', semi: 'Barlow Semi Condensed', narrow: 'Barlow Condensed', sw: ['100%', '100%'],
+    note: 'Drawn from the lettering on California highway signs. Its numbers were made to be read at speed and from a distance.' },
+  { id: 'plex', name: 'IBM Plex', by: 'Mike Abbink with Bold Monday', text: 'IBM Plex Sans', semi: 'IBM Plex Sans Condensed', narrow: 'IBM Plex Sans Condensed', sw: ['100%', '100%'],
+    note: 'An engineer’s grotesque with squared curves. The 1, l and I are unmistakable, which matters in parameter names.' },
+  { id: 'saira', name: 'Saira', by: 'Omnibus-Type', text: 'Saira', semi: 'Saira Semi Condensed', narrow: 'Saira Condensed', sw: ['100%', '100%'],
+    note: 'Squared rounds and flat terminals. It reads like the lettering on an instrument bezel, technical without being cold.' },
+  { id: 'sofia', name: 'Sofia Sans', by: 'Lettersoup', text: 'Sofia Sans', semi: 'Sofia Sans Semi Condensed', narrow: 'Sofia Sans Condensed', sw: ['100%', '100%'],
+    note: 'Humanist, with open apertures and a warm hand. The friendliest of the five, and still clear at 11 px.' },
+];
+const q = (f) => `'${f}', ${SANS}`;
+const rail = document.getElementById('combos'), pairs = document.getElementById('pairs');
+COMBOS.forEach((c, i) => {
+  rail.insertAdjacentHTML('beforeend', `<button class="combo" role="radio" aria-checked="false" data-i="${i}"><i>${i + 1}</i><span>
+    <b style="font-family:${q(c.text)}">${c.name}</b>
+    <span class="smp"><span style="font-family:${q(c.text)}">Aa</span><span style="font-family:${q(c.narrow)};font-stretch:${c.sw[1]}">42.5</span></span>
+    <small>${c.text}${c.narrow !== c.text ? ' with ' + c.narrow : ', three widths'}</small></span></button>`);
+  pairs.insertAdjacentHTML('beforeend', `<button class="pair" data-i="${i}">
+    <span class="cap">${i + 1}</span><b style="font-family:${q(c.text)}">${c.name}</b>
+    <span class="n" style="font-family:${q(c.narrow)};font-stretch:${c.sw[1]}">8,520.6</span>
+    <span class="t" style="font-family:${q(c.text)}">Vehicle 3 is at 42.5 m, 24 % battery. 1lI 0O 6 5 8</span>
+    <span class="cap">${c.by}</span></button>`);
+});
+function tabularOK(fam, stretch) {
+  const mk = (t) => { const s = document.createElement('span'); s.textContent = t; s.style.cssText = `position:absolute;visibility:hidden;font:600 40px ${q(fam)};font-stretch:${stretch};font-variant-numeric:tabular-nums`; document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
+  return Math.abs(mk('1111') - mk('0000')) < 0.5;
+}
+function setCombo(i) {
+  const c = COMBOS[i], r = document.documentElement.style;
+  r.setProperty('--face', q(c.text)); r.setProperty('--face-semi', q(c.semi)); r.setProperty('--face-narrow', q(c.narrow));
+  r.setProperty('--semi', c.sw[0]); r.setProperty('--narrow', c.sw[1]);
+  document.querySelectorAll('.combo').forEach((b) => b.setAttribute('aria-checked', +b.dataset.i === i));
+  document.querySelectorAll('.pair').forEach((b) => b.setAttribute('aria-current', +b.dataset.i === i));
+  const set = (k, v) => document.querySelectorAll(`[data-c="${k}"]`).forEach((e) => { e.textContent = v; });
+  set('name', c.name); set('text', c.text); set('semi', c.semiL || c.semi); set('narrow', c.narrow); set('narrowL', c.narrowL || c.narrow);
+  set('by', c.by); set('note', c.note); set('idx', `${i + 1} of 5`);
+  const tag = document.querySelector('[data-c="tnum"]');
+  document.fonts.ready.then(() => { const ok = tabularOK(c.narrow, c.sw[1]); tag.textContent = ok ? 'Tabular figures: yes' : 'Tabular figures: missing'; tag.classList.toggle('off', !ok); });
+  try { localStorage.setItem('gcs-guide-combo', i); } catch {}
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('.combo, .pair'); if (b) setCombo(+b.dataset.i); });
+let start = 0; try { start = +(new URLSearchParams(location.search).get('combo') ?? localStorage.getItem('gcs-guide-combo') ?? 0) || 0; } catch {}
+setCombo(start);
+
+/* ── night copy of every day plate ─────────────────────────── */
+document.querySelectorAll('.duo').forEach((duo) => {
+  const n = duo.querySelector('.surf').cloneNode(true);
+  n.classList.add('night');
+  const lab = n.querySelector('.cap b'); if (lab) lab.textContent = 'Night';
+  n.querySelectorAll('[data-live]').forEach((x) => x.removeAttribute('data-live'));
+  duo.appendChild(n);
+});
+
+/* ── colour budgets with live pickers ──────────────────────── */
+const BUDGET = [['chassis', 14], ['panel', 32], ['sunk', 13], ['key', 9], ['edge', 3], ['skirt', 2], ['rule', 3], ['ink', 8], ['graphite', 4], ['faint', 2.5], ['auto', 2.2], ['caution', 1.6], ['warning', 1.6]];
+const nightRule = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).find((r) => r.selectorText === '.night');
+const read = (scope, n) => (scope === 'night' ? nightRule.style.getPropertyValue('--' + n) : getComputedStyle(document.documentElement).getPropertyValue('--' + n)).trim();
+const write = (scope, n, v) => scope === 'night' ? nightRule.style.setProperty('--' + n, v) : document.documentElement.style.setProperty('--' + n, v);
+const lum = (hex) => { const h = hex.replace('#', ''); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+document.querySelectorAll('.budget').forEach((el) => {
+  const scope = el.dataset.scope;
+  el.innerHTML = BUDGET.map(([n, w]) => { const v = read(scope, n);
+    return `<label class="c" style="flex:${w} 1 0;background:var(--${n});color:${lum(v) > 0.45 ? '#000' : '#fff'}" title="${n} ${v}"><input type="color" value="${v}" data-scope="${scope}" data-name="${n}"><b>${w >= 3 ? n : ''}</b><span>${w >= 3 ? v : ''}</span></label>`; }).join('');
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.name) { write(t.dataset.scope, t.dataset.name, t.value); const c = t.closest('.c'); c.style.color = lum(t.value) > 0.45 ? '#000' : '#fff'; const s = c.querySelector('span'); if (s.textContent) s.textContent = t.value; }
+  if (t.hasAttribute('data-live')) {
+    const v = t.value.trim().toLowerCase(), chip = t.closest('.well').querySelector('.scope'), msg = t.closest('.fld').querySelector('[data-msg]');
+    const page = /^[a-z]+_[a-z_]*$/i.test(v) || ['setup', 'analyze', 'plan', 'settings', 'parameters'].includes(v);
+    chip.classList.toggle('station', page);
+    chip.innerHTML = page ? '<small>Open</small>Page' : '<small>To</small>3';
+    msg.textContent = !v ? 'Commands go to the selected vehicle.' : page ? 'Opens a page. Nothing is sent to a vehicle.' : `Enter sends “${t.value}” to vehicle 3.`;
+  }
+});
+
+/* ── clicks: latch, segments, tabs ─────────────────────────── */
+document.addEventListener('click', (e) => {
+  const l = e.target.closest('.lk[data-latch]');
+  if (l) l.setAttribute('aria-pressed', l.getAttribute('aria-pressed') !== 'true');
+  const s = e.target.closest('.seg button');
+  if (s) {
+    s.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', x === s));
+    const t = s.dataset.t;
+    if (t) document.querySelectorAll('.duo').forEach((d) => { const [day, night] = d.children; day.hidden = t === 'night'; night.hidden = t === 'day'; d.style.gridTemplateColumns = t === 'both' ? '' : 'minmax(0,1fr)'; });
+  }
+  const t = e.target.closest('.tb');
+  if (t) t.parentElement.querySelectorAll('.tb').forEach((x) => x.setAttribute('aria-selected', x === t));
+});
+
+/* ── hold keys: the slot fills; release early and it drains ── */
+document.addEventListener('pointerdown', (e) => {
+  const k = e.target.closest('.lk.hold'); if (!k || k.disabled) return;
+  k.classList.remove('is-half', 'done'); void k.offsetWidth; k.classList.add('holding');
+  const t = setTimeout(() => { k.classList.add('done'); setTimeout(() => k.classList.remove('done'), 900); }, parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hold')));
+  const up = () => { clearTimeout(t); k.classList.remove('holding'); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointerup', up);
+});
+
+/* ── scrub values ──────────────────────────────────────────── */
+document.querySelectorAll('.scrub').forEach((sc) => {
+  const out = sc.querySelector('.v'), ruler = sc.querySelector('.ruler');
+  const set = (v) => { v = Math.max(+sc.dataset.min, Math.min(+sc.dataset.max, Math.round(v))); sc.dataset.v = v; sc.setAttribute('aria-valuenow', v); out.innerHTML = `${v}<small>${sc.dataset.unit}</small>`; ruler.style.setProperty('--tx', `${-v * 8}px`); };
+  let x0 = null, v0 = 0;
+  sc.addEventListener('pointerdown', (e) => { x0 = e.clientX; v0 = +sc.dataset.v; sc.setPointerCapture(e.pointerId); });
+  sc.addEventListener('pointermove', (e) => { if (x0 !== null) set(v0 + (e.clientX - x0) / 6); });
+  sc.addEventListener('pointerup', () => { x0 = null; });
+  sc.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); set(+sc.dataset.v + d * (e.shiftKey ? 10 : 1)); } });
+  sc.addEventListener('wheel', (e) => { e.preventDefault(); set(+sc.dataset.v + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+  set(+sc.dataset.v);
+});
+
+/* ── slabs: amber until acknowledged ───────────────────────── */
+const swap = (x) => { const t = x.textContent; x.textContent = x.dataset.alt; x.dataset.alt = t; };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button.sv, .sv-c button'); if (!b) return;
+  const box = b.closest('.sv'); box.classList.toggle('ack');
+  if (box.dataset.alt) swap(box);
+  box.querySelectorAll('[data-alt]').forEach(swap);
+});
+
+/* ── slide switches ────────────────────────────────────────── */
+document.querySelectorAll('.ss').forEach((el) => {
+  const spans = [...el.querySelectorAll('span')], W = 64, last = spans.length - 1;
+  const show = (x) => { el.style.setProperty('--x', x + 'px'); const i = Math.round(x / W); spans.forEach((s, j) => s.classList.toggle('on', j === i)); };
+  const set = (i) => { i = Math.max(0, Math.min(last, i)); el.dataset.i = i; show(i * W); el.setAttribute('aria-valuenow', i); el.setAttribute('aria-valuetext', spans[i].textContent); };
+  let x0 = null, moved = false, from = 0;
+  el.addEventListener('pointerdown', (e) => { x0 = e.clientX; moved = false; from = +el.dataset.i * W; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', (e) => { if (x0 === null) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) > 3) { moved = true; el.classList.add('dragging'); } if (moved) show(Math.max(0, Math.min(last * W, from + dx))); });
+  el.addEventListener('pointerup', (e) => { if (x0 === null) return; x0 = null; el.classList.remove('dragging'); const r = el.getBoundingClientRect(); set(moved ? Math.round(parseFloat(el.style.getPropertyValue('--x')) / W) : Math.floor((e.clientX - r.left) / W)); });
+  el.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); set(+el.dataset.i + d); } });
+  set(+el.dataset.i || 0);
+});
+
+/* ── slide to arm ──────────────────────────────────────────── */
+document.querySelectorAll('.sa').forEach((el) => {
+  const t = el.querySelector('.t'), th = el.querySelector('.th'), max = () => el.clientWidth - th.offsetWidth;
+  const arm = (on) => { el.classList.toggle('armed', on); el.style.setProperty('--x', (on ? max() : 0) + 'px'); t.textContent = on ? t.dataset.on : t.dataset.off; th.textContent = on ? 'Armed' : 'Arm'; el.setAttribute('aria-valuenow', on ? 1 : 0); };
+  let x0 = null, from = 0;
+  th.addEventListener('pointerdown', (e) => { x0 = e.clientX; from = el.classList.contains('armed') ? max() : 0; th.setPointerCapture(e.pointerId); el.classList.add('dragging'); });
+  th.addEventListener('pointermove', (e) => { if (x0 !== null) el.style.setProperty('--x', Math.max(0, Math.min(max(), from + e.clientX - x0)) + 'px'); });
+  th.addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; el.classList.remove('dragging'); const x = parseFloat(el.style.getPropertyValue('--x')) || 0; arm(el.classList.contains('armed') ? x > max() * 0.15 : x >= max() - 2); });
+  el.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') arm(true); if (e.key === 'ArrowLeft') arm(false); });
+  arm(false);
+});
+
+/* ── thumbwheels ───────────────────────────────────────────── */
+document.querySelectorAll('.tw').forEach((tw) => {
+  const min = +tw.dataset.min, max = +tw.dataset.max, R = 26, drum = tw.querySelector('.drum'), win = tw.querySelector('.win'), [dn, up] = tw.querySelectorAll('.twb');
+  drum.innerHTML = Array.from({ length: max - min + 1 }, (_, i) => `<span>${min + i}</span>`).join('');
+  const rows = [...drum.children];
+  const set = (v) => { v = Math.max(min, Math.min(max, v)); tw.dataset.v = v; drum.style.transform = `translateY(${26 - (v - min) * R}px)`; rows.forEach((r, i) => r.classList.toggle('on', i === v - min)); dn.disabled = v <= min; up.disabled = v >= max; win.setAttribute('aria-valuenow', v); };
+  const step = (d) => set(+tw.dataset.v + d);
+  [[dn, -1], [up, 1]].forEach(([b, d]) => {
+    let t1, t2; const stop = () => { clearTimeout(t1); clearInterval(t2); };
+    b.addEventListener('pointerdown', () => { step(d); t1 = setTimeout(() => { t2 = setInterval(() => step(d), 90); }, 400); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, stop));
+    b.addEventListener('click', (e) => { if (e.detail === 0) step(d); });
+  });
+  let y0 = null, v0 = 0;
+  win.addEventListener('pointerdown', (e) => { y0 = e.clientY; v0 = +tw.dataset.v; win.setPointerCapture(e.pointerId); });
+  win.addEventListener('pointermove', (e) => { if (y0 !== null) set(v0 + Math.round((y0 - e.clientY) / R)); });
+  win.addEventListener('pointerup', () => { y0 = null; });
+  win.addEventListener('wheel', (e) => { e.preventDefault(); step(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  win.addEventListener('keydown', (e) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
+  set(+tw.dataset.v);
+});
+</script>
+</body>
+</html>
