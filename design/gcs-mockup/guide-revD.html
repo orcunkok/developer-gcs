@@ -39,7 +39,7 @@
   --warning:     #D9231A;
   --warning-deep:#8E140E;
   --on-signal:   #FFFFFF;
-  --auto:        #1A56A3;
+  --auto:        #185098;
   --grille-dot:  rgb(0 0 0 / 0.2);
 
   /* type: three cuts. The rail on the left rewrites these five lines. */
@@ -66,7 +66,7 @@ html[data-plates="day"] .night-only, html[data-plates="night"] .day-only { displ
   --key:         #2E2E2B;
   --edge:        #474743;
   --skirt:       #050505;
-  --rule:        #31312E;
+  --rule:        #3A3A36;
   --ink:         #EBEBE7;
   --graphite:    #A3A39C;
   --faint:       #6E6E68;
@@ -74,7 +74,7 @@ html[data-plates="day"] .night-only, html[data-plates="night"] .day-only { displ
   --caution:     #F0A61A;
   --warning:     #EE3B30;
   --warning-deep:#7A120C;
-  --on-signal:   #FFFFFF;
+  --on-signal:   #0F0F0E;   /* night red is bright: dark text on it, as on amber */
   --auto:        #6E9FE6;
   --grille-dot:  rgb(255 255 255 / 0.07);
 }
@@ -92,7 +92,7 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .grille { background-image: radial-gradient(circle, var(--grille-dot) 1px, transparent 1.4px); background-size: 6px 6px; }
 
 /* focus: crop marks */
-.crop-on::after, .lk:focus-visible::after, .tb:focus-visible::after, .seg button:focus-visible::after, .scrub:focus-visible::after, .sv:focus-visible::after, .sv-c button:focus-visible::after, .combo:focus-visible::after, .well:focus-within::after, .ss:focus-visible::after, .sa:focus-visible::after, .twb:focus-visible::after, .tw:has(.win:focus-visible)::after {
+.crop-on::after, .lk:focus-visible::after, .tb:focus-visible::after, .seg button:focus-visible::after, .scrub:focus-visible::after, .sv:focus-visible::after, .sv-c button:focus-visible::after, .combo:focus-visible::after, .well:focus-within::after, .ss:focus-visible::after, .sa:focus-visible::after, .twb:focus-visible::after, .tw:has(.win:focus-visible)::after, .pair:focus-visible::after, .bar .mix:has(.sq:focus-visible)::after, .budget .c:has(input:focus-visible)::after {
   content: ""; position: absolute; inset: -6px; pointer-events: none; --c: var(--ink);
   background:
     linear-gradient(var(--c), var(--c)) 0 0 / 8px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 8px,
@@ -125,7 +125,7 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .bar .opts { margin: 0 auto; display: flex; gap: 20px; }   /* halfway between the text and the plates switch */
 .bar .plates { display: flex; align-items: center; gap: 12px; }
 .bar .seg { --ink: var(--paper-ink); --on-ink: var(--paper); }
-.bar .mix { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--paper-ink); cursor: pointer; white-space: nowrap; }
+.bar .mix { position: relative; display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--paper-ink); cursor: pointer; white-space: nowrap; }
 .bar .sq { width: 14px; height: 14px; box-shadow: inset 0 0 0 1.5px var(--paper-ink); }
 .bar .sq[aria-pressed="true"] { background: var(--paper-ink); }
 /* the square in the bar: the old page colours, mixed from two palette colours each */
@@ -179,7 +179,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .tele .k { font-size: 11px; color: var(--paper-2); }
 .tele .v { font-size: 30px; line-height: 32px; font-weight: 500; text-align: right; }
 .tele .u { font-size: 11px; color: var(--paper-2); padding-left: 5px; }
-.tele .v.c { color: #B87600; }
+.tele .v.c b { font-weight: inherit; background: var(--caution); color: #000; padding: 0 4px; }   /* amber is a fill: the same tag as 5.1 */
 .mixed { font-size: 24px; line-height: 32px; }
 .mixed b { font-weight: 600; }
 .mixed.sm { font-size: 13px; line-height: 18px; color: var(--paper-text); }
@@ -193,7 +193,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .cv-cuts .chk div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--paper-rule); }
 .cv-cuts .chk.p { font-variant-numeric: proportional-nums; }
 .tag { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 5px; background: var(--paper-ink); color: var(--paper); align-self: flex-start; }
-.tag.off { background: var(--warning); color: #fff; }
+.tag.off { background: var(--warning); color: var(--on-signal); }
 
 /* ════ sheet 1 ══════════════════════════════════════════════════ */
 .marks { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--paper-rule); }
@@ -207,16 +207,16 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .mark-b.s { font-size: 15px; }
 
 .pairs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; background: #000; padding: 2px; }
-.pair { background: var(--paper); padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; }
+.pair { position: relative; background: var(--paper); padding: 14px 14px 16px; display: grid; grid-template-rows: 14px 24px 48px auto 1fr; row-gap: 8px; cursor: pointer; text-align: left; }
 .pair[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--paper-ink); }
 .pair b { font-size: 20px; line-height: 24px; font-weight: 600; }
-.pair .n { font-size: 44px; line-height: 48px; white-space: nowrap; overflow: hidden; font-weight: 600; letter-spacing: -0.01em; }
+.pair .n { font-size: 40px; line-height: 48px; white-space: nowrap; overflow-x: clip; font-weight: 600; letter-spacing: -0.01em; }
 .pair .t { font-size: 13px; line-height: 18px; }
-.pair .cap { margin-top: auto; }
+.pair .cap:last-child { align-self: end; }
 
 .cuts { border-top: 1px solid var(--paper-ink); }
 .cuts > div { display: grid; grid-template-columns: 120px minmax(0, 1fr) 220px; align-items: baseline; border-bottom: 1px solid var(--paper-rule); padding: 10px 0; }
-.cuts .w { font-size: 36px; line-height: 44px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.cuts .w { font-size: 36px; line-height: 44px; font-weight: 600; white-space: nowrap; overflow-x: clip; }   /* clip sideways only: tall faces keep their ascenders */
 .cuts .nm { font-size: 11px; line-height: 14px; color: var(--paper-2); }
 .cuts .nm b { display: block; font-size: 13px; color: var(--paper-ink); }
 
@@ -231,11 +231,11 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 
 /* ════ sheet 2: colour ══════════════════════════════════════════ */
 .budget { display: flex; height: 148px; gap: 2px; }
-.budget .c { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; min-width: 0; cursor: pointer; overflow: hidden; }
+.budget .c { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; min-width: 0; cursor: pointer; }
 .budget .c input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
 .budget .c .t { display: flex; flex-direction: column; white-space: nowrap; font-size: 11px; line-height: 13px; }
 .budget .c b { font-weight: 600; }
-.budget .c i { font-style: normal; text-transform: uppercase; opacity: 0.75; }
+.budget .c i { font-style: normal; text-transform: uppercase; }
 .budget .c.v { padding: 8px 0; align-items: center; }   /* too narrow to read across: read upwards */
 .budget .c.v .t { display: block; writing-mode: vertical-rl; transform: rotate(180deg); line-height: 11px; }
 .budget .c.v i { margin-top: 6px; }
@@ -263,10 +263,11 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .lab { display: flex; flex-direction: column; gap: 7px; }
 
 /* ════ latch key ═══════════════════════════════════════════════ */
-/* the key: one design for every key in the guide. A key takes three colours, face, edge and skirt; all else is shared. */
-.lk { --face: var(--key); --rim: var(--edge); --base: var(--skirt);
-  --w: 88px; position: relative; min-width: var(--w); height: 48px; flex: none; background: var(--face); color: var(--ink); border-radius: 2px;
-  box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); margin-bottom: 3px; padding: 9px 10px 8px;
+/* the key: one design for every key in the guide. A key takes three colours, face, edge and skirt; all else is shared.
+   The thumbwheel is the same raised surface. */
+.lk, .tw { --face: var(--key); --rim: var(--edge); --base: var(--skirt); background: var(--face); box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); margin-bottom: 3px; }
+.lk { --w: 88px; position: relative; min-width: var(--w); height: 48px; flex: none; color: var(--ink); border-radius: 2px;
+  padding: 9px 10px 8px;
   display: grid; grid-template-rows: 6px 1fr; grid-template-columns: 1fr auto; font-weight: 600; white-space: nowrap; transition: transform 60ms, box-shadow 60ms; }
 .lk .slot { grid-column: 1; width: 16px; height: 5px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--edge); position: relative; overflow: hidden; }
 .lk kbd { grid-column: 2; grid-row: 1 / span 2; align-self: start; font: inherit; font-weight: 400; font-size: 11px; line-height: 10px; color: var(--graphite); margin-top: -2px; }
@@ -274,7 +275,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .lk:hover, .lk.is-hover { background: color-mix(in srgb, var(--face), var(--ink) 5%); }
 .lk:active, .lk.is-down { transform: translateY(3px); box-shadow: 0 0 0 1px var(--rim), 0 0 0 0 var(--base); }   /* slides down onto the skirt, which stays put */
 .lk[aria-pressed="true"] .slot { background: var(--ink); box-shadow: none; }
-.lk:disabled, .lk:disabled:hover, .lk:disabled:active { --face: var(--panel); --rim: var(--rule); --base: var(--rule); background: var(--face); box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); transform: none; color: var(--faint); cursor: not-allowed; }   /* greyed, at rest: same key, three grey colours */
+.lk:disabled, .lk:disabled:hover, .lk:disabled:active { --face: var(--panel); --rim: color-mix(in srgb, var(--rule), var(--edge)); --base: color-mix(in srgb, var(--rule), var(--edge)); background: var(--face); box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); transform: none; color: var(--faint); cursor: not-allowed; }   /* greyed, at rest: same key, three grey colours */
 .lk:disabled .slot { background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 3px); box-shadow: none; }
 .lk:disabled kbd { color: var(--faint); }
 .lk.hold .slot { width: 100%; grid-column: 1 / -1; }
@@ -306,13 +307,13 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
   background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 40px) var(--tx, 0px) 0 / 100% 12px repeat-x,
               repeating-linear-gradient(90deg, var(--graphite) 0 1px, transparent 1px 8px) var(--tx, 0px) 0 / 100% 6px repeat-x; }
 .scrub .ruler::after { content: ""; position: absolute; left: 50%; top: -5px; width: 2px; height: 19px; margin-left: -1px; background: var(--warning); }
-.scrub .h { font-size: 11px; line-height: 14px; color: var(--faint); margin-top: 6px; }
+.scrub .h { font-size: 11px; line-height: 14px; color: var(--graphite); margin-top: 6px; }
 
 /* ════ Swiss tab ═══════════════════════════════════════════════ */
 .tabs { display: flex; gap: 2px; }
-.tb { position: relative; width: 76px; padding: 8px 0 0; border-top: 1px solid var(--rule); color: var(--faint); display: flex; flex-direction: column; }
+.tb { position: relative; min-width: 76px; padding: 8px 12px 0 0; border-top: 1px solid var(--rule); color: var(--faint); display: flex; flex-direction: column; }
 .tb b { font-size: 26px; line-height: 28px; font-weight: 700; }
-.tb small { font-size: 11px; line-height: 14px; }
+.tb small { font-size: 11px; line-height: 14px; color: var(--graphite); }
 .tb:hover { color: var(--graphite); border-top-color: var(--graphite); }
 .tb[aria-selected="true"] { color: var(--ink); border-top: 5px solid var(--ink); padding-top: 4px; }
 
@@ -348,9 +349,9 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .slabs .ex { display: flex; align-items: center; min-height: 52px; }
 .slabs .cap { margin-top: 8px; max-width: 52ch; }
 .slabs .cap .verdict { margin-right: 4px; }
-.surf .verdict.yes { background: var(--ink); color: var(--on-ink); }
-.surf .verdict.no { color: var(--graphite); }
-.surf .verdict.half { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.surf .verdict.yes, .foci .verdict.yes { background: var(--ink); color: var(--on-ink); }
+.surf .verdict.no, .foci .verdict.no { color: var(--graphite); }
+.surf .verdict.half, .foci .verdict.half { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
 
 /* rejected studies, kept as pictures */
 .st-rk { display: inline-flex; gap: 6px; padding: 10px 10px 20px; background: var(--sunk); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25); }
@@ -376,7 +377,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .sa.armed .th { background: #000; color: var(--caution); box-shadow: none; }
 
 /* ════ thumbwheel: one unit, window shows the neighbours ═══════ */
-.tw { position: relative; display: inline-grid; grid-template-columns: 52px 72px 52px; height: 78px; background: var(--key); box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt); margin-bottom: 3px; }
+.tw { position: relative; display: inline-grid; grid-template-columns: 52px 72px 52px; height: 78px; }
 .twb { --g: var(--ink); position: relative; background: linear-gradient(var(--g), var(--g)) center / 14px 2px no-repeat; }
 .twb.up { background: linear-gradient(var(--g), var(--g)) center / 14px 2px no-repeat, linear-gradient(var(--g), var(--g)) center / 2px 14px no-repeat; }
 .twb:hover { background-color: color-mix(in srgb, var(--key), var(--ink) 6%); }
@@ -408,12 +409,12 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .fld { width: 100%; max-width: 440px; }
 .well { height: 48px; display: flex; align-items: center; background-color: var(--sunk); box-shadow: inset 0 0 0 1px var(--edge); position: relative; }
 .well .scope { align-self: stretch; margin: 6px; padding: 0 8px; display: flex; flex-direction: column; justify-content: center; background: var(--ink); color: var(--on-ink); font-weight: 600; line-height: 14px; min-width: 52px; }
-.well .scope small { font-weight: 400; font-size: 10px; line-height: 11px; opacity: 0.7; }
+.well .scope small { font-weight: 400; font-size: 10px; line-height: 11px; }
 .well .scope.station { background: transparent; color: var(--graphite); box-shadow: inset 0 0 0 1px var(--edge); }
 .well input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 16px; padding: 0 8px; color: var(--ink); }
 .well input::placeholder { color: var(--faint); }
 .well input:focus { outline: none; }
-.well .ghost { position: absolute; pointer-events: none; font-size: 16px; color: var(--faint); }
+.well .ghost { position: absolute; pointer-events: none; font-size: 16px; color: var(--graphite); }
 .well .cap-k { margin-right: 8px; font-size: 11px; color: var(--graphite); box-shadow: inset 0 0 0 1px var(--edge); padding: 0 6px; line-height: 16px; }
 .well.is-error { box-shadow: inset 0 0 0 1px var(--edge), inset 0 -3px 0 var(--warning); }
 .well.is-off { background-color: var(--panel); box-shadow: inset 0 0 0 1px var(--rule); }
@@ -451,7 +452,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .li small { display: block; color: var(--graphite); font-size: 11px; line-height: 13px; }
 .li.hov { background: var(--sunk); }
 .li.sel { background: var(--ink); color: var(--on-ink); }
-.li.sel small { color: var(--faint); }
+.li.sel small { color: color-mix(in srgb, var(--on-ink) 75%, var(--ink)); }   /* secondary text on an ink fill */
 .li.grp { box-shadow: inset 4px 0 0 var(--ink); }
 .li .val { font-weight: 600; font-size: 15px; }
 .li .val.c { background: var(--caution); color: #000; padding: 0 4px; }
@@ -478,7 +479,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 <aside class="rail" aria-label="Type pairing">
   <header><b>Type pairing</b><span>Text face and number face. Pick one; every sheet resets in it.</span></header>
   <div role="radiogroup" id="combos"></div>
-  <footer>Under 16 px the text face is always used, at normal width. Condensed cuts only appear at 24 px and up.</footer>
+  <footer>Under 16 px the text face is always used, at normal width. The table cut starts at 16 px, the readout cut at 24 px.</footer>
 </aside>
 
 <div class="bar"><div class="in">
@@ -491,7 +492,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 
 <!-- ══════════════════════════ COVER ════════════════════════════ -->
 <article class="sheet cover" id="s0">
-  <header><b>dsb ground control</b><span>Graphics standards, type specimen</span><em data-c="idx">1 of 5</em></header>
+  <header><b>dsb ground control</b><span>Graphics standards, type specimen</span><em data-c="idx">Pairing 1 of 5</em></header>
   <div class="cv-band">
     <div class="dg fn-n">0123456789</div>
     <div class="lbl"><b data-c="narrow">Archivo</b><br>Readout cut, 700, tabular</div>
@@ -510,7 +511,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
         <span class="k">Ground speed</span><span class="v fn-n">7.1</span><span class="u">m/s</span>
         <span class="k">Climb</span><span class="v fn-n">−0.4</span><span class="u">m/s</span>
         <span class="k">Distance</span><span class="v fn-n">1,208</span><span class="u">m</span>
-        <span class="k">Battery</span><span class="v fn-n c">24</span><span class="u">%</span>
+        <span class="k">Battery</span><span class="v fn-n c"><b>24</b></span><span class="u">%</span>
       </div>
     </div>
     <div>
@@ -533,7 +534,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       <span class="tag" data-c="tnum">Tabular figures: checking</span>
     </div>
   </div>
-  <footer style="grid-template-columns:1fr auto"><span>Cover. Use the rail on the left to set the whole guide in another pairing.</span><span>Rev C, December 2026</span></footer>
+  <footer style="grid-template-columns:1fr auto"><span>Cover. Use the rail on the left to set the whole guide in another pairing.</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <!-- ══════════════════════════ SHEET 1 ══════════════════════════ -->
@@ -593,7 +594,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 1 of 5</span><span>Mark and type</span><span>Rev C, December 2026</span></footer>
+  <footer><span>Sheet 1 of 5</span><span>Mark and type</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <!-- ══════════════════════════ SHEET 2 ══════════════════════════ -->
@@ -645,7 +646,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
         <table class="matrix">
           <thead><tr><th>Colour</th><th>Means</th><th>May fill</th><th>Never</th></tr></thead>
           <tbody>
-            <tr><td><span class="sw" style="background:#000"></span><b>Ink</b></td><td>This is the one you are acting on.</td><td>The selected row, the chosen segment, a lit slot, the selected tab, focus marks.</td><td class="never">Decoration, boxes around headings.</td></tr>
+            <tr><td><span class="sw" style="background:var(--ink)"></span><b>Ink</b></td><td>This is the one you are acting on.</td><td>The selected row, the chosen segment, a lit slot, the selected tab, focus marks.</td><td class="never">Decoration, boxes around headings.</td></tr>
             <tr><td><span class="sw" style="background:var(--key);box-shadow:0 0 0 1px var(--edge)"></span><b>Key white</b></td><td>You can press this.</td><td>Key faces, the slide-to-arm thumb, thumbwheel signs.</td><td class="never">Panels, cards, backgrounds.</td></tr>
             <tr><td><span class="sw" style="background:var(--caution)"></span><b>Caution</b></td><td>Look soon.</td><td>The vehicle numeral, the value past its limit, every alarm until it is acknowledged.</td><td class="never">A whole module.</td></tr>
             <tr><td><span class="sw" style="background:var(--warning)"></span><b>Warning</b></td><td>Act now.</td><td>Same as caution, plus Hold all, which is always red so the hand learns where it is.</td><td class="never">Filling a text field. Errors get a red bar.</td></tr>
@@ -655,7 +656,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 2 of 5</span><span>Colour</span><span>Rev C, December 2026</span></footer>
+  <footer><span>Sheet 2 of 5</span><span>Colour</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <!-- ══════════════════════════ SHEET 3 ══════════════════════════ -->
@@ -708,7 +709,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 
         <div class="study"><div class="head"><b>Slab</b><span class="verdict half">One job only</span></div>
           <div class="from">Brutalist web design. Five variations on plate 3.3</div>
-          <div class="ex" style="padding:16px"><div class="sv sv-c"><span><i class="fn-n">3</i><em data-alt="Battery 24 %, acknowledged 00:12:41">Battery 24 %, return soon</em></span><button data-alt="Acknowledged">Acknowledge</button></div></div>
+          <div class="ex" style="padding:16px 0"><div class="sv sv-c"><span><i class="fn-n">3</i><em data-alt="Acked 00:12:41">Battery 24 %</em></span><button data-alt="Acknowledged">Acknowledge</button></div></div>
           <dl class="job"><dt>Job</dt><dd>Acknowledging an alarm. Amber until someone answers it.</dd></dl>
           <p>The one place the screen is allowed to shout. Press it: it steps down to a quiet acknowledged state that stays until the alarm clears.</p></div>
 
@@ -768,7 +769,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 3 of 5</span><span>The control family</span><span>Rev C, December 2026</span></footer>
+  <footer><span>Sheet 3 of 5</span><span>The control family</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <!-- ══════════════════════════ SHEET 4 ══════════════════════════ -->
@@ -801,7 +802,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
           <li><div><b>Slot</b><span>16 × 5, outlined. Empty is off, ink is latched, hatched is unavailable. Hold keys: full width, fills in 600 ms.</span></div></li>
           <li><div><b>Shortcut</b><span>11 px graphite, top right. Omitted on hold keys; a hold is never one keystroke.</span></div></li>
           <li><div><b>Legend</b><span>13 px text face, weight 600, bottom left. One or two words. Never condensed at this size.</span></div></li>
-          <li><div><b>Skirt</b><span>3 px flat fill, no shading. It marks what can be pressed. Pressing drops the face 2 px onto it.</span></div></li>
+          <li><div><b>Skirt</b><span>3 px flat fill, no shading. It marks what can be pressed. Pressing slides the face 3 px down onto it.</span></div></li>
         </ol>
       </div>
     </section>
@@ -810,10 +811,10 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       <h2><small>4.2</small>Focus, four studies</h2>
       <p>Focus has to show on every surface, including the red key and the black selected row, without meaning anything else.</p>
       <div class="plate foci">
-        <div><button class="lk f-ring" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Blue ring.</b> Rejected. Blue means the autopilot is flying; focus would spend that meaning.</span></div>
-        <div><button class="lk f-dash" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Dashed hairline.</b> Rejected. Clear on every surface and needs no colour, but the map draws survey areas and geofences in dashes, so a dashed key reads as a region.</span></div>
-        <div><button class="lk f-inv" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Inverted shortcut.</b> Rejected. Too small to find across a busy screen.</span></div>
-        <div><button class="lk crop-on" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Crop marks.</b> Chosen. Four ink corners, 8 px long, 6 px out. The same mark on keys, fields, tabs and segments. Press Tab anywhere on this page to see it.</span></div>
+        <div><button class="lk f-ring" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><span class="verdict no">Rejected</span> <b>Blue ring.</b> Blue means the autopilot is flying; focus would spend that meaning.</span></div>
+        <div><button class="lk f-dash" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><span class="verdict no">Rejected</span> <b>Dashed hairline.</b> Clear on every surface and needs no colour, but the map draws survey areas and geofences in dashes, so a dashed key reads as a region.</span></div>
+        <div><button class="lk f-inv" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><span class="verdict no">Rejected</span> <b>Inverted shortcut.</b> Too small to find across a busy screen.</span></div>
+        <div><button class="lk crop-on" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><span class="verdict yes">Chosen</span> <b>Crop marks.</b> Four ink corners, 8 px long, 6 px out. The same mark on keys, fields, tabs and segments. Press Tab anywhere on this page to see it.</span></div>
       </div>
     </section>
 
@@ -859,7 +860,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 4 of 5</span><span>Keys, fields, focus</span><span>Rev C, December 2026</span></footer>
+  <footer><span>Sheet 4 of 5</span><span>Keys, fields, focus</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <!-- ══════════════════════════ SHEET 5 ══════════════════════════ -->
@@ -909,7 +910,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 5 of 5</span><span>Selection and empty states</span><span>Rev C, December 2026</span></footer>
+  <footer><span>Sheet 5 of 5</span><span>Selection and empty states</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <script>
@@ -955,7 +956,7 @@ function applyCombo(i) {
   document.querySelectorAll('.pair').forEach((b) => b.setAttribute('aria-current', +b.dataset.i === i));
   const set = (k, v) => document.querySelectorAll(`[data-c="${k}"]`).forEach((e) => { e.textContent = v; });
   set('name', c.name); set('text', c.text); set('semi', c.semiL || c.semi); set('narrow', c.narrow); set('narrowL', c.narrowL || c.narrow);
-  set('by', c.by); set('note', c.note); set('idx', `${i + 1} of ${COMBOS.length}`);
+  set('by', c.by); set('note', c.note); set('idx', `Pairing ${i + 1} of ${COMBOS.length}`);
 }
 function setCombo(i) {
   const c = COMBOS[i];
@@ -1010,11 +1011,12 @@ const rules = [...document.styleSheets].flatMap((s) => { try { return [...s.cssR
 const tokenRule = { day: rules.find((r) => r.selectorText === ':root'), night: rules.find((r) => r.selectorText?.startsWith('.night')) };
 const read = (scope, n) => tokenRule[scope].style.getPropertyValue('--' + n).trim();
 const write = (scope, n, v) => tokenRule[scope].style.setProperty('--' + n, v);
-const lum = (hex) => { const h = hex.replace('#', ''); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const onColour = (hex) => { const l = lum(hex); return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? '#000' : '#fff'; };   // whichever reads better on the bar
+const lum = (hex) => { const h = hex.replace('#', ''); const [r, g, b] = [0, 2, 4].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };   // relative luminance
 document.querySelectorAll('.budget').forEach((el) => {
   const scope = el.dataset.scope;
   el.innerHTML = BUDGET.map(([n, w]) => { const v = read(scope, n);
-    return `<label class="c" style="flex:${w} 1 0;background:var(--${n});color:${lum(v) > 0.45 ? '#000' : '#fff'}" title="${n} ${v}"><input type="color" value="${v}" data-scope="${scope}" data-name="${n}"><span class="t"><b>${n}</b><i>${v}</i></span></label>`; }).join('');
+    return `<label class="c" style="flex:${w} 1 0;background:var(--${n});color:${onColour(v)}" title="${n} ${v}"><input type="color" value="${v}" data-scope="${scope}" data-name="${n}"><span class="t"><b>${n}</b><i>${v}</i></span></label>`; }).join('');
 });
 function fitLabels() {
   document.querySelectorAll('.budget .c').forEach((c) => { c.classList.remove('v'); if (c.scrollWidth > c.clientWidth) c.classList.add('v'); });
@@ -1022,7 +1024,7 @@ function fitLabels() {
 document.fonts.ready.then(fitLabels);
 document.addEventListener('input', (e) => {
   const t = e.target;
-  if (t.dataset.name) { write(t.dataset.scope, t.dataset.name, t.value); const c = t.closest('.c'); c.style.color = lum(t.value) > 0.45 ? '#000' : '#fff'; c.querySelector('i').textContent = t.value; }
+  if (t.dataset.name) { write(t.dataset.scope, t.dataset.name, t.value); const c = t.closest('.c'); c.style.color = onColour(t.value); c.querySelector('i').textContent = t.value; }
   if (t.hasAttribute('data-live')) {
     const v = t.value.trim().toLowerCase(), chip = t.closest('.well').querySelector('.scope'), msg = t.closest('.fld').querySelector('[data-msg]');
     const page = /^[a-z]+_[a-z_]*$/i.test(v) || ['setup', 'analyze', 'plan', 'settings', 'parameters'].includes(v);
