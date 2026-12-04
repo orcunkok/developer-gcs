@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dsb ground control — workspace study, rev D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────────────
+   Instrument — tokens. Colour carries meaning only.
+   Nominal = no colour (dark cockpit).
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --chassis:      #A4A39C;
+  --panel:        #D3D2CB;
+  --panel-sunk:   #C5C4BD;
+  --key:          #EEEDE8;
+  --key-edge:     #8C8B85;
+  --skirt:        #6E6D68;
+  --rule:         #B9B8B1;
+
+  --ink:          #000000;
+  --graphite:     #45453F;
+  --faint:        #76756F;
+  --on-ink:       #D3D2CB;
+
+  --caution:      #E89B00;
+  --warning:      #D9231A;
+  --warning-edge: #8E140E;
+  --on-warning:   #FFFFFF;
+  --auto:         #1A56A3;
+
+  --face: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --narrow: 75%;
+  --semi: 87.5%;
+  --wide: 125%;
+  --t-11: 11px; --t-13: 13px; --t-16: 16px; --t-24: 24px; --t-40: 40px; --t-64: 64px;
+
+  --u: 8px;
+  --gap: 2px;
+  --study-h: 28px;
+  --rail-h: 40px;
+  --deck-h: 80px;
+  --side: 336px;
+  --key-h: 48px;
+  --key-r: 2px;
+  --hold-ms: 600ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--face); font-size: var(--t-13); line-height: 16px; color: var(--ink);
+  background: var(--chassis); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  display: grid; grid-template-rows: var(--study-h) var(--rail-h) minmax(0, 1fr) var(--deck-h); gap: var(--gap);
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; text-align: left; }
+:focus-visible { outline: none; }
+/* focus: crop marks. Four ink corners, 8 px long, 6 px out */
+button:focus-visible, .cmd:focus-within, .search:focus-within { position: relative; }
+button:focus-visible::after, .cmd:focus-within::after, .search:focus-within::after {
+  content: ""; position: absolute; inset: -6px; pointer-events: none; --c: var(--ink);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 8px 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px 8px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 8px 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px 8px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 8px 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px 8px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 8px 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px 8px;
+  background-repeat: no-repeat;
+}
+.label { color: var(--graphite); font-size: var(--t-11); line-height: 16px; }
+.unit  { color: var(--graphite); font-size: var(--t-13); font-stretch: var(--semi); }
+
+/* ── Study bar (not part of the design) ───────────────────── */
+.study { background: var(--ink); color: var(--on-ink); display: flex; align-items: center; gap: calc(var(--u) * 3); padding: 0 calc(var(--u) * 2); font-size: var(--t-11); }
+.study .seg { display: flex; align-items: center; gap: 2px; }
+.study .seg > span { color: var(--faint); margin-right: var(--u); }
+.study button { padding: 2px var(--u); color: var(--faint); }
+.study button[aria-pressed="true"] { background: var(--on-ink); color: var(--ink); }
+.study .note { margin-left: auto; color: var(--faint); }
+
+/* ── Rail ─────────────────────────────────────────────────── */
+.rail { display: flex; gap: var(--gap); min-width: 0; }
+.rail > * { background: var(--panel); display: flex; align-items: center; gap: var(--u); padding: 0 calc(var(--u) * 2); white-space: nowrap; }
+.wordmark { font-stretch: var(--wide); font-weight: 700; }
+.wordmark span { font-weight: 400; color: var(--graphite); }
+.rail b { font-weight: 600; }
+
+/* workspace selector: a row of piano keys, like a Braun band selector */
+.ws { padding: 0 !important; gap: 0 !important; background: var(--chassis) !important; }
+.ws button {
+  height: 100%; padding: 0 calc(var(--u) * 2); background: var(--panel);
+  display: flex; align-items: center; gap: 6px; font-weight: 600; font-stretch: var(--semi);
+  border-right: 1px solid var(--rule);
+}
+.ws button small { font-weight: 400; color: var(--faint); font-size: var(--t-11); }
+.ws button:hover { background: var(--key); }
+.ws button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.ws button .dot { width: 6px; height: 6px; background: var(--auto); }
+
+.annun { flex: 1; min-width: 0; padding: 0 !important; }
+.annun .msg { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: var(--u); padding: 0 calc(var(--u) * 2); overflow: hidden; }
+.annun .msg::before { content: ""; width: 10px; height: 10px; flex: none; border: 1px solid var(--faint); }
+.annun.is-caution .msg::before { background: var(--caution); border-color: var(--caution); }
+.annun.is-warning .msg::before { background: var(--warning); border-color: var(--warning); }
+.annun .quiet, .annun .more { color: var(--graphite); }
+.annun .ack { height: 100%; padding: 0 calc(var(--u) * 2); font-weight: 600; }
+.annun.is-caution .ack { background: var(--caution); }
+.annun.is-warning .ack { background: var(--warning); color: var(--on-warning); }
+.fleetsum { font-weight: 600; }
+.fleetsum .sq { width: 10px; height: 10px; }
+.rail .gear:hover, .fleetsum:hover { background: var(--key); }
+.rail .gear[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+
+/* ── Stage: left column = subjects, right = the work ─────── */
+.stage { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: var(--gap); min-height: 0; }
+.side { background: var(--chassis); display: flex; flex-direction: column; gap: var(--gap); min-height: 0; overflow-y: auto; }
+.mod { background: var(--panel); flex: none; }
+.side-fill { flex: 1 1 0; background: var(--panel); }
+.mod-head { height: calc(var(--u) * 5); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--u) * 2); font-weight: 600; border-bottom: 1px solid var(--rule); }
+.mod-head .label { font-weight: 400; }
+.main { background: var(--panel-sunk); position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+.main.is-paper { background: var(--panel); overflow-y: auto; }
+
+/* list rows used by every workspace's left column */
+.row { width: 100%; min-height: calc(var(--u) * 5); display: flex; align-items: center; justify-content: space-between; gap: var(--u); padding: 6px calc(var(--u) * 2); border-bottom: 1px solid var(--rule); }
+.row:last-child { border-bottom: 0; }
+.row:hover { background: var(--panel-sunk); }
+.row[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.row[aria-pressed="true"] .label { color: var(--faint); }
+.row .l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.row .seq { width: calc(var(--u) * 3); font-weight: 700; font-stretch: var(--narrow); color: var(--graphite); flex: none; }
+.row[aria-pressed="true"] .seq { color: var(--faint); }
+.flag { padding: 0 4px; font-weight: 600; font-size: var(--t-11); }
+.flag.is-caution { background: var(--caution); color: var(--ink); }
+.flag.is-warning { background: var(--warning); color: var(--on-warning); }
+.flag.is-auto { background: var(--auto); color: var(--on-warning); }
+.search { margin: var(--u) calc(var(--u) * 2); height: calc(var(--u) * 4); display: flex; align-items: center; padding: 0 var(--u); background: var(--panel-sunk); box-shadow: inset 0 1px 0 var(--key-edge); color: var(--faint); }
+.check { display: flex; align-items: center; gap: var(--u); padding: 4px calc(var(--u) * 2) 4px calc(var(--u) * 4); width: 100%; }
+.check i { width: 12px; height: 12px; border: 1px solid var(--ink); flex: none; }
+.check.on i { background: var(--ink); box-shadow: inset 0 0 0 2px var(--panel); }
+.check.on.s2 i { background: var(--auto); border-color: var(--auto); }
+.check:hover { background: var(--panel-sunk); }
+.tree-h { padding: var(--u) calc(var(--u) * 2) 4px; font-weight: 600; display: flex; justify-content: space-between; }
+.tree-h .label { font-weight: 400; }
+.stat { display: grid; grid-template-columns: repeat(3, 1fr); }
+.stat div { padding: calc(var(--u) * 1.5) calc(var(--u) * 2); border-right: 1px solid var(--rule); display: flex; flex-direction: column; }
+.stat div:last-child { border-right: 0; }
+.stat b { font-size: var(--t-24); line-height: 32px; font-weight: 500; font-stretch: var(--narrow); }
+.p { padding: calc(var(--u) * 1.5) calc(var(--u) * 2); line-height: 20px; }
+
+/* empty stage frame */
+.reg { position: absolute; width: 24px; height: 24px; color: var(--faint); }
+.reg.tl { top: 24px; left: 24px; } .reg.tr { top: 24px; right: 24px; } .reg.bl { bottom: 24px; left: 24px; } .reg.br { bottom: 24px; right: 24px; }
+.frame-title { position: absolute; left: 64px; top: 72px; display: flex; flex-direction: column; gap: var(--u); }
+.frame-title h1 { font-size: 96px; line-height: 88px; font-weight: 700; font-stretch: var(--narrow); letter-spacing: -0.02em; color: var(--rule); }
+.frame-title p { color: var(--graphite); max-width: 48ch; }
+.view-tools { position: absolute; top: 16px; left: 64px; display: flex; gap: var(--gap); background: var(--chassis); }
+.view-tools button { background: var(--panel); height: calc(var(--u) * 4); padding: 0 calc(var(--u) * 1.5); font-stretch: var(--semi); }
+.view-tools button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.scale { position: absolute; left: 64px; bottom: 56px; display: flex; flex-direction: column; gap: 4px; font-size: var(--t-11); color: var(--graphite); }
+.scale .bar { display: flex; width: 160px; height: 6px; border: 1px solid var(--ink); }
+.scale .bar i { flex: 1; } .scale .bar i:nth-child(odd) { background: var(--ink); }
+.scale .ticks { display: flex; justify-content: space-between; width: 168px; }
+
+/* tables (events, parameters) */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { position: sticky; top: 0; background: var(--panel); text-align: left; font-weight: 400; color: var(--graphite); font-size: var(--t-11); height: calc(var(--u) * 5); padding: 0 calc(var(--u) * 2); border-bottom: 1px solid var(--ink); }
+.tbl td { height: calc(var(--u) * 4); padding: 0 calc(var(--u) * 2); border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.tbl td.num, .tbl th.num { text-align: right; }
+.tbl td.desc { white-space: normal; color: var(--graphite); }
+.tbl .name { font-weight: 600; font-stretch: var(--semi); }
+.tbl tr.changed td.val { font-weight: 700; }
+.tbl tr.changed td:first-child { box-shadow: inset 4px 0 0 var(--ink); }
+.kind { display: inline-flex; align-items: center; gap: var(--u); color: var(--graphite); }
+.kind::before { content: ""; width: 8px; height: 8px; border: 1px solid var(--faint); }
+.is-caution .kind::before { background: var(--caution); border-color: var(--caution); }
+.is-warning .kind::before { background: var(--warning); border-color: var(--warning); }
+.is-auto .kind::before { background: var(--auto); border-color: var(--auto); }
+.is-you .kind::before { background: var(--ink); border-color: var(--ink); }
+
+/* page header inside the stage (setup, settings) */
+.page { max-width: 1040px; }
+.page-h { padding: calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * 2); display: flex; align-items: flex-end; justify-content: space-between; gap: calc(var(--u) * 2); border-bottom: 1px solid var(--rule); }
+.page-h h1 { font-size: var(--t-40); line-height: 40px; font-weight: 600; font-stretch: var(--narrow); letter-spacing: -0.01em; }
+.page-h p { color: var(--graphite); margin-top: 4px; }
+.cal { display: grid; grid-template-columns: calc(var(--u) * 6) 1fr auto; align-items: center; gap: calc(var(--u) * 2); padding: calc(var(--u) * 2) calc(var(--u) * 4); border-bottom: 1px solid var(--rule); }
+.cal .st { width: 24px; height: 24px; border: 1px solid var(--faint); }
+.cal.ok .st { background: var(--ink); border-color: var(--ink); }
+.cal.is-caution .st { background: var(--caution); border-color: var(--caution); }
+.cal h3 { font-size: var(--t-16); font-weight: 600; line-height: 24px; }
+.field { display: grid; grid-template-columns: 240px 1fr; gap: calc(var(--u) * 2); align-items: center; padding: calc(var(--u) * 1.5) calc(var(--u) * 4); border-bottom: 1px solid var(--rule); }
+.field .ctl { display: flex; gap: var(--gap); background: var(--chassis); width: max-content; }
+.field .ctl button { background: var(--key); padding: 6px calc(var(--u) * 1.5); }
+.field .ctl button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+
+/* analyze: plot stack */
+.plots { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr 1fr 1fr; gap: var(--gap); background: var(--chassis); }
+.plot { background: var(--panel); position: relative; min-height: 0; }
+.plot .legend { position: absolute; top: var(--u); left: calc(var(--u) * 7); display: flex; gap: calc(var(--u) * 2); font-size: var(--t-11); }
+.plot .legend span { display: flex; align-items: center; gap: 6px; }
+.plot .legend i { width: 16px; height: 2px; background: var(--ink); }
+.plot .legend i.s2 { background: var(--auto); }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.timebar { background: var(--panel); height: calc(var(--u) * 5); display: flex; align-items: center; gap: calc(var(--u) * 2); padding: 0 calc(var(--u) * 2); }
+.timebar .track { flex: 1; height: 8px; background: var(--panel-sunk); position: relative; box-shadow: inset 0 1px 0 var(--key-edge); }
+.timebar .track i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.timebar .track em { position: absolute; top: 0; bottom: 0; background: var(--caution); width: 3px; }
+
+/* ── Vehicle pieces (Fly) ─────────────────────────────────── */
+.cells { display: inline-flex; gap: 2px; }
+.cells i { width: 8px; height: 4px; background: currentColor; }
+.cells i.off { opacity: 0.2; }
+.okrow { padding: calc(var(--u) * 1.5) calc(var(--u) * 2) calc(var(--u) * 2); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { min-width: 40px; height: 40px; padding: 0 6px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: var(--key); box-shadow: inset 0 -2px 0 var(--key-edge), 0 0 0 1px var(--key-edge); border-radius: var(--key-r);
+  font-weight: 700; font-stretch: var(--narrow); font-size: var(--t-16); line-height: 16px; }
+.chip .cells i { width: 5px; height: 3px; }
+.chip.is-idle { color: var(--faint); }
+.chip.is-auto { color: var(--auto); }
+.chip.is-sel { background: var(--ink); color: var(--on-ink); box-shadow: 0 0 0 1px var(--ink); }
+.chip.is-caution { background: var(--caution); color: var(--ink); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25), 0 0 0 1px var(--caution); }
+.chip.is-warning { background: var(--warning); color: var(--on-warning); box-shadow: inset 0 -2px 0 var(--warning-edge), 0 0 0 1px var(--warning-edge); }
+.chip.is-sel.is-caution, .chip.is-sel.is-warning { box-shadow: 0 0 0 2px var(--ink); }
+
+.inst-top { display: grid; grid-template-columns: calc(var(--u) * 10) 1fr; height: calc(var(--u) * 10); border-bottom: 1px solid var(--rule); }
+.inst-top .num { font-size: var(--t-64); line-height: 1; font-weight: 700; font-stretch: var(--narrow); display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--on-ink); }
+.inst-top .num.is-caution { background: var(--caution); color: var(--ink); }
+.inst-top .num.is-warning { background: var(--warning); color: var(--on-warning); }
+.inst-top .id { padding: calc(var(--u) * 1.5) calc(var(--u) * 2); display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
+.inst-top .mode { font-size: var(--t-16); font-weight: 600; line-height: 24px; }
+.is-auto-mode { color: var(--auto); }
+.readouts { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); }
+.ro { padding: calc(var(--u) * 1.5) calc(var(--u) * 2) calc(var(--u) * 2); border-bottom: 1px solid var(--rule); min-width: 0; }
+.ro:nth-child(odd) { border-right: 1px solid var(--rule); }
+.ro:nth-last-child(-n+2) { border-bottom: 0; }
+.ro .val { display: flex; align-items: baseline; gap: 4px; margin-top: 4px; }
+.ro .n { font-size: var(--t-40); line-height: 40px; font-weight: 500; font-stretch: var(--narrow); letter-spacing: -0.01em; }
+.ro.small .n { font-size: var(--t-24); line-height: 32px; }
+.ro.is-caution .n, .ro.is-warning .n { padding: 0 4px; margin-left: -4px; }
+.ro.is-caution .n { background: var(--caution); }
+.ro.is-warning .n { background: var(--warning); color: var(--on-warning); }
+.sec { padding: calc(var(--u) * 2); border-bottom: 1px solid var(--rule); }
+.sec:last-child { border-bottom: 0; }
+.sec h2 { font-size: var(--t-13); font-weight: 600; margin-bottom: var(--u); }
+.intent { border-left: 4px solid var(--auto); padding-left: calc(var(--u) * 1.5); }
+.intent.is-you { border-color: var(--ink); }
+.intent.is-idle { border-color: var(--rule); }
+.intent p { line-height: 20px; }
+.intent .label { margin-top: 4px; display: block; }
+.progress { display: flex; gap: 2px; margin-top: var(--u); }
+.progress i { flex: 1; height: 4px; background: var(--rule); }
+.progress i.done { background: var(--auto); }
+.health { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; }
+.health dt { color: var(--graphite); }
+.health dd { text-align: right; }
+.health dd.is-caution { background: var(--caution); padding: 0 4px; }
+.group-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.group-list b { min-width: 32px; height: 32px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: var(--on-ink); font-stretch: var(--narrow); font-size: var(--t-16); }
+
+/* ── Deck ─────────────────────────────────────────────────── */
+.deck { display: grid; grid-template-columns: auto minmax(240px, 1fr) auto auto; gap: var(--gap); }
+.deck > .slot { display: contents; }   /* the deck's own slots, not a key's latch */
+.group { background: var(--panel); padding: 6px calc(var(--u) * 2) calc(var(--u) * 1.5); display: flex; flex-direction: column; gap: 4px; min-width: 0; position: relative; }
+.group .label { display: flex; justify-content: space-between; gap: var(--u); }
+.group .label b { color: var(--ink); font-weight: 600; }
+.keys { display: flex; gap: var(--u); }
+.key { position: relative; height: var(--key-h); min-width: calc(var(--u) * 9); padding: 24px 10px 8px; margin-bottom: 3px;
+  background: var(--key); border-radius: var(--key-r); box-shadow: 0 0 0 1px var(--key-edge), 0 3px 0 0 var(--skirt);
+  font-weight: 600; line-height: 16px; white-space: nowrap; transition: transform 60ms, box-shadow 60ms; }
+/* the skeleton, as the guide: each part has one place on every key; only the width changes */
+.key .slot, .key kbd, .key .sub { position: absolute; left: 10px; }
+.key .lg { display: block; }   /* main text, its line 24 px down, 10 px in */
+.key .slot { top: 9px; width: 16px; height: 5px; background: var(--panel-sunk); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35); overflow: hidden; }   /* latch, top left */
+.key kbd { left: auto; right: 10px; top: 9px; font: inherit; font-weight: 400; font-size: var(--t-11); color: var(--graphite); text-box: trim-both cap alphabetic; }   /* shortcut, top right */
+.key .sub { top: 17px; font-weight: 400; font-size: var(--t-11); color: var(--graphite); text-box: trim-both cap alphabetic; }   /* sub text, under the slot */
+.key:hover { background: color-mix(in srgb, var(--key), var(--ink) 5%); }
+.key:active { transform: translateY(3px); box-shadow: 0 0 0 1px var(--key-edge), 0 0 0 0 var(--skirt); }   /* slides down onto the skirt */
+.key[aria-pressed="true"] .slot, .key[aria-expanded="true"] .slot { background: var(--ink); box-shadow: none; }   /* latched: the slot fills with ink */
+.key:disabled, .key:disabled:hover, .key:disabled:active { background: var(--panel); box-shadow: 0 0 0 1px var(--rule), 0 3px 0 0 var(--rule); transform: none; color: var(--faint); cursor: not-allowed; }
+.key:disabled .slot { background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 3px); box-shadow: none; }
+.key:disabled kbd, .key:disabled .sub { color: var(--faint); }
+.key.hold .slot { right: 10px; width: auto; }   /* hold keys: the slot runs the width and fills while held */
+.key.hold .slot::after { content: ""; position: absolute; inset: 0; width: 0; background: var(--ink); }
+.key.hold.holding .slot::after { width: 100%; transition: width var(--hold-ms) linear; }
+.key.stop { background: var(--warning); color: var(--on-warning); box-shadow: 0 0 0 1px var(--warning-edge), 0 3px 0 0 var(--warning-edge); min-width: calc(var(--u) * 18); }
+.key.stop:active { box-shadow: 0 0 0 1px var(--warning-edge), 0 0 0 0 var(--warning-edge); }
+.key.stop .slot { background: var(--warning-edge); box-shadow: none; }
+.key.stop .slot::after { background: var(--on-warning); }
+.key.mode-key { min-width: calc(var(--u) * 13); }
+.key.mode-key .lg { color: var(--auto); }
+
+.cmd { height: var(--key-h); display: flex; align-items: stretch; background: var(--panel-sunk); box-shadow: inset 0 1px 0 var(--key-edge); }
+.cmd label { display: flex; align-items: center; padding: 0 var(--u) 0 calc(var(--u) * 1.5); color: var(--graphite); font-weight: 600; }
+.cmd input { flex: 1; min-width: 0; border: 0; background: transparent; padding-right: calc(var(--u) * 1.5); font-size: var(--t-16); }
+.cmd input::placeholder { color: var(--faint); }
+.cmd input:focus { outline: none; }
+.cmd:focus-within { box-shadow: inset 0 0 0 2px var(--auto); }
+.cmd kbd { align-self: center; margin-right: var(--u); font: inherit; font-size: var(--t-11); color: var(--graphite); border: 1px solid var(--key-edge); padding: 0 5px; border-radius: 2px; }
+
+/* pop-ups open upward out of the deck, solid, square, anchored to their key */
+.pop { position: absolute; bottom: calc(100% + var(--gap)); background: var(--panel); box-shadow: 0 0 0 var(--gap) var(--chassis); z-index: 10; }
+.pop[hidden] { display: none; }
+.modes { right: 0; width: 560px; padding: calc(var(--u) * 2); display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 2); }
+.modes h4 { font-size: var(--t-11); font-weight: 400; color: var(--graphite); margin-bottom: 6px; }
+.modes .col { display: flex; flex-direction: column; gap: 6px; }
+.modes .key { min-width: 0; }
+.modes .key.auto { color: var(--auto); }
+.modes .note { grid-column: 1 / -1; color: var(--graphite); font-size: var(--t-11); border-top: 1px solid var(--rule); padding-top: var(--u); }
+.palette { left: 0; right: 0; max-height: 440px; overflow-y: auto; }
+.palette .ph { padding: var(--u) calc(var(--u) * 2) 4px; color: var(--graphite); font-size: var(--t-11); display: flex; justify-content: space-between; }
+.palette button { width: 100%; display: grid; grid-template-columns: calc(var(--u) * 11) 1fr auto; align-items: center; gap: var(--u); height: calc(var(--u) * 4); padding: 0 calc(var(--u) * 2); }
+.palette button .k { color: var(--graphite); font-size: var(--t-11); }
+.palette button .h { color: var(--faint); font-size: var(--t-11); }
+.palette button.on { background: var(--ink); color: var(--on-ink); }
+.palette button.on .k, .palette button.on .h { color: var(--faint); }
+
+@media (prefers-reduced-motion: reduce) { .key.hold.holding .slot::after { transition: none; } }
+@media (max-width: 1320px) {
+  body { grid-template-rows: var(--study-h) var(--rail-h) minmax(0, 1fr) auto; }
+  .deck { grid-template-columns: auto 1fr auto; }
+  .deck .group.cmdgroup { grid-column: 1 / -1; grid-row: 2; }
+  :root { --side: 304px; }
+  .ws button small { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="study">
+  <div class="seg" id="s-n"><span>Study: fleet size</span>
+    <button data-n="1">1</button><button data-n="2">2</button><button data-n="5">5</button><button data-n="20">20</button>
+  </div>
+  <span class="note">Shift-click adds to a group. 1–9 select. F1–F6 workspaces. / opens the command and search field. M opens modes.</span>
+</div>
+
+<header class="rail">
+  <div class="wordmark">dsb <span>ground control</span></div>
+  <nav class="ws" id="ws" aria-label="Workspaces"></nav>
+  <div class="annun" id="annun"></div>
+  <button class="fleetsum" id="fleetsum" hidden></button>
+  <div><span class="label">Mission</span><b id="met"></b></div>
+  <div><span class="label">UTC</span><b id="utc"></b></div>
+</header>
+
+<div class="stage">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+
+<footer class="deck">
+  <div class="slot" id="deckL"></div>
+  <div class="group cmdgroup">
+    <div class="label"><span>Command or search</span><span id="cmdhint"></span></div>
+    <div class="cmd">
+      <label for="cmdin">›</label>
+      <input id="cmdin" autocomplete="off" spellcheck="false" placeholder="Type a command, a mode, a parameter or a page">
+      <kbd>/</kbd>
+    </div>
+    <div class="pop palette" id="palette" hidden></div>
+  </div>
+  <div class="slot" id="deckR"></div>
+  <div class="group">
+    <div class="label"><span>All vehicles</span><span id="allsum"></span></div>
+    <div class="keys"><button class="key hold stop" data-hold="holdall"><span class="slot"></span><span class="lg">Hold all</span></button></div>
+  </div>
+</footer>
+
+<script>
+/* ═══ state ════════════════════════════════════════════════ */
+const AUTO = ['Mission', 'Returning', 'Landing', 'Takeoff', 'Orbit', 'Follow me', 'Precision land'];
+const CAUTION_BATT = 25, WARN_BATT = 15, CAUTION_LINK = 70;
+const WORKSPACES = [
+  { id: 'fly',      name: 'Fly',      key: 'F1' },
+  { id: 'plan',     name: 'Plan',     key: 'F2' },
+  { id: 'analyze',  name: 'Analyze',  key: 'F3' },
+  { id: 'simulate', name: 'Simulate', key: 'F4' },
+  { id: 'setup',    name: 'Setup',    key: 'F5' },
+];
+const SETTINGS_KEY = 'F6';
+let ws = 'fly', flyView = 'Map', setupSection = 'Sensors', settingsSection = 'General', paramFilter = '';
+let fleet = [], sel = [], N = 5, met = 12 * 60 + 41, tick = 0, log = [], unacked = [];
+let simRunning = true, simSpeed = 1, logSel = 0, planSel = 4;
+const signals = { 'battery_status': { voltage_v: true, current_a: false, remaining: true }, 'vehicle_local_position': { z: true, vz: false, vx: false }, 'vehicle_attitude': { roll: false, pitch: false, yaw: false }, 'actuator_outputs': { 'output 0': true, 'output 1': true, 'output 2': false, 'output 3': false } };
+
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+const f1 = (n) => n.toFixed(1);
+const metStr = (s) => `T+${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+const byId = (id) => fleet.find((v) => v.id === id);
+const primary = () => byId(sel[sel.length - 1]) || fleet[0];
+const REG = ['tl', 'tr', 'bl', 'br'].map((c) => `<svg class="reg ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0v24M0 12h24" stroke="currentColor"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor"/></svg>`).join('');
+
+/* ═══ fleet ════════════════════════════════════════════════ */
+const T = {
+  hold:    { mode: 'Hold',     armed: true,  alt: 30.0, gs: 0,   vs: 0,    batt: 71,   link: 99 },
+  missB:   { mode: 'Mission',  armed: true,  alt: 45.2, gs: 7.4, vs: 0.1,  batt: 64,   link: 97, wp: [6, 9] },
+  missC:   { mode: 'Mission',  armed: true,  alt: 42.6, gs: 8.1, vs: -0.2, batt: 26.2, link: 92, wp: [4, 9] },
+  landing: { mode: 'Landing',  armed: true,  alt: 9.3,  gs: 0.4, vs: -0.8, batt: 48,   link: 99 },
+  ground:  { mode: 'Disarmed', armed: false, alt: 0,    gs: 0,   vs: 0,    batt: 100,  link: 99 },
+};
+function gen(n) {
+  let list;
+  if (n === 1) list = [T.missC];
+  else if (n === 2) list = [T.missC, T.missB];
+  else {
+    list = [T.hold, T.missB, T.missC, T.landing, T.ground];
+    for (let i = 6; i <= n; i++) {
+      const t = i % 9 === 0 ? T.ground : i % 6 === 0 ? T.hold : T.missB;
+      list.push({ ...t, batt: 40 + ((i * 37) % 55), link: i === 7 ? 64 : 90 + (i % 9), wp: [1 + (i % 8), 9] });
+    }
+  }
+  fleet = list.map((t, i) => ({ ...t, wp: t.wp && [...t.wp], id: i + 1, hdg: (i * 71) % 360, dist: 60 + i * 37, sats: 13 + (i % 5) }));
+  sel = [fleet.find((v) => v.batt < 30)?.id || 1];
+  log = []; unacked = [];
+  event('info', '—', `Session started, ${n} vehicle${n > 1 ? 's' : ''} connected`);
+  fleet.filter((v) => v.mode === 'Mission').slice(0, 3).forEach((v) => event('auto', v.id, 'Mission started, 9 waypoints'));
+  fleet.filter((v) => v.link < CAUTION_LINK).forEach((v) => event('caution', v.id, `Link quality ${v.link} %`));
+}
+function issues(v) {
+  const out = [];
+  if (v.batt < WARN_BATT) out.push(['warning', `Battery ${Math.floor(v.batt)} %`]);
+  else if (v.batt < CAUTION_BATT && v.armed) out.push(['caution', `Battery ${Math.floor(v.batt)} %`]);
+  if (v.link < CAUTION_LINK) out.push(['caution', `Link ${v.link} %`]);
+  return out;
+}
+function level(v) {
+  const is = issues(v);
+  if (is.some((i) => i[0] === 'warning')) return 'warning';
+  if (is.length) return 'caution';
+  if (!v.armed) return 'idle';
+  return AUTO.includes(v.mode) ? 'auto' : '';
+}
+const battLv = (v) => v.batt < WARN_BATT ? 'warning' : (v.batt < CAUTION_BATT && v.armed) ? 'caution' : '';
+const cells = (b) => `<span class="cells">${[0, 1, 2, 3].map((i) => `<i class="${i < Math.ceil(b / 25) ? '' : 'off'}"></i>`).join('')}</span>`;
+const modeCls = (v) => AUTO.includes(v.mode) ? 'is-auto-mode' : '';
+const timeLeft = (v) => v.armed ? Math.max(0, Math.round((v.batt - 10) * 0.42)) : '—';
+const airborne = () => fleet.filter((v) => v.armed && v.alt > 0.5);
+
+/* ═══ vehicle renderers ════════════════════════════════════ */
+function intentHtml(v) {
+  if (v.mode === 'Mission') {
+    const [n, of] = v.wp;
+    return `<div class="intent"><p>Flying to waypoint ${n} of ${of}, ${Math.round(60 + v.dist % 90)} m ahead.</p><span class="label">Autopilot, mission uploaded 13:48</span>
+      <div class="progress">${Array.from({ length: of }, (_, i) => `<i class="${i < n - 1 ? 'done' : ''}"></i>`).join('')}</div></div>`;
+  }
+  if (v.mode === 'Returning') return `<div class="intent"><p>Returning to launch, ${Math.round(v.dist)} m out.</p><span class="label">Autopilot</span></div>`;
+  if (v.mode === 'Landing') return `<div class="intent"><p>Descending to land, ${f1(v.alt)} m to go.</p><span class="label">Autopilot</span></div>`;
+  if (!v.armed) return `<div class="intent is-idle"><p>On the ground. Arm to start.</p><span class="label">Pre-flight checks passed</span></div>`;
+  if (AUTO.includes(v.mode)) return `<div class="intent"><p>${v.mode}.</p><span class="label">Autopilot</span></div>`;
+  return `<div class="intent is-you"><p>${v.mode === 'Hold' ? 'Holding position. Waiting for a command.' : `${v.mode}: flown by the pilot.`}</p><span class="label">Set by you</span></div>`;
+}
+const ro = (label, n, unit, cls = '') => `<div class="ro ${cls}"><span class="label">${label}</span><div class="val"><span class="n">${n}</span><span class="unit">${unit}</span></div></div>`;
+function instrument(v) {
+  const lv = level(v), b = battLv(v);
+  return `<div class="inst-top"><div class="num ${['caution', 'warning'].includes(lv) ? 'is-' + lv : ''}">${v.id}</div>
+      <div class="id"><span class="mode ${modeCls(v)}">${v.mode}</span><span class="label">Quad ${String.fromCharCode(65 + ((v.id - 1) % 26))}, PX4 1.15, ${v.armed ? 'armed' : 'disarmed'}</span></div></div>
+    <div class="readouts">
+      ${ro('Altitude above home', f1(v.alt), 'm')}${ro('Ground speed', f1(v.gs), 'm/s')}
+      ${ro('Battery', Math.floor(v.batt), '%', b ? 'is-' + b : '')}${ro('Flight time left', timeLeft(v), 'min', b ? 'is-' + b : '')}
+      ${ro('Climb', (v.vs >= 0 ? '+' : '') + f1(v.vs), 'm/s', 'small')}${ro('Heading', String(Math.round(v.hdg)).padStart(3, '0'), '°', 'small')}
+      ${ro('From home', Math.round(v.dist), 'm', 'small')}${ro('Link', v.link, '%', 'small' + (v.link < CAUTION_LINK ? ' is-caution' : ''))}
+    </div>
+    <div class="sec"><h2>Intent</h2>${intentHtml(v)}</div>
+    <div class="sec"><h2>Health</h2><dl class="health"><dt>GPS</dt><dd>3D fix, ${v.sats} satellites</dd><dt>Estimator</dt><dd>Good</dd>
+      <dt>Battery</dt><dd class="${b ? 'is-caution' : ''}">${b ? 'Low' : 'Good'}</dd><dt>Geofence</dt><dd>Inside, 88 m margin</dd></dl></div>`;
+}
+function groupHtml() {
+  const vs = sel.map(byId), low = vs.reduce((a, b) => (a.batt < b.batt ? a : b));
+  return `<div class="mod-head">Group of ${vs.length}<span class="label">Shift-click to change</span></div>
+    <div class="sec"><div class="group-list">${vs.map((v) => `<b>${v.id}</b>`).join('')}</div></div>
+    <div class="readouts">${ro('Lowest battery', Math.floor(low.batt), '%', battLv(low) ? 'is-' + battLv(low) : '')}${ro('Lowest time left', timeLeft(low), 'min')}</div>
+    <div class="sec"><h2>Modes</h2><dl class="health">${vs.map((v) => `<dt>${v.id}</dt><dd class="${modeCls(v)}">${v.mode}</dd>`).join('')}</dl></div>`;
+}
+
+/* ═══ workspaces ═══════════════════════════════════════════
+   One grammar everywhere:
+   left column = what you are working on,
+   stage       = the work,
+   deck        = what you can do; Hold all never moves.        */
+const W = {};
+
+/* ── Fly ── */
+W.fly = {
+  side() {
+    let h = '';
+    if (fleet.length > 1) {
+      h += `<div class="mod okrow"><div class="chips">${fleet.map((v) => `<button class="chip is-${level(v)}${sel.includes(v.id) ? ' is-sel' : ''}" data-id="${v.id}" title="${v.mode}">${v.id}${cells(v.batt)}</button>`).join('')}</div></div>`;
+    }
+    h += `<div class="mod">${sel.length > 1 ? groupHtml() : instrument(primary())}</div><div class="side-fill"></div>`;
+    return h;
+  },
+  main() {
+    if (flyView === 'Events') {
+      return { paper: true, html: `<table class="tbl"><thead><tr><th style="width:120px">Time</th><th style="width:80px">Vehicle</th><th style="width:140px">Kind</th><th>Event</th></tr></thead><tbody>
+        ${log.map((e) => `<tr class="is-${e.kind}"><td>${e.t}</td><td class="name">${e.who}</td><td><span class="kind">${{ caution: 'Caution', warning: 'Warning', auto: 'Autopilot', you: 'You', info: 'Info' }[e.kind]}</span></td><td>${e.msg}</td></tr>`).join('')}</tbody></table>` };
+    }
+    const tools = { Map: ['2D', 'Tilt', 'Follow', 'Layers'], '3D': ['Orbit', 'Chase', 'Top'], Camera: ['Main', 'Thermal', 'Record'] }[flyView];
+    const desc = { Map: 'The map goes here.', '3D': 'The 3D scene goes here.', Camera: 'The selected vehicle’s video goes here.' }[flyView];
+    return { html: `${REG}<div class="view-tools">${tools.map((t, i) => `<button aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
+      <div class="frame-title"><h1>${flyView}</h1><p>${desc}</p></div>
+      <div class="scale" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><i></i></div><div class="ticks"><span>0</span><span>50</span><span>100</span><span>150</span><span>200 m</span></div></div>` };
+  },
+  deckL() {
+    return `<div class="group"><div class="label"><span>View</span></div><div class="keys">
+      ${['Map', '3D', 'Camera', 'Events'].map((n) => `<button class="key grey" data-flyview="${n}" aria-pressed="${n === flyView}"><span class="slot"></span>${n === 'Events' ? `<span class="sub">${log.length}</span>` : ''}<span class="lg">${n}</span></button>`).join('')}</div></div>`;
+  },
+  deckR() {
+    const vs = sel.map(byId), v = primary();
+    const ok = { arm: vs.some((x) => !x.armed), air: vs.some((x) => x.armed && x.alt > 0.5), gnd: vs.some((x) => x.armed && x.alt <= 0.5) };
+    const modeLabel = sel.length > 1 && new Set(vs.map((x) => x.mode)).size > 1 ? 'Mixed' : v.mode;
+    return `<div class="group"><div class="label"><span>Vehicle</span><span>acting on <b>${tgt()}</b></span></div><div class="keys">
+      <button class="key mode-key" id="modekey" aria-expanded="false"><span class="slot"></span><kbd>M</kbd><span class="sub">Mode</span><span class="lg">${modeLabel}</span></button>
+      <button class="key" data-act="arm" ${ok.arm ? '' : 'disabled'}><span class="slot"></span><span class="lg">Arm</span></button>
+      <button class="key" data-act="hold" ${ok.air ? '' : 'disabled'}><span class="slot"></span><span class="lg">Hold</span></button>
+      <button class="key hold" data-hold="return" ${ok.air ? '' : 'disabled'}><span class="slot"></span><span class="lg">Return</span></button>
+      <button class="key hold" data-hold="land" ${ok.air ? '' : 'disabled'}><span class="slot"></span><span class="lg">Land</span></button>
+      <button class="key hold" data-hold="disarm" ${ok.gnd ? '' : 'disabled'}><span class="slot"></span><span class="lg">Disarm</span></button>
+      </div>${modesPop()}</div>`;
+  },
+  hint: () => `to ${tgt()}`,
+};
+
+/* flight modes: every mode is one press away, but none clutter the deck */
+const MODES = {
+  Manual:   ['Manual', 'Stabilized', 'Acro'],
+  Assisted: ['Altitude', 'Position'],
+  Auto:     ['Takeoff', 'Mission', 'Hold', 'Return', 'Land', 'Precision land', 'Orbit', 'Follow me'],
+  External: ['Offboard'],
+};
+function modesPop() {
+  const cur = primary().mode;
+  return `<div class="pop modes" id="modes" hidden>${Object.entries(MODES).map(([g, ms]) => `<div class="col"><h4>${g}</h4>
+    ${ms.map((m) => `<button class="key ${g === 'Auto' || g === 'External' ? 'auto' : ''}" data-mode="${m}" aria-pressed="${cur === m || (m === 'Return' && cur === 'Returning')}"><span class="slot"></span><span class="lg">${m}</span></button>`).join('')}</div>`).join('')}
+    <p class="note">Blue modes fly themselves. Applies to ${tgt()}. Type a mode in the command field to skip this panel.</p></div>`;
+}
+
+/* ── Plan ── */
+const MISSION = [['Takeoff', '30 m'], ['Waypoint', '45 m'], ['Waypoint', '45 m'], ['Survey area', '1.2 ha, 45 m'], ['Waypoint', '45 m'], ['Orbit', 'r 25 m, 2 turns'], ['Waypoint', '40 m'], ['Return', ''], ['Land', '']];
+W.plan = {
+  side: () => `<div class="mod"><div class="mod-head">Survey north field <span class="label">Draft, not uploaded</span></div>
+      <div class="stat"><div><span class="label">Distance</span><b>2.4 km</b></div><div><span class="label">Time</span><b>6 min</b></div><div><span class="label">Battery</span><b>34 %</b></div></div></div>
+    <div class="mod"><div class="mod-head">Items <span class="label">In flight order</span></div>
+      ${MISSION.map(([k, d], i) => `<button class="row" data-plan="${i}" aria-pressed="${i === planSel}"><span style="display:flex;gap:8px;align-items:center"><span class="seq">${i + 1}</span><span class="l"><span>${k}</span><span class="label">${d || 'Uses home position'}</span></span></span>${i === 5 ? '<span class="flag is-caution">Near geofence</span>' : ''}</button>`).join('')}</div>
+    <div class="mod"><div class="mod-head">Assigned to <span class="label">Upload sends to these</span></div><div class="p">${sel.map((i) => `<b>${i}</b>`).join(', ')}, from the current selection in Fly</div></div><div class="side-fill"></div>`,
+  main: () => ({ html: `${REG}<div class="view-tools"><button aria-pressed="true">2D</button><button>Terrain</button><button>Geofence</button></div>
+    <div class="frame-title"><h1>Plan</h1><p>The planning map goes here. Item ${planSel + 1} is selected on the map and in the list.</p></div>` }),
+  deckL: () => `<div class="group"><div class="label"><span>Add</span><span>click the map to place</span></div><div class="keys">
+    ${['Waypoint', 'Survey', 'Orbit', 'Geofence', 'Rally'].map((n, i) => `<button class="key grey" aria-pressed="${i === 0}"><span class="slot"></span><kbd>${'WSOGR'[i]}</kbd><span class="lg">${n}</span></button>`).join('')}</div></div>`,
+  deckR: () => `<div class="group"><div class="label"><span>Mission</span></div><div class="keys">
+    <button class="key"><span class="slot"></span><span class="lg">Download</span></button><button class="key"><span class="slot"></span><span class="lg">Check</span></button>
+    <button class="key hold" data-hold="upload"><span class="slot"></span><span class="lg">Upload</span></button></div></div>`,
+  hint: () => 'mission items, places, coordinates',
+};
+
+/* ── Analyze: a better PlotJuggler ── */
+const LOGS = [['Today 13:48', 'Quad C', '18 min', 'Battery caution'], ['Today 13:48', 'Quad B', '18 min', ''], ['Today 11:02', 'Quad A', '22 min', ''], ['Yesterday', 'Quad C', '9 min', 'Vibration high'], ['28 Nov', 'Sim, 5 vehicles', '31 min', '']];
+function plotSvg(seed, two) {
+  const pts = (ph, amp, base) => Array.from({ length: 121 }, (_, i) => `${(i / 120) * 100},${base - Math.sin(i / 9 + ph + seed) * amp - Math.sin(i / 3.1 + seed) * amp * 0.25 - (i / 120) * 8}`).join(' ');
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    ${[20, 40, 60, 80].map((y) => `<line x1="0" x2="100" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-width="0.3" vector-effect="non-scaling-stroke"/>`).join('')}
+    <line x1="62" x2="62" y1="0" y2="100" stroke="var(--ink)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <polyline points="${pts(0, 14, 58)}" fill="none" stroke="var(--ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+    ${two ? `<polyline points="${pts(1.7, 9, 66)}" fill="none" stroke="var(--auto)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` : ''}</svg>`;
+}
+W.analyze = {
+  side: () => `<div class="mod"><div class="mod-head">Logs <span class="label">${LOGS.length} on this station</span></div>
+      ${LOGS.map(([d, v, t, f], i) => `<button class="row" data-log="${i}" aria-pressed="${i === logSel}"><span class="l"><span>${v}</span><span class="label">${d}, ${t}</span></span>${f ? `<span class="flag is-caution">${f}</span>` : ''}</button>`).join('')}</div>
+    <div class="mod" style="flex:1 0 auto"><div class="mod-head">Signals <span class="label">Drag onto a plot</span></div><div class="search">Filter 214 signals</div>
+      ${Object.entries(signals).map(([topic, fields]) => `<div class="tree-h">${topic}<span class="label">${Object.keys(fields).length}</span></div>
+        ${Object.entries(fields).map(([f, on], j) => `<button class="check ${on ? 'on' : ''} ${j % 2 ? 's2' : ''}" data-sig="${topic}|${f}"><i></i>${f}</button>`).join('')}`).join('')}</div>`,
+  main: () => ({ html: `<div class="plots">
+      <div class="timebar"><b>${LOGS[logSel][1]}</b><span class="label">${LOGS[logSel][0]}</span><div class="track"><em style="left:58%"></em><i style="left:62%"></i></div><span>11:09 of 18:00</span></div>
+      <div class="plot"><div class="legend"><span><i></i>battery_status.voltage_v</span><span><i class="s2"></i>battery_status.remaining</span></div>${plotSvg(0, true)}</div>
+      <div class="plot"><div class="legend"><span><i></i>vehicle_local_position.z</span></div>${plotSvg(2, false)}</div>
+      <div class="plot"><div class="legend"><span><i></i>actuator_outputs.output 0</span><span><i class="s2"></i>actuator_outputs.output 1</span></div>${plotSvg(4, true)}</div></div>` }),
+  deckL: () => `<div class="group"><div class="label"><span>Plots</span></div><div class="keys">
+    <button class="key grey"><span class="slot"></span><kbd>P</kbd><span class="lg">Add plot</span></button><button class="key grey"><span class="slot"></span><span class="sub">X/Y</span><span class="lg">XY plot</span></button>
+    <button class="key grey" aria-pressed="true"><span class="slot"></span><span class="sub">Linked</span><span class="lg">Time axis</span></button><button class="key grey"><span class="slot"></span><span class="sub">Map</span><span class="lg">Track</span></button></div></div>`,
+  deckR: () => `<div class="group"><div class="label"><span>Playback</span><span>cursor 11:09</span></div><div class="keys">
+    <button class="key"><span class="slot"></span><kbd>Space</kbd><span class="lg">Play</span></button><button class="key"><span class="slot"></span><span class="sub">Speed</span><span class="lg">1×</span></button>
+    <button class="key"><span class="slot"></span><span class="sub">Jump to</span><span class="lg">Next caution</span></button><button class="key"><span class="slot"></span><span class="lg">Export</span></button></div></div>`,
+  hint: () => 'signals, logs, expressions like vz * 3.6',
+};
+
+/* ── Simulate ── */
+W.simulate = {
+  side: () => `<div class="mod"><div class="mod-head">Simulation <span class="flag ${simRunning ? 'is-auto' : ''}">${simRunning ? 'Running' : 'Stopped'}</span></div>
+      <div class="stat"><div><span class="label">Vehicles</span><b>${fleet.length}</b></div><div><span class="label">Speed</span><b>${simSpeed}×</b></div><div><span class="label">Wind</span><b>4 m/s</b></div></div></div>
+    <div class="mod"><div class="mod-head">Scenarios <span class="label">One press to start</span></div>
+      ${[['Empty field', 'PX4 SIH, no wind'], ['Swarm survey', '5 vehicles, Oakland field'], ['Gusty return', '12 m/s gusts, low battery'], ['Link loss', 'Vehicle 3 loses link at 4 min']].map(([n, d], i) => `<button class="row" aria-pressed="${i === 1}"><span class="l"><span>${n}</span><span class="label">${d}</span></span></button>`).join('')}</div>
+    <div class="mod"><div class="mod-head">Model calibration <span class="label">Sim against real flights</span></div>
+      <div class="row"><span class="l"><span>Quad X500 model</span><span class="label">Fitted to 6 real flights, 26 Nov</span></span></div>
+      <div class="row"><span class="l"><span>Hover throttle</span><span class="label">Sim 0.41, real 0.44</span></span><span class="flag is-caution">7 % off</span></div>
+      <div class="row"><span class="l"><span>Drag, climb rate, battery sag</span><span class="label">Within 3 %</span></span></div>
+      <div class="p"><button class="key" style="width:100%"><span class="slot"></span><span class="sub">Uses today’s logs from Analyze</span><span class="lg">Fit model to real flights</span></button></div></div>
+    <div class="side-fill"></div>`,
+  main: () => ({ html: `${REG}<div class="view-tools"><button aria-pressed="true">3D</button><button>Map</button><button>Split with Fly</button></div>
+    <div class="frame-title"><h1>Simulate</h1><p>The simulated world goes here. Simulated vehicles also appear in Fly, marked as simulated, so the same controls fly both.</p></div>` }),
+  deckL: () => `<div class="group"><div class="label"><span>Run</span></div><div class="keys">
+    <button class="key" data-sim="toggle"><span class="slot"></span><span class="lg">${simRunning ? 'Pause' : 'Start'}</span></button>
+    ${[1, 4, 10].map((s) => `<button class="key grey" data-simspeed="${s}" aria-pressed="${s === simSpeed}"><span class="slot"></span><span class="sub">Speed</span><span class="lg">${s}×</span></button>`).join('')}
+    <button class="key hold" data-hold="reset"><span class="slot"></span><span class="lg">Reset</span></button></div></div>`,
+  deckR: () => `<div class="group"><div class="label"><span>Inject failure</span><span>into <b>${tgt()}</b></span></div><div class="keys">
+    ${['Wind gust', 'GPS loss', 'Motor out', 'Link loss', 'Battery sag'].map((n) => `<button class="key" data-inject="${n}"><span class="slot"></span><span class="lg">${n}</span></button>`).join('')}</div></div>`,
+  hint: () => 'scenarios, failures, vehicle count',
+};
+
+/* ── Setup: per-vehicle configuration ── */
+const SETUP = [['Summary', ''], ['Airframe', ''], ['Sensors', 'caution'], ['Radio', ''], ['Flight modes', ''], ['Power', ''], ['Actuators', ''], ['Safety', ''], ['Parameters', '']];
+const PARAMS = [
+  ['MPC_XY_VEL_MAX', 12, 12, 'm/s', 'Maximum horizontal velocity'], ['MPC_Z_VEL_MAX_UP', 3, 3, 'm/s', 'Maximum climb rate'],
+  ['MPC_Z_VEL_MAX_DN', 1.5, 1, 'm/s', 'Maximum descent rate'], ['MIS_TAKEOFF_ALT', 30, 2.5, 'm', 'Default takeoff altitude'],
+  ['RTL_RETURN_ALT', 60, 60, 'm', 'Return altitude'], ['COM_RC_LOSS_T', 0.5, 0.5, 's', 'RC loss timeout'],
+  ['COM_DL_LOSS_T', 10, 10, 's', 'Datalink loss timeout'], ['NAV_DLL_ACT', 2, 0, '', 'Datalink loss action: Return'],
+  ['BAT1_N_CELLS', 4, 3, '', 'Number of cells'], ['BAT_LOW_THR', 0.25, 0.15, '', 'Low battery threshold'],
+  ['BAT_CRIT_THR', 0.15, 0.07, '', 'Critical battery threshold'], ['GF_MAX_HOR_DIST', 500, 0, 'm', 'Geofence horizontal limit'],
+  ['GF_ACTION', 1, 2, '', 'Geofence action: Warning'], ['EKF2_GPS_DELAY', 110, 110, 'ms', 'GPS measurement delay'],
+  ['SYS_AUTOSTART', 4001, 0, '', 'Airframe: Generic quadcopter'],
+];
+W.setup = {
+  side() {
+    return `<div class="mod"><div class="mod-head">Vehicle <span class="label">Settings apply to one vehicle</span></div>
+      <div class="okrow"><div class="chips">${fleet.map((v) => `<button class="chip ${v.id === primary().id ? 'is-sel' : v.armed ? '' : 'is-idle'}" data-id="${v.id}">${v.id}</button>`).join('')}</div></div></div>
+      <div class="mod"><div class="mod-head">Quad ${String.fromCharCode(64 + primary().id)} <span class="label">PX4 1.15.2, X500</span></div>
+      ${SETUP.map(([n, f]) => `<button class="row" data-setup="${n}" aria-pressed="${n === setupSection}"><span>${n}</span>${f ? `<span class="flag is-${f}">Compass</span>` : n === 'Parameters' ? '<span class="label">1,204, 9 changed</span>' : ''}</button>`).join('')}</div>
+      ${primary().armed && primary().alt > 0.5 ? '<div class="mod p"><span class="flag is-caution">In flight</span> Calibration is locked until this vehicle lands.</div>' : ''}
+      <div class="side-fill"></div>`;
+  },
+  main() {
+    const v = primary();
+    if (setupSection === 'Parameters') {
+      const rows = PARAMS.filter((p) => !paramFilter || p[0].includes(paramFilter.toUpperCase()));
+      return { paper: true, html: `<div class="page-h"><div><h1>Parameters</h1><p>Vehicle ${v.id}. Bold values differ from the default. Changes are written with the Write key.</p></div><span class="label">${rows.length} of 1,204 shown${paramFilter ? `, matching ${paramFilter}` : ''}</span></div>
+        <table class="tbl"><thead><tr><th>Name</th><th class="num">Value</th><th class="num">Default</th><th>Unit</th><th>Description</th></tr></thead><tbody>
+        ${rows.map(([n, val, d, u, ds]) => `<tr class="${val !== d ? 'changed' : ''}"><td class="name">${n}</td><td class="num val">${val}</td><td class="num">${d}</td><td>${u}</td><td class="desc">${ds}</td></tr>`).join('')}</tbody></table>` };
+    }
+    if (setupSection === 'Sensors') {
+      const cal = [['ok', 'Accelerometer', 'Calibrated 26 Nov', 'Recalibrate'], ['ok', 'Gyroscope', 'Calibrated 26 Nov', 'Recalibrate'], ['is-caution', 'Compass', 'Interference since the new payload mount. Calibrate outdoors, away from metal.', 'Calibrate'], ['ok', 'Level horizon', 'Calibrated 26 Nov', 'Recalibrate'], ['', 'Airspeed', 'Not fitted on this airframe', '']];
+      return { paper: true, html: `<div class="page-h"><div><h1>Sensors</h1><p>Vehicle ${v.id}. Each calibration takes about a minute and needs the vehicle on the ground, disarmed.</p></div></div>
+        ${cal.map(([s, n, d, a]) => `<div class="cal ${s}"><span class="st"></span><div><h3>${n}</h3><p class="label" style="font-size:13px">${d}</p></div>${a ? `<button class="key" ${v.armed ? 'disabled' : ''}><span class="slot"></span>${v.armed ? '<span class="sub">Land first</span>' : ''}<span class="lg">${a}</span></button>` : '<span></span>'}</div>`).join('')}` };
+    }
+    return { html: `${REG}<div class="frame-title"><h1>${setupSection}</h1><p>The ${setupSection.toLowerCase()} page for vehicle ${v.id} goes here, with the same header, rows and keys as Sensors and Parameters.</p></div>` };
+  },
+  deckL: () => `<div class="group"><div class="label"><span>Vehicle ${primary().id}</span></div><div class="keys">
+    <button class="key"><span class="slot"></span><span class="lg">Read all</span></button><button class="key"><span class="slot"></span><span class="sub">Against</span><span class="lg">Compare</span></button>
+    <button class="key"><span class="slot"></span><span class="sub">File</span><span class="lg">Load</span></button><button class="key"><span class="slot"></span><span class="sub">File</span><span class="lg">Save</span></button></div></div>`,
+  deckR: () => `<div class="group"><div class="label"><span>Write</span><span>9 changes pending</span></div><div class="keys">
+    <button class="key hold" data-hold="write"><span class="slot"></span><span class="lg">Write</span></button><button class="key hold" data-hold="revert"><span class="slot"></span><span class="lg">Revert</span></button>
+    <button class="key"><span class="slot"></span><span class="lg">Reboot</span></button></div></div>`,
+  hint: () => 'parameter names, setup pages',
+};
+
+/* ── Settings: the station itself, not a vehicle ── */
+const SETTINGS = ['General', 'Units', 'Links', 'Map and terrain', 'Video', 'Keyboard', 'Assistant', 'About'];
+W.settings = {
+  side: () => `<div class="mod"><div class="mod-head">This station <span class="label">Not a vehicle</span></div>
+    ${SETTINGS.map((n) => `<button class="row" data-settings="${n}" aria-pressed="${n === settingsSection}"><span>${n}</span></button>`).join('')}</div><div class="side-fill"></div>`,
+  main() {
+    if (settingsSection !== 'General') return { html: `${REG}<div class="frame-title"><h1>${settingsSection}</h1><p>Station settings for ${settingsSection.toLowerCase()} go here.</p></div>` };
+    const f = (n, opts, on, d) => `<div class="field"><div><b>${n}</b><p class="label">${d}</p></div><div class="ctl">${opts.map((o) => `<button aria-pressed="${o === on}">${o}</button>`).join('')}</div></div>`;
+    return { paper: true, html: `<div class="page-h"><div><h1>General</h1><p>Saved on this computer straight away.</p></div></div>
+      ${f('Theme', ['Day', 'Night'], 'Day', 'Night dims every surface for dark rooms')}
+      ${f('Distance', ['Metres', 'Feet'], 'Metres', 'Used for altitude and distance')}
+      ${f('Speed', ['m/s', 'km/h', 'knots'], 'm/s', '')}
+      ${f('Battery caution at', ['20 %', '25 %', '30 %'], '25 %', 'When a vehicle row turns amber')}
+      ${f('Critical actions', ['Hold to confirm', 'Press twice'], 'Hold to confirm', 'Return, Land, Disarm, Hold all, Write')}
+      ${f('Start in', ['Fly', 'Last workspace'], 'Fly', '')}` };
+  },
+  deckL: () => '',
+  deckR: () => `<div class="group"><div class="label"><span>Settings</span></div><div class="keys"><button class="key"><span class="slot"></span><span class="sub">File</span><span class="lg">Export</span></button><button class="key hold" data-hold="defaults"><span class="slot"></span><span class="lg">Defaults</span></button></div></div>`,
+  hint: () => 'any setting by name',
+};
+
+/* ═══ rail, deck, palette ══════════════════════════════════ */
+const tgt = () => sel.length === 1 ? String(sel[0]) : sel.length <= 4 ? sel.join(', ') : `${sel.length} vehicles`;
+
+function renderRail() {
+  $('ws').innerHTML = WORKSPACES.map((w) => `<button data-ws="${w.id}" aria-pressed="${w.id === ws}">${w.name}${w.id === 'simulate' && simRunning ? '<span class="dot" title="Simulation running"></span>' : ''}<small>${w.key}</small></button>`).join('')
+    + `<button data-ws="settings" aria-pressed="${ws === 'settings'}">Settings<small>${SETTINGS_KEY}</small></button>`;
+  const top = unacked[0], a = $('annun');
+  a.className = 'annun' + (top ? ' is-' + top.kind : '');
+  a.innerHTML = top
+    ? `<button class="msg" data-openlog><b>${top.who}</b> ${top.msg}${unacked.length > 1 ? `<span class="more">and ${unacked.length - 1} more</span>` : ''}</button><button class="ack" data-ack>Acknowledge</button>`
+    : `<span class="msg"><span class="quiet">No cautions</span></span>`;
+  // away from Fly, the fleet still speaks: one button that leads back
+  const fs = $('fleetsum');
+  fs.hidden = ws === 'fly';
+  const worst = fleet.some((v) => level(v) === 'warning') ? 'warning' : fleet.some((v) => level(v) === 'caution') ? 'caution' : '';
+  fs.innerHTML = `<span class="sq" style="background:var(--${worst || 'ink'})"></span>${airborne().length} flying<span class="label">Back to Fly</span>`;
+  $('allsum').textContent = `${airborne().length} flying`;
+}
+let deckSig = '';
+function renderDeck(force) {
+  const w = W[ws];
+  const sig = ws + flyView + sel.join() + JSON.stringify(sel.map(byId).map((v) => [v.armed, v.alt > 0.5, v.mode])) + simRunning + simSpeed + setupSection + log.length;
+  if (!force && sig === deckSig) return;   // never replace keys mid-hold
+  if (document.querySelector('.key.holding') || ($('modes') && !$('modes').hidden)) return;
+  deckSig = sig;
+  $('deckL').innerHTML = w.deckL();
+  $('deckR').innerHTML = w.deckR();
+  $('cmdhint').textContent = w.hint();
+  document.querySelector('.deck').style.gridTemplateColumns = w.deckL() ? '' : 'minmax(240px, 1fr) auto auto';
+}
+function renderStage() {
+  const w = W[ws];
+  $('side').innerHTML = w.side();
+  const m = w.main();
+  $('main').className = 'main' + (m.paper ? ' is-paper' : '');
+  $('main').innerHTML = m.html;
+}
+function renderAll(force) { renderRail(); renderStage(); renderDeck(force); }
+
+/* command palette: the one place deep things live */
+function paletteItems(q) {
+  const items = [];
+  WORKSPACES.concat([{ id: 'settings', name: 'Settings', key: SETTINGS_KEY }]).forEach((w) => items.push(['Go to', w.name, w.key, () => goWs(w.id)]));
+  SETUP.forEach(([n]) => items.push(['Setup', n, '', () => { setupSection = n; goWs('setup'); }]));
+  SETTINGS.forEach((n) => items.push(['Settings', n, '', () => { settingsSection = n; goWs('settings'); }]));
+  Object.values(MODES).flat().forEach((m) => items.push(['Mode', `${m} on ${tgt()}`, '', () => setMode(m)]));
+  PARAMS.forEach(([n, v]) => items.push(['Parameter', n, `= ${v}`, () => { paramFilter = n; setupSection = 'Parameters'; goWs('setup'); }]));
+  ['Wind gust', 'GPS loss', 'Motor out'].forEach((n) => items.push(['Simulate', `Inject ${n.toLowerCase()} into ${tgt()}`, '', () => event('warning', tgt(), `Simulated ${n.toLowerCase()} injected`)]));
+  LOGS.forEach(([d, v], i) => items.push(['Log', `${v}, ${d}`, '', () => { logSel = i; goWs('analyze'); }]));
+  const s = q.trim().toLowerCase();
+  const hits = s ? items.filter((it) => (it[0] + ' ' + it[1]).toLowerCase().includes(s)) : items.filter((it) => it[0] === 'Go to' || it[0] === 'Mode').slice(0, 10);
+  return hits.slice(0, 12);
+}
+let palIdx = 0, palHits = [];
+function renderPalette() {
+  const q = $('cmdin').value;
+  palHits = paletteItems(q);
+  const pal = $('palette');
+  pal.hidden = false;
+  palIdx = Math.min(palIdx, Math.max(0, palHits.length - 1));
+  pal.innerHTML = `<div class="ph"><span>${q ? `${palHits.length} ${palHits.length === 1 ? "match" : "matches"}` : 'Pages and modes. Type to search everything.'}</span><span>Enter runs, Esc closes</span></div>
+    ${palHits.map((h, i) => `<button class="${i === palIdx ? 'on' : ''}" data-pal="${i}"><span class="k">${h[0]}</span><span>${h[1]}</span><span class="h">${h[2]}</span></button>`).join('')}
+    ${q ? `<button class="${palHits.length === 0 ? 'on' : ''}" data-pal="-1"><span class="k">Assistant</span><span>Send “${q.replace(/</g, '&lt;')}” to ${tgt()}</span><span class="h">Shift Enter</span></button>` : ''}`;
+}
+function runPalette(i) {
+  const q = $('cmdin').value.trim();
+  if (i === -1 || (!palHits.length && q)) { event('you', tgt(), q); setTimeout(() => event('auto', tgt(), 'Assistant: 2 steps, starting now'), 400); }
+  else if (palHits[i]) palHits[i][3]();
+  $('cmdin').value = ''; $('palette').hidden = true; $('cmdin').blur();
+}
+
+/* ═══ actions ══════════════════════════════════════════════ */
+function event(kind, who, msg) {
+  const e = { t: metStr(met), kind, who, msg };
+  log.unshift(e); if (log.length > 200) log.pop();
+  if (kind === 'caution' || kind === 'warning') { unacked.unshift(e); unacked.sort((x, y) => (y.kind === 'warning') - (x.kind === 'warning')); }
+  renderRail();
+}
+function setMode(m) {
+  sel.map(byId).filter((v) => v.armed || ['Takeoff'].includes(m)).forEach((v) => {
+    v.mode = m === 'Return' ? 'Returning' : m === 'Land' ? 'Landing' : m;
+    if (m === 'Hold') { v.gs = 0; v.vs = 0; }
+    event(AUTO.includes(v.mode) ? 'auto' : 'you', v.id, `Mode ${m}`);
+  });
+  renderAll(true);
+}
+const HOLDS = {
+  return: () => setMode('Return'), land: () => setMode('Land'),
+  disarm: () => { sel.map(byId).filter((v) => v.armed && v.alt <= 0.5).forEach((v) => { v.armed = false; v.mode = 'Disarmed'; event('info', v.id, 'Disarmed'); }); renderAll(true); },
+  holdall: () => { airborne().forEach((v) => { v.mode = 'Hold'; v.gs = 0; v.vs = 0; }); event('warning', 'All', 'Hold all: every airborne vehicle holding position'); renderAll(true); },
+  upload: () => event('you', tgt(), 'Mission uploaded, 9 items'),
+  write: () => event('you', primary().id, '9 parameters written'),
+  revert: () => event('info', primary().id, 'Pending changes reverted'),
+  reset: () => event('info', 'Sim', 'Simulation reset'),
+  defaults: () => event('info', 'Station', 'Settings reset to defaults'),
+};
+function goWs(id) { ws = id; renderAll(true); }
+function pick(id, add) {
+  if (add) sel = sel.includes(id) ? (sel.length > 1 ? sel.filter((x) => x !== id) : sel) : [...sel, id];
+  else sel = [id];
+  renderAll(true);
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target, c = (s) => t.closest(s);
+  if (!c('#modes') && !c('#modekey') && $('modes')) { $('modes').hidden = true; $('modekey') && $('modekey').setAttribute('aria-expanded', 'false'); }
+  if (!c('.cmdgroup')) $('palette').hidden = true;
+  let el;
+  if ((el = c('[data-n]'))) { N = +el.dataset.n; gen(N); study(); return; }
+  if ((el = c('[data-id]'))) return pick(+el.dataset.id, e.shiftKey);
+  if ((el = c('[data-ws]'))) return goWs(el.dataset.ws);
+  if (c('#fleetsum')) return goWs('fly');
+  if (c('[data-ack]')) { unacked = []; return renderRail(); }
+  if (c('[data-openlog]')) { flyView = 'Events'; return goWs('fly'); }
+  if ((el = c('[data-flyview]'))) { flyView = el.dataset.flyview; return renderAll(true); }
+  if ((el = c('#modekey'))) { const m = $('modes'); m.hidden = !m.hidden; el.setAttribute('aria-expanded', String(!m.hidden)); return; }
+  if ((el = c('[data-mode]'))) { $('modes').hidden = true; return setMode(el.dataset.mode); }
+  if ((el = c('[data-act]'))) {
+    if (el.dataset.act === 'arm') sel.map(byId).filter((v) => !v.armed).forEach((v) => { v.armed = true; v.mode = 'Hold'; event('you', v.id, 'Armed'); });
+    if (el.dataset.act === 'hold') return setMode('Hold');
+    return renderAll(true);
+  }
+  if ((el = c('[data-plan]'))) { planSel = +el.dataset.plan; return renderStage(); }
+  if ((el = c('[data-log]'))) { logSel = +el.dataset.log; return renderStage(); }
+  if ((el = c('[data-sig]'))) { const [tp, f] = el.dataset.sig.split('|'); signals[tp][f] = !signals[tp][f]; return renderStage(); }
+  if ((el = c('[data-setup]'))) { setupSection = el.dataset.setup; paramFilter = ''; return renderAll(true); }
+  if ((el = c('[data-settings]'))) { settingsSection = el.dataset.settings; return renderStage(); }
+  if (c('[data-sim="toggle"]')) { simRunning = !simRunning; event('info', 'Sim', simRunning ? 'Simulation started' : 'Simulation paused'); return renderAll(true); }
+  if ((el = c('[data-simspeed]'))) { simSpeed = +el.dataset.simspeed; return renderAll(true); }
+  if ((el = c('[data-inject]'))) { sel.forEach((id) => event('warning', id, `Simulated ${el.dataset.inject.toLowerCase()}`)); return; }
+  if ((el = c('[data-pal]'))) return runPalette(+el.dataset.pal);
+  if ((el = c('.view-tools button, .field .ctl button'))) el.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === el));
+});
+
+/* press-and-hold anywhere in the deck */
+(function bindHold() {
+  let timer = null, el = null;
+  const ms = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hold-ms'));
+  const start = (target) => {
+    const k = target.closest('.key.hold');
+    if (!k || k.disabled || timer) return;
+    el = k; el.classList.add('holding');
+    timer = setTimeout(() => { const id = el.dataset.hold; cancel(); HOLDS[id] && HOLDS[id](); }, ms);
+  };
+  const cancel = () => { clearTimeout(timer); timer = null; if (el) el.classList.remove('holding'); el = null; };
+  const deck = document.querySelector('.deck');
+  deck.addEventListener('pointerdown', (e) => start(e.target));
+  window.addEventListener('pointerup', cancel);
+  deck.addEventListener('pointerleave', cancel, true);
+  deck.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && e.target.closest('.key.hold')) { e.preventDefault(); start(e.target); } });
+  deck.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') cancel(); });
+})();
+
+$('cmdin').addEventListener('focus', renderPalette);
+$('cmdin').addEventListener('input', () => { palIdx = 0; renderPalette(); });
+$('cmdin').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); palIdx = Math.min(palIdx + 1, palHits.length - 1); renderPalette(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); palIdx = Math.max(palIdx - 1, 0); renderPalette(); }
+  if (e.key === 'Enter') { e.preventDefault(); runPalette(e.shiftKey ? -1 : palIdx); }
+  if (e.key === 'Escape') { $('palette').hidden = true; e.target.blur(); }
+});
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === '/') { e.preventDefault(); $('cmdin').focus(); return; }
+  if (e.key === 'Escape') { $('modes') && ($('modes').hidden = true); return; }
+  if ((e.key === 'm' || e.key === 'M') && ws === 'fly') { $('modekey').click(); return; }
+  const w = WORKSPACES.find((x) => x.key === e.key);
+  if (w) { e.preventDefault(); return goWs(w.id); }
+  if (e.key === SETTINGS_KEY) { e.preventDefault(); return goWs('settings'); }
+  if (/^[1-9]$/.test(e.key) && byId(+e.key)) pick(+e.key, e.shiftKey);
+});
+
+function study() {
+  document.querySelectorAll('[data-n]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.n === String(N)));
+  renderAll(true);
+}
+
+/* ═══ 2 Hz telemetry ═══════════════════════════════════════ */
+setInterval(() => {
+  tick++;
+  if (tick % 2 === 0) { met++; $('met').textContent = metStr(met); }
+  const now = new Date();
+  $('utc').textContent = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}:${pad(now.getUTCSeconds())}`;
+  for (const v of fleet) {
+    if (!v.armed) continue;
+    const before = v.batt;
+    v.batt = Math.max(0, v.batt - (v.alt > 0.5 ? 0.06 : 0.005));
+    if (v.mode === 'Mission') {
+      v.gs = 7.6 + Math.sin(tick / 5 + v.id) * 0.6; v.alt += Math.sin(tick / 7 + v.id) * 0.05; v.hdg = (v.hdg + 0.4) % 360; v.dist += 0.8;
+      if ((tick + v.id * 7) % 40 === 0 && v.wp[0] < v.wp[1]) { v.wp[0]++; event('auto', v.id, `Reached waypoint ${v.wp[0] - 1}`); }
+    }
+    if (v.mode === 'Returning') { v.gs = 9; v.dist = Math.max(0, v.dist - 4.5); if (v.dist === 0) { v.mode = 'Landing'; event('auto', v.id, 'Over launch point, landing'); } }
+    if (v.mode === 'Landing') { v.vs = -0.8; v.gs = 0.2; v.alt = Math.max(0, v.alt - 0.4); if (v.alt === 0) { v.mode = 'Landed'; v.vs = 0; v.gs = 0; event('info', v.id, 'Landed'); } }
+    if (before >= CAUTION_BATT && v.batt < CAUTION_BATT) event('caution', v.id, `Battery below ${CAUTION_BATT} %, about ${timeLeft(v)} min left`);
+    if (before >= WARN_BATT && v.batt < WARN_BATT) event('warning', v.id, 'Battery critical, return now');
+  }
+  if (ws === 'fly') { $('side').innerHTML = W.fly.side(); if (flyView === 'Events' && tick % 2 === 0) renderStage(); }
+  if (tick % 2 === 0) { renderRail(); renderDeck(); }
+}, 500);
+
+$('met').textContent = metStr(met);
+const q = new URLSearchParams(location.search);   // ?ws=setup&n=20 opens a given state for review
+if (['1', '2', '5', '20'].includes(q.get('n'))) N = +q.get('n');
+if (q.get('ws')) ws = q.get('ws');
+if (q.get('sec')) setupSection = q.get('sec');
+gen(N);
+study();
+if (q.get('modes')) $('modekey').click();
+if (q.get('pal')) { $('cmdin').value = q.get('pal'); renderPalette(); }
+</script>
+</body>
+</html>
