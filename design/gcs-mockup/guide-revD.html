@@ -39,7 +39,7 @@
   --warning:     #D9231A;
   --warning-deep:#8E140E;
   --on-signal:   #FFFFFF;
-  --auto:        #185098;
+  --auto:        #1A56A3;
   --grille-dot:  rgb(0 0 0 / 0.2);
 
   /* type: three cuts. The rail on the left rewrites these five lines. */
@@ -266,19 +266,20 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 /* the key: one design for every key in the guide. A key takes three colours, face, edge and skirt; all else is shared.
    The thumbwheel is the same raised surface. */
 .lk, .tw { --face: var(--key); --rim: var(--edge); --base: var(--skirt); background: var(--face); box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); margin-bottom: 3px; }
-.lk { --w: 88px; position: relative; min-width: var(--w); height: 48px; flex: none; color: var(--ink); border-radius: 2px;
-  padding: 9px 10px 8px;
-  display: grid; grid-template-rows: 6px 1fr; grid-template-columns: 1fr auto; font-weight: 600; white-space: nowrap; transition: transform 60ms, box-shadow 60ms; }
-.lk .slot { grid-column: 1; width: 16px; height: 5px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--edge); position: relative; overflow: hidden; }
-.lk kbd { grid-column: 2; grid-row: 1 / span 2; align-self: start; font: inherit; font-weight: 400; font-size: 11px; line-height: 10px; color: var(--graphite); margin-top: -2px; }
-.lk .lg { grid-column: 1 / -1; align-self: end; line-height: 16px; }
+.lk { --w: 88px; position: relative; width: var(--w); height: 48px; flex: none; color: var(--ink); border-radius: 2px; font-weight: 600; white-space: nowrap; transition: transform 60ms, box-shadow 60ms; }
+/* the skeleton: each part has one place on every key; only the width changes */
+.lk > * { position: absolute; left: 10px; }
+.lk .slot { top: 9px; width: 16px; height: 5px; background: var(--sunk); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35); overflow: hidden; }   /* latch, top left */
+.lk kbd { left: auto; right: 10px; top: 9px; font: inherit; font-weight: 400; font-size: 11px; color: var(--graphite); text-box: trim-both cap alphabetic; }   /* shortcut, top right: capital level with the slot */
+.lk .sub { top: 17px; font-weight: 400; font-size: 11px; color: var(--graphite); text-box: trim-both cap alphabetic; }   /* sub text, under the slot */
+.lk .lg { top: 24px; line-height: 16px; }   /* main text */
 .lk:hover, .lk.is-hover { background: color-mix(in srgb, var(--face), var(--ink) 5%); }
 .lk:active, .lk.is-down { transform: translateY(3px); box-shadow: 0 0 0 1px var(--rim), 0 0 0 0 var(--base); }   /* slides down onto the skirt, which stays put */
 .lk[aria-pressed="true"] .slot { background: var(--ink); box-shadow: none; }
 .lk:disabled, .lk:disabled:hover, .lk:disabled:active { --face: var(--panel); --rim: color-mix(in srgb, var(--rule), var(--edge)); --base: color-mix(in srgb, var(--rule), var(--edge)); background: var(--face); box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); transform: none; color: var(--faint); cursor: not-allowed; }   /* greyed, at rest: same key, three grey colours */
 .lk:disabled .slot { background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 3px); box-shadow: none; }
 .lk:disabled kbd { color: var(--faint); }
-.lk.hold .slot { width: 100%; grid-column: 1 / -1; }
+.lk.hold .slot { right: 10px; width: auto; }
 .lk.hold .slot::after { content: ""; position: absolute; inset: 0; width: 0; background: var(--ink); }
 .lk.hold.holding .slot::after { width: 100%; transition: width var(--hold) linear; }
 .lk.hold.is-half .slot::after { width: 55%; }
@@ -287,7 +288,6 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .lk.stop { --face: var(--warning); --rim: var(--warning-deep); --base: var(--warning-deep); --w: 152px; color: var(--on-signal); }
 .lk.stop .slot { background: var(--warning-deep); box-shadow: none; }
 .lk.stop .slot::after { background: var(--on-signal); }
-.lk .sub { display: block; font-weight: 400; font-size: 11px; line-height: 11px; color: var(--graphite); }
 .lk.mode { --w: 120px; }
 
 /* ════ segment row ═════════════════════════════════════════════ */
@@ -427,7 +427,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .foci .cap { color: var(--graphite); } .foci .cap b { color: var(--ink); }
 .f-ring { outline: 2px solid var(--auto) !important; outline-offset: 3px; }
 .f-dash { outline: 1px dashed var(--ink) !important; outline-offset: 5px; }
-.f-inv kbd { background: var(--ink); color: var(--on-ink) !important; padding: 2px 3px; margin: -4px -4px 0 0 !important; }
+.f-inv kbd { background: var(--ink); color: var(--on-ink) !important; padding: 3px; margin: -3px -3px 0 0 !important; }
 
 .anat { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
 .anat svg text { font-family: var(--face); font-size: 11px; fill: var(--paper-2); }
@@ -837,7 +837,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
             <div class="lab"><button class="lk crop-on"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap">Focus</span></div>
           </div>
           <div class="row">
-            <div class="lab"><button class="lk mode"><span class="slot"></span><kbd>M</kbd><span class="lg"><span class="sub">Mode</span><span style="color:var(--auto)">Mission</span></span></button><span class="cap">Mode key</span></div>
+            <div class="lab"><button class="lk mode"><span class="slot"></span><kbd>M</kbd><span class="sub">Mode</span><span class="lg" style="color:var(--auto)">Mission</span></button><span class="cap">Mode key</span></div>
             <div class="lab"><button class="lk hold stop"><span class="slot"></span><span class="lg">Hold all</span></button><span class="cap">The red key</span></div>
             <div class="lab"><button class="lk" disabled><span class="slot"></span><kbd>D</kbd><span class="lg">Disarm</span></button><span class="cap">Not now</span></div>
           </div>
