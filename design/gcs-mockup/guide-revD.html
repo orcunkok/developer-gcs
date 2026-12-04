@@ -6,8 +6,17 @@
 <title>Graphics standards — dsb ground control</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Goldman:wght@400;700&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Saira:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@400;500;600;700&family=Saira+Condensed:wght@400;500;600;700&family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Semi+Condensed:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Goldman:wght@400;700&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=Saira:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@400;500;600;700&family=Saira+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* IBM Plex figures 0-9 only, for pairing 6 */
+@font-face { font-family: 'Plex Digits'; font-weight: 400; unicode-range: U+30-39; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSD6llDB6g4tIOm68Dd.woff2); }
+@font-face { font-family: 'Plex Digits'; font-weight: 500; unicode-range: U+30-39; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSD2FlDB6g4tIOm68Dd.woff2); }
+@font-face { font-family: 'Plex Digits'; font-weight: 600; unicode-range: U+30-39; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDNF5DB6g4tIOm68Dd.woff2); }
+@font-face { font-family: 'Plex Digits'; font-weight: 700; unicode-range: U+30-39; src: url(https://fonts.gstatic.com/s/ibmplexsans/v23/zYXGKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1swZSAXcomDVmadSDDV5DB6g4tIOm68Dd.woff2); }
+@font-face { font-family: 'Plex Digits Condensed'; font-weight: 400; unicode-range: U+30-39; src: url(https://fonts.gstatic.com/s/ibmplexsanscondensed/v15/Gg8lN4UfRSqiPg7Jn2ZI12V4DCEwkj1E4LVeHYapyK7Bh4sN.woff2); }
+@font-face { font-family: 'Plex Digits Condensed'; font-weight: 500; unicode-range: U+30-39; src: url(https://fonts.gstatic.com/s/ibmplexsanscondensed/v15/Gg8gN4UfRSqiPg7Jn2ZI12V4DCEwkj1E4LVeHY5a67vspYYnFBq4.woff2); }
+@font-face { font-family: 'Plex Digits Condensed'; font-weight: 600; unicode-range: U+30-39; src: url(https://fonts.gstatic.com/s/ibmplexsanscondensed/v15/Gg8gN4UfRSqiPg7Jn2ZI12V4DCEwkj1E4LVeHY527LvspYYnFBq4.woff2); }
+@font-face { font-family: 'Plex Digits Condensed'; font-weight: 700; unicode-range: U+30-39; src: url(https://fonts.gstatic.com/s/ibmplexsanscondensed/v15/Gg8gN4UfRSqiPg7Jn2ZI12V4DCEwkj1E4LVeHY4S7bvspYYnFBq4.woff2); }
 /* ════════════════════════════════════════════════════════════════
    TOKENS. Every plate on these sheets is drawn from this block.
    Edit a value here, click a colour bar on sheet 2, or pick a type
@@ -41,9 +50,16 @@
   --mark: 'Goldman', var(--face);
   --hold: 600ms;
 
-  --paper: #DCDBD5; --paper-2: #4A4A44; --paper-rule: #B4B3AC; --desk: #8E8D87;
+  /* the sheets take their colours from the palette, so a colour picked in 2.3 or 2.4 repaints the page too */
+  --paper: var(--panel);
+  --desk: var(--chassis);
+  --paper-ink: var(--ink); --paper-2: var(--graphite); --paper-rule: var(--rule);
+  --paper-text: color-mix(in srgb, var(--ink) 85%, var(--paper));
+  --paper-3: color-mix(in srgb, var(--paper) 70%, var(--ink));
 }
-.night {
+/* Plates: Night puts the night palette on the page itself, so the sheets turn too */
+html[data-plates="day"] .night-only, html[data-plates="night"] .day-only { display: none; }
+.night, html[data-plates="night"] {
   --chassis:     #0F0F0E;
   --panel:       #1E1E1C;
   --sunk:        #161615;
@@ -65,8 +81,9 @@
 
 /* ════ the manual ═══════════════════════════════════════════════ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }   /* the Plates switch hides surfaces that set their own display */
 html { background: var(--desk) radial-gradient(circle, rgb(0 0 0 / 0.13) 1px, transparent 1.4px) 0 0 / 6px 6px; }
-body { font-family: var(--face); font-size: 13px; line-height: 18px; color: #000; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; padding: 0 0 80px 240px; }
+body { font-family: var(--face); font-size: 13px; line-height: 18px; color: var(--paper-ink); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; padding: 0 0 80px 240px; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; text-align: left; }
 :focus-visible { outline: none; }
@@ -86,11 +103,11 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 }
 
 /* ════ the type rail ═══════════════════════════════════════════ */
-.rail { position: fixed; left: 0; top: 0; bottom: 0; width: 224px; background: var(--paper); border-right: 2px solid #000; display: flex; flex-direction: column; z-index: 30; overflow-y: auto; }
-.rail > header { padding: 18px 18px 14px; border-bottom: 2px solid #000; }
+.rail { position: fixed; left: 0; top: 0; bottom: 0; width: 224px; background: var(--paper); border-right: 2px solid var(--paper-ink); display: flex; flex-direction: column; z-index: 30; overflow-y: auto; }
+.rail > header { padding: 18px 18px 14px; border-bottom: 2px solid var(--paper-ink); }
 .rail > header b { display: block; font-size: 16px; line-height: 20px; }
 .rail > header span { font-size: 11px; line-height: 14px; color: var(--paper-2); display: block; margin-top: 4px; }
-.combo { position: relative; width: 100%; display: grid; grid-template-columns: 22px 1fr; padding: 12px 18px 14px; border-bottom: 1px solid var(--paper-rule); color: #000; }
+.combo { position: relative; width: 100%; display: grid; grid-template-columns: 22px 1fr; padding: 12px 18px 14px; border-bottom: 1px solid var(--paper-rule); color: var(--paper-ink); }
 .combo > i { font-style: normal; font-weight: 700; font-size: 13px; }
 .combo b { font-size: 18px; line-height: 22px; font-weight: 600; display: block; }
 .combo .smp { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
@@ -98,58 +115,66 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .combo .smp span:last-child { font-size: 30px; line-height: 30px; font-weight: 600; }
 .combo small { display: block; font-size: 11px; line-height: 14px; color: var(--paper-2); margin-top: 6px; font-family: var(--face); }
 .combo:hover { background: #D2D1CA; }
-.combo[aria-checked="true"] { background: #000; color: var(--paper); }
-.combo[aria-checked="true"] small { color: #A3A29B; }
+.combo[aria-checked="true"] { background: var(--paper-ink); color: var(--paper); }
+.combo[aria-checked="true"] small { color: var(--paper-3); }
 .rail footer { margin-top: auto; padding: 14px 18px; font-size: 11px; line-height: 14px; color: var(--paper-2); }
 
-.bar { position: sticky; top: 0; z-index: 20; background: var(--desk); }
-.bar .in { width: 1240px; margin: 0 auto; height: 60px; display: flex; align-items: center; gap: 16px; }
-.bar .in > span { font-weight: 600; margin-right: auto; color: #000; }
-.bar .seg { --ink: #000; --on-ink: var(--paper); }
+.bar { position: sticky; top: 0; z-index: 20; background: var(--desk); margin-left: -240px; padding-left: 240px; }   /* runs under the rail, edge to edge */
+.bar .in { width: 1240px; margin: 0 auto; height: 60px; padding: 0 40px; display: flex; align-items: center; }   /* same 40 px margins as the sheets */
+.bar .in > span { font-weight: 600; color: var(--paper-ink); }
+.bar .opts { margin: 0 auto; display: flex; gap: 20px; }   /* halfway between the text and the plates switch */
+.bar .plates { display: flex; align-items: center; gap: 12px; }
+.bar .seg { --ink: var(--paper-ink); --on-ink: var(--paper); }
+.bar .mix { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--paper-ink); cursor: pointer; white-space: nowrap; }
+.bar .sq { width: 14px; height: 14px; box-shadow: inset 0 0 0 1.5px var(--paper-ink); }
+.bar .sq[aria-pressed="true"] { background: var(--paper-ink); }
+/* the square in the bar: the old page colours, mixed from two palette colours each */
+html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%); --desk: color-mix(in srgb, var(--chassis), var(--skirt)); }
 
-.sheet { width: 1240px; margin: 0 auto 40px; background: var(--paper); color: #000; display: grid; grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: auto 1fr auto; box-shadow: 0 2px 0 rgb(0 0 0 / 0.25); }
+.sheet { width: 1240px; margin: 0 auto 40px; background: var(--paper); color: var(--paper-ink); display: grid; grid-template-columns: 208px minmax(0, 1fr); grid-template-rows: auto 1fr auto; box-shadow: 0 2px 0 rgb(0 0 0 / 0.25); }
 .sheet > header, .sheet > footer { grid-column: 1 / -1; display: grid; grid-template-columns: 208px 1fr auto; align-items: center; padding: 0 40px; }
-.sheet > header { border-bottom: 2px solid #000; height: 48px; }
+.sheet > header { border-bottom: 2px solid var(--paper-ink); height: 48px; }
 .sheet > header b, .mark-a { font-family: 'Archivo', sans-serif; font-stretch: 125%; font-weight: 700; }
 .sheet > header span { color: var(--paper-2); }
 .sheet > header em { font-style: normal; font-weight: 700; font-size: 20px; }
 .sheet > footer { border-top: 1px solid var(--paper-rule); height: 36px; color: var(--paper-2); font-size: 11px; }
 .index { padding: 32px 16px 32px 40px; border-right: 1px solid var(--paper-rule); display: flex; flex-direction: column; gap: 6px; }
 .index a { color: var(--paper-2); text-decoration: none; font-size: 11px; line-height: 14px; display: grid; grid-template-columns: 24px 1fr; }
-.index a b { color: #000; font-weight: 600; }
-.index a.on { color: #000; font-weight: 600; }
+.index a b { color: var(--paper-ink); font-weight: 600; }
+.index a.on { color: var(--paper-ink); font-weight: 600; }
 .index .code { font-size: 96px; line-height: 80px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 20px; }
 .body { padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 44px; min-width: 0; }
 .lede h1 { font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.01em; }
-.lede p { max-width: 64ch; margin-top: 10px; font-size: 16px; line-height: 22px; color: #22221F; }
+.lede p { max-width: 64ch; margin-top: 10px; font-size: 16px; line-height: 22px; color: var(--paper-text); }
 .part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.part > h2 { font-size: 16px; font-weight: 700; display: grid; grid-template-columns: 48px 1fr; align-items: baseline; border-top: 1px solid #000; padding-top: 8px; }
+.part > h2 { font-size: 16px; font-weight: 700; display: grid; grid-template-columns: 48px 1fr; align-items: baseline; border-top: 1px solid var(--paper-ink); padding-top: 8px; }
 .part > h2 small { font-weight: 400; font-size: 16px; color: var(--paper-2); }
-.part > p { max-width: 72ch; color: #22221F; padding-left: 48px; }
+.part > p { max-width: 72ch; color: var(--paper-text); padding-left: 48px; }
 .plate { margin-left: 48px; min-width: 0; }
 .cap { font-size: 11px; line-height: 14px; color: var(--paper-2); }
-.cap b { color: #000; font-weight: 600; }
+.cap b { color: var(--paper-ink); font-weight: 600; }
 .verdict { font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 5px; white-space: nowrap; }
-.verdict.yes { background: #000; color: var(--paper); }
-.verdict.half { box-shadow: inset 0 0 0 1px #000; }
+.verdict.yes { background: var(--paper-ink); color: var(--paper); }
+.verdict.half { box-shadow: inset 0 0 0 1px var(--paper-ink); }
 .verdict.no { color: var(--paper-2); text-decoration: line-through; }
 
 /* ════ cover: the type specimen ════════════════════════════════ */
 .cover { grid-template-columns: minmax(0, 1fr); }
 .cover > header { grid-template-columns: 1fr auto auto; gap: 32px; }
-.cv-band { background: #000; color: var(--paper); overflow: hidden; padding: 44px 40px 0; position: relative; }
-.cv-band .dg { font-size: 232px; line-height: 186px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.cv-band { background: #000; color: #DCDBD5; overflow: hidden; padding: 44px 40px 0; position: relative; }
+.cv-band .dg { position: relative; height: 186px; font-size: 232px; line-height: 186px; font-weight: 700; white-space: nowrap; }
+.cv-band .dg span { position: absolute; top: 0; font-variant-numeric: normal; }   /* the script spaces them; draw the plain digits it measured */
 .cv-band .lbl { position: absolute; left: 40px; top: 16px; font-size: 11px; line-height: 14px; color: #A3A29B; }
-.cv-band .lbl b { color: var(--paper); font-weight: 600; }
-.cv-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; border-bottom: 2px solid #000; }
+.cv-band .lbl b { color: #DCDBD5; font-weight: 600; }
+.cv-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; border-bottom: 2px solid var(--paper-ink); }
 .cv-grid > div { padding: 24px 28px 28px 40px; border-right: 1px solid var(--paper-rule); display: flex; flex-direction: column; gap: 12px; }
 .cv-grid > div + div { padding-left: 28px; }
 .cv-grid > div:last-child { border-right: 0; padding-right: 40px; }
 .cv-name { font-size: 76px; line-height: 76px; font-weight: 700; letter-spacing: -0.02em; }
 .cv-fams { display: grid; grid-template-columns: 64px 1fr; row-gap: 3px; font-size: 11px; line-height: 14px; }
 .cv-fams dt { color: var(--paper-2); }
-.cv-note { font-size: 16px; line-height: 22px; color: #22221F; max-width: 34ch; }
-.tele { display: grid; grid-template-columns: 1fr auto 28px; align-items: baseline; border-top: 1px solid #000; }
+.cv-note { font-size: 16px; line-height: 22px; color: var(--paper-text); max-width: 34ch; }
+.tele { display: grid; grid-template-columns: 1fr auto 28px; align-items: baseline; border-top: 1px solid var(--paper-ink); }
 .tele > * { border-bottom: 1px solid var(--paper-rule); padding: 5px 0 4px; }
 .tele .k { font-size: 11px; color: var(--paper-2); }
 .tele .v { font-size: 30px; line-height: 32px; font-weight: 500; text-align: right; }
@@ -157,16 +182,17 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .tele .v.c { color: #B87600; }
 .mixed { font-size: 24px; line-height: 32px; }
 .mixed b { font-weight: 600; }
-.mixed.sm { font-size: 13px; line-height: 18px; color: #22221F; }
+.mixed.sm { font-size: 13px; line-height: 18px; color: var(--paper-text); }
 .cv-cuts { display: grid; grid-template-columns: repeat(3, 1fr) 1.2fr; }
 .cv-cuts > div { padding: 18px 20px 20px 40px; border-right: 1px solid var(--paper-rule); display: flex; flex-direction: column; gap: 6px; }
 .cv-cuts > div + div { padding-left: 20px; }
 .cv-cuts > div:last-child { border-right: 0; padding-right: 40px; }
-.cv-cuts .big { font-size: 88px; line-height: 84px; letter-spacing: -0.02em; }
+.cv-cuts .set { grid-column: span 3; }
+.cv-cuts .set p { font-size: 34px; line-height: 40px; white-space: nowrap; }
 .cv-cuts .chk { font-size: 22px; line-height: 30px; font-weight: 500; }
 .cv-cuts .chk div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--paper-rule); }
 .cv-cuts .chk.p { font-variant-numeric: proportional-nums; }
-.tag { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 5px; background: #000; color: var(--paper); align-self: flex-start; }
+.tag { display: inline-block; font-size: 11px; line-height: 16px; font-weight: 600; padding: 0 5px; background: var(--paper-ink); color: var(--paper); align-self: flex-start; }
 .tag.off { background: var(--warning); color: #fff; }
 
 /* ════ sheet 1 ══════════════════════════════════════════════════ */
@@ -182,24 +208,24 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 
 .pairs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; background: #000; padding: 2px; }
 .pair { background: var(--paper); padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; text-align: left; }
-.pair[aria-current="true"] { box-shadow: inset 0 0 0 3px #000; }
+.pair[aria-current="true"] { box-shadow: inset 0 0 0 3px var(--paper-ink); }
 .pair b { font-size: 20px; line-height: 24px; font-weight: 600; }
 .pair .n { font-size: 44px; line-height: 48px; white-space: nowrap; overflow: hidden; font-weight: 600; letter-spacing: -0.01em; }
 .pair .t { font-size: 13px; line-height: 18px; }
 .pair .cap { margin-top: auto; }
 
-.cuts { border-top: 1px solid #000; }
+.cuts { border-top: 1px solid var(--paper-ink); }
 .cuts > div { display: grid; grid-template-columns: 120px minmax(0, 1fr) 220px; align-items: baseline; border-bottom: 1px solid var(--paper-rule); padding: 10px 0; }
 .cuts .w { font-size: 36px; line-height: 44px; font-weight: 600; white-space: nowrap; overflow: hidden; }
 .cuts .nm { font-size: 11px; line-height: 14px; color: var(--paper-2); }
-.cuts .nm b { display: block; font-size: 13px; color: #000; }
+.cuts .nm b { display: block; font-size: 13px; color: var(--paper-ink); }
 
 .figs { display: grid; grid-template-columns: 140px 140px 1fr; gap: 32px; align-items: start; }
-.figs .col { font-size: 32px; line-height: 38px; font-weight: 500; text-align: right; border-top: 1px solid #000; padding-top: 6px; }
+.figs .col { font-size: 32px; line-height: 38px; font-weight: 500; text-align: right; border-top: 1px solid var(--paper-ink); padding-top: 6px; }
 .figs .col.p { font-variant-numeric: proportional-nums; }
 .figs .col .cap { text-align: left; font-family: var(--face); font-stretch: 100%; margin-bottom: 4px; }
 
-.scale { display: grid; grid-template-columns: 72px minmax(0, 1fr) 240px; border-top: 1px solid #000; }
+.scale { display: grid; grid-template-columns: 72px minmax(0, 1fr) 240px; border-top: 1px solid var(--paper-ink); }
 .scale > * { padding: 10px 0; border-bottom: 1px solid var(--paper-rule); display: flex; align-items: baseline; }
 .scale .sz { font-weight: 700; font-size: 16px; }
 
@@ -207,12 +233,16 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .budget { display: flex; height: 148px; gap: 2px; }
 .budget .c { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; min-width: 0; cursor: pointer; overflow: hidden; }
 .budget .c input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
-.budget .c b { font-weight: 600; font-size: 11px; line-height: 13px; white-space: nowrap; }
-.budget .c span { font-size: 11px; line-height: 13px; white-space: nowrap; text-transform: uppercase; opacity: 0.75; }
+.budget .c .t { display: flex; flex-direction: column; white-space: nowrap; font-size: 11px; line-height: 13px; }
+.budget .c b { font-weight: 600; }
+.budget .c i { font-style: normal; text-transform: uppercase; opacity: 0.75; }
+.budget .c.v { padding: 8px 0; align-items: center; }   /* too narrow to read across: read upwards */
+.budget .c.v .t { display: block; writing-mode: vertical-rl; transform: rotate(180deg); line-height: 11px; }
+.budget .c.v i { margin-top: 6px; }
 .budget-scale { display: flex; justify-content: space-between; margin-top: 6px; }
 .matrix { width: 100%; border-collapse: collapse; }
 .matrix th, .matrix td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--paper-rule); vertical-align: top; }
-.matrix th { font-weight: 400; color: var(--paper-2); font-size: 11px; border-bottom: 1px solid #000; }
+.matrix th { font-weight: 400; color: var(--paper-2); font-size: 11px; border-bottom: 1px solid var(--paper-ink); }
 .matrix td:first-child { width: 150px; }
 .matrix .sw { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
 .matrix .never { color: var(--paper-2); }
@@ -233,16 +263,18 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .lab { display: flex; flex-direction: column; gap: 7px; }
 
 /* ════ latch key ═══════════════════════════════════════════════ */
-.lk { --w: 88px; position: relative; min-width: var(--w); height: 48px; flex: none; background: var(--key); color: var(--ink); border-radius: 2px;
-  box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt); margin-bottom: 3px; padding: 9px 10px 8px;
+/* the key: one design for every key in the guide. A key takes three colours, face, edge and skirt; all else is shared. */
+.lk { --face: var(--key); --rim: var(--edge); --base: var(--skirt);
+  --w: 88px; position: relative; min-width: var(--w); height: 48px; flex: none; background: var(--face); color: var(--ink); border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); margin-bottom: 3px; padding: 9px 10px 8px;
   display: grid; grid-template-rows: 6px 1fr; grid-template-columns: 1fr auto; font-weight: 600; white-space: nowrap; transition: transform 60ms, box-shadow 60ms; }
 .lk .slot { grid-column: 1; width: 16px; height: 5px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--edge); position: relative; overflow: hidden; }
 .lk kbd { grid-column: 2; grid-row: 1 / span 2; align-self: start; font: inherit; font-weight: 400; font-size: 11px; line-height: 10px; color: var(--graphite); margin-top: -2px; }
 .lk .lg { grid-column: 1 / -1; align-self: end; line-height: 16px; }
-.lk:hover, .lk.is-hover { background: color-mix(in srgb, var(--key), var(--ink) 5%); }
-.lk:active, .lk.is-down { transform: translateY(2px); box-shadow: 0 0 0 1px var(--edge), 0 1px 0 0 var(--skirt); }
+.lk:hover, .lk.is-hover { background: color-mix(in srgb, var(--face), var(--ink) 5%); }
+.lk:active, .lk.is-down { transform: translateY(3px); box-shadow: 0 0 0 1px var(--rim), 0 0 0 0 var(--base); }   /* slides down onto the skirt, which stays put */
 .lk[aria-pressed="true"] .slot { background: var(--ink); box-shadow: none; }
-.lk:disabled { background: var(--panel); box-shadow: 0 0 0 1px var(--rule); transform: none; color: var(--faint); cursor: not-allowed; margin-bottom: 0; margin-top: 3px; }
+.lk:disabled, .lk:disabled:hover, .lk:disabled:active { --face: var(--panel); --rim: var(--rule); --base: var(--rule); background: var(--face); box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); transform: none; color: var(--faint); cursor: not-allowed; }   /* greyed, at rest: same key, three grey colours */
 .lk:disabled .slot { background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 3px); box-shadow: none; }
 .lk:disabled kbd { color: var(--faint); }
 .lk.hold .slot { width: 100%; grid-column: 1 / -1; }
@@ -251,11 +283,9 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .lk.hold.is-half .slot::after { width: 55%; }
 .lk.hold.done .slot::after { width: 100%; }
 .lk.hold kbd { display: none; }
-.lk.stop { --w: 152px; background: var(--warning); color: var(--on-signal); box-shadow: 0 0 0 1px var(--warning-deep), 0 3px 0 0 var(--warning-deep); }
-.lk.stop:hover { background: color-mix(in srgb, var(--warning), #fff 8%); }
+.lk.stop { --face: var(--warning); --rim: var(--warning-deep); --base: var(--warning-deep); --w: 152px; color: var(--on-signal); }
 .lk.stop .slot { background: var(--warning-deep); box-shadow: none; }
 .lk.stop .slot::after { background: var(--on-signal); }
-.lk.stop:active { box-shadow: 0 0 0 1px var(--warning-deep), 0 1px 0 0 var(--warning-deep); }
 .lk .sub { display: block; font-weight: 400; font-size: 11px; line-height: 11px; color: var(--graphite); }
 .lk.mode { --w: 120px; }
 
@@ -371,7 +401,7 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .study .ex .lk { --w: 72px; }
 .study .job { display: grid; grid-template-columns: 32px 1fr; font-size: 11px; line-height: 14px; }
 .study .job dt { color: var(--paper-2); }
-.study p { color: #22221F; font-size: 12px; line-height: 16px; }
+.study p { color: var(--paper-text); font-size: 12px; line-height: 16px; }
 .study.dim .ex { opacity: 0.6; }
 
 /* ════ scope field ═════════════════════════════════════════════ */
@@ -395,13 +425,18 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .foci > div { background: var(--panel); color: var(--ink); padding: 24px 18px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .foci .cap { color: var(--graphite); } .foci .cap b { color: var(--ink); }
 .f-ring { outline: 2px solid var(--auto) !important; outline-offset: 3px; }
-.f-bar { box-shadow: 0 0 0 1px var(--edge), 0 3px 0 0 var(--skirt), 0 9px 0 0 var(--ink) !important; }
+.f-dash { outline: 1px dashed var(--ink) !important; outline-offset: 5px; }
 .f-inv kbd { background: var(--ink); color: var(--on-ink) !important; padding: 2px 3px; margin: -4px -4px 0 0 !important; }
 
 .anat { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
-.anat svg text { font-family: var(--face); font-size: 11px; fill: #4A4A44; }
-.anat svg .dim { stroke: #4A4A44; stroke-width: 0.75; fill: none; }
-.anat svg .num { font-weight: 700; fill: #000; font-size: 12px; }
+.anat svg text { font-family: var(--face); font-size: 11px; fill: var(--paper-2); }
+.anat svg .dim { stroke: var(--paper-2); stroke-width: 0.75; fill: none; }
+.anat svg circle { fill: var(--paper-2); }
+.anat .kd { position: relative; width: 560px; height: 250px; }
+.anat .k3 { position: absolute; left: 120px; top: 40px; }
+.anat .k3 .lk { zoom: 3; }   /* the real key, drawn at 3 : 1 */
+.anat .kd svg { position: absolute; inset: 0; pointer-events: none; }   /* dimensions over the key; presses go through */
+.anat svg .num { font-weight: 700; fill: var(--paper-ink); font-size: 12px; }
 .anat ol { list-style: none; counter-reset: a; display: flex; flex-direction: column; gap: 8px; }
 .anat li { counter-increment: a; display: grid; grid-template-columns: 22px 1fr; }
 .anat li::before { content: counter(a); font-weight: 700; font-size: 16px; }
@@ -423,11 +458,12 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .li .val.w { background: var(--warning); color: var(--on-signal); padding: 0 4px; }
 .li .val.a { color: var(--auto); }
 .nulls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: var(--chassis); padding: 2px; }
-.nulls > div { background-color: var(--panel); padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 4px; min-height: 108px; }
+.nulls > div { background-color: var(--panel); padding: 12px 12px 14px; display: grid; grid-template-rows: 14px 44px 16px auto; row-gap: 4px; align-content: start; min-height: 108px; }
+.nulls > div > .cap:last-child { grid-row: 4; }   /* label, value, age tag (when there is one), caption: same rows in every cell */
 .nulls .big { font-size: 40px; line-height: 40px; font-weight: 500; }
-.nulls .u { font-family: var(--face); font-stretch: 100%; font-size: 13px; color: var(--graphite); margin-left: 3px; }
+.nulls .u { font-family: var(--face); font-stretch: 100%; font-size: 13px; line-height: 0; color: var(--graphite); margin-left: 3px; }   /* the unit does not stretch the line */
 .nulls .stale .big { color: var(--faint); }
-.nulls .stale .age { align-self: flex-start; background: var(--caution); color: #000; font-weight: 600; font-size: 11px; padding: 0 4px; }
+.nulls .stale .age { grid-row: 3; justify-self: start; align-self: start; background: var(--caution); color: #000; font-weight: 600; font-size: 11px; padding: 0 4px; }
 .emptyview { position: relative; height: 150px; background-color: var(--sunk); }
 .emptyview svg.reg { position: absolute; width: 20px; height: 20px; color: var(--graphite); }
 .emptyview h4 { position: absolute; left: 48px; top: 26px; font-size: 64px; line-height: 60px; font-weight: 700; color: var(--ink); opacity: 0.18; letter-spacing: -0.02em; }
@@ -447,8 +483,10 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 
 <div class="bar"><div class="in">
   <span>Graphics standards, five sheets and a cover. Every control on these sheets works.</span>
-  <span class="cap" style="color:#000">Plates</span>
-  <div class="seg" role="radiogroup" id="theme"><button role="radio" aria-checked="true" data-t="both">Day and night</button><button role="radio" aria-checked="false" data-t="day">Day</button><button role="radio" aria-checked="false" data-t="night">Night</button></div>
+  <div class="opts">
+    <label class="mix" title="Page: chassis and panel, or the old mix (half chassis, half skirt)"><button class="sq" id="pagemix" data-flag="page" data-on="mix" aria-pressed="false"></button>Mixed page</label>
+  </div>
+  <div class="plates"><span class="cap" style="color:var(--paper-ink)">Plates</span><div class="seg" role="radiogroup" id="theme"><button role="radio" aria-checked="true" data-t="both">Day and night</button><button role="radio" aria-checked="false" data-t="day">Day</button><button role="radio" aria-checked="false" data-t="night">Night</button></div></div>
 </div></div>
 
 <!-- ══════════════════════════ COVER ════════════════════════════ -->
@@ -479,13 +517,13 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
       <span class="cap"><b>Text and numbers together.</b> Text face, tabular figures.</span>
       <p class="mixed">Vehicle 3 is climbing through <b>42.5 m</b> at <b>7.1 m/s</b> with 24 % battery left. Waypoint 4 of 9 is 109 m ahead.</p>
       <p class="mixed sm">The same sentence at 13 px, where most of the screen lives: vehicle 3 is climbing through 42.5 m at 7.1 m/s with 24 % battery left.</p>
-      <p class="mixed sm" style="font-size:11px;line-height:14px;color:#4A4A44">And at 11 px, for labels: altitude above home, 8,520.65 m; link 1lI 0O.</p>
+      <p class="mixed sm" style="font-size:11px;line-height:14px;color:var(--paper-2)">And at 11 px, for labels: altitude above home, 8,520.65 m; link 1lI 0O.</p>
     </div>
   </div>
   <div class="cv-cuts">
-    <div><span class="cap"><b>Readout</b> 24 px and up</span><span class="big fn-n" style="font-weight:600">42.5</span><span class="cap" data-c="narrow">Archivo</span></div>
-    <div><span class="cap"><b>Table</b> 16 px and up</span><span class="big fn-s" style="font-weight:600">42.5</span><span class="cap" data-c="semi">Archivo</span></div>
-    <div><span class="cap"><b>Text</b> everything else</span><span class="big" style="font-weight:600">42.5</span><span class="cap" data-c="text">Archivo</span></div>
+    <div class="set"><span class="cap"><b>Character set</b> Text face</span>
+      <p>ABCDEFGHIJKLMNOPQRSTUVWXYZ</p><p>abcdefghijklmnopqrstuvwxyz</p><p>. , : ; ! ? ' " * / \ ( ) [ ] { } @ # % &amp; + − = &lt; &gt; _ – — ° …</p>
+      <span class="cap" data-c="text">Archivo</span></div>
     <div>
       <span class="cap"><b>Do the figures line up?</b></span>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
@@ -539,7 +577,7 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
       <div class="plate figs">
         <div class="col p fn-n"><div class="cap">Proportional, not used</div>11.1<br>42.5<br>108.0<br>7.7</div>
         <div class="col fn-n"><div class="cap"><b>Tabular, always</b></div>11.1<br>42.5<br>108.0<br>7.7</div>
-        <p style="color:#22221F;padding-top:24px;max-width:44ch">Compare the ones in 11.1 with the 7.7: proportional ones are narrow, so decimal points drift. Tabular is switched on once, on the body, so nobody has to remember it.</p>
+        <p style="color:var(--paper-text);padding-top:24px;max-width:44ch">Compare the ones in 11.1 with the 7.7: proportional ones are narrow, so decimal points drift. Tabular is switched on once, on the body, so nobody has to remember it.</p>
       </div>
     </section>
 
@@ -547,11 +585,11 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
       <h2><small>1.5</small>Six sizes</h2>
       <div class="plate scale">
         <span class="sz">64</span><span class="fn-n" style="font-size:64px;line-height:56px;font-weight:700">3</span><span class="cap">Readout 700. The selected vehicle.</span>
-        <span class="sz">40</span><span class="fn-n" style="font-size:40px;line-height:40px;font-weight:500">42.5<span style="font-size:13px;color:#4A4A44;font-family:var(--face);font-stretch:100%"> m</span>&emsp;7.1<span style="font-size:13px;color:#4A4A44;font-family:var(--face);font-stretch:100%"> m/s</span></span><span class="cap">Readout 500. Primary values, page titles.</span>
+        <span class="sz">40</span><span class="fn-n" style="font-size:40px;line-height:40px;font-weight:500">42.5<span style="font-size:13px;color:var(--paper-2);font-family:var(--face);font-stretch:100%"> m</span>&emsp;7.1<span style="font-size:13px;color:var(--paper-2);font-family:var(--face);font-stretch:100%"> m/s</span></span><span class="cap">Readout 500. Primary values, page titles.</span>
         <span class="sz">24</span><span class="fn-n" style="font-size:24px;font-weight:500">139 m&emsp;2.4 km&emsp;6 min</span><span class="cap">Readout 500. Secondary values.</span>
         <span class="sz">16</span><span class="fn-s" style="font-size:16px;font-weight:600">BAT_LOW_THR&emsp;3.5 V&emsp;Mission, waypoint 4 of 9</span><span class="cap">Table 600. Parameters, mode, command text.</span>
         <span class="sz">13</span><span>Flying to waypoint 4 of 9, 109 m ahead.&ensp;<b>Hold all</b></span><span class="cap">Text 400 and 600. Body, key legends.</span>
-        <span class="sz">11</span><span style="font-size:11px;color:#4A4A44">Altitude above home&emsp;F3&emsp;Hold to confirm</span><span class="cap">Text 400. Labels, units, shortcuts.</span>
+        <span class="sz">11</span><span style="font-size:11px;color:var(--paper-2)">Altitude above home&emsp;F3&emsp;Hold to confirm</span><span class="cap">Text 400. Labels, units, shortcuts.</span>
       </div>
     </section>
   </div>
@@ -571,7 +609,7 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
       <p>Revision A painted every surface near white, so keys, panels and empty space all competed. Revision B keeps the layout and moves only the surfaces.</p>
       <div class="plate compare">
         <div><span class="cap"><b>Rev A</b> Everything near white</span>
-          <div class="mini" style="--chassis:#C9C9C4;--panel:#EBEBE7;--sunk:#E1E1DC;--key:#F6F6F3;--edge:#A9A9A3;--skirt:#8E8E88;--rule:#D3D3CE;--graphite:#5E5E59">
+          <div class="mini" style="--chassis:#C9C9C4;--panel:#EBEBE7;--sunk:#E1E1DC;--key:#F6F6F3;--edge:#A9A9A3;--skirt:#8E8E88;--rule:#D3D3CE;--graphite:#5E5E59;--ink:#000000;--faint:#76756F;--on-ink:#D3D2CB">
             <div><span class="l">Altitude</span><span class="big fn-n">42.5<small> m</small></span></div>
             <div><span class="l">Vehicle 3</span><div class="keys"><button class="lk" tabindex="-1"><span class="slot"></span><span class="lg">Arm</span></button><button class="lk" tabindex="-1" aria-pressed="true"><span class="slot"></span><span class="lg">Map</span></button></div></div>
           </div></div>
@@ -592,12 +630,12 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
     <section class="part">
       <h2><small>2.3</small>Day budget</h2>
       <p>Each colour's width is roughly how much of a working screen it covers. Signal colours are slivers on purpose. Click any bar to change that colour on every sheet.</p>
-      <div class="plate"><div class="budget" data-scope="day"></div><div class="budget-scale cap"><span>Most of the screen</span><span>A few pixels, when something happens</span></div></div>
+      <div class="plate day-only"><div class="budget" data-scope="day"></div><div class="budget-scale cap"><span>Most of the screen</span><span>A few pixels, when something happens</span></div></div>
     </section>
     <section class="part">
       <h2><small>2.4</small>Night budget</h2>
       <p>Night is not an inversion. Surfaces drop to near black, text stays off-white, and each signal colour gets brighter so it keeps its contrast.</p>
-      <div class="plate"><div class="budget night" data-scope="night"></div></div>
+      <div class="plate night-only"><div class="budget night" data-scope="night"></div></div>
     </section>
 
     <section class="part">
@@ -634,7 +672,7 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 
         <div class="study"><div class="head"><b>Latch key</b><span class="verdict yes">Chosen</span></div>
           <div class="from">The original key, its caption replaced by a slot</div>
-          <div class="ex"><button class="lk" data-latch><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><button class="lk" data-latch aria-pressed="true"><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button><button class="lk hold"><span class="slot"></span><span class="lg">Land</span></button></div>
+          <div class="ex"><button class="lk"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><button class="lk" aria-pressed="true"><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button><button class="lk hold"><span class="slot"></span><span class="lg">Land</span></button></div>
           <dl class="job"><dt>Job</dt><dd>Commands and views. Anything pressed once.</dd></dl>
           <p>The one depth cue kept is a flat 3 px skirt with no shading, as in the original mockup. It marks what can be pressed. The slot says on or off; on hold keys it is a progress track.</p></div>
 
@@ -744,23 +782,21 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
     <section class="part">
       <h2><small>4.1</small>Latch key, construction</h2>
       <div class="plate anat">
-        <svg viewBox="0 0 560 250" width="100%" aria-label="Latch key drawn at three times size with dimensions">
-          <rect x="120" y="40" width="264" height="144" rx="6" fill="#EEEDE8" stroke="#8C8B85" stroke-width="3"/>
-          <rect x="121.5" y="184" width="261" height="9" fill="#6E6D68"/>
-          <rect x="150" y="67" width="48" height="15" fill="#C5C4BD" stroke="#8C8B85"/>
-          <text x="345" y="76" style="font-size:30px;fill:#45453F">A</text>
-          <text x="150" y="160" style="font-size:40px;font-weight:600;fill:#000">Arm</text>
+        <div class="kd">
+          <div class="k3"><button class="lk" aria-pressed="false"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button></div>
+          <svg viewBox="0 0 560 250" width="560" height="250" aria-label="The latch key at three times size, with dimensions. Press it.">
           <path class="dim" d="M120 22 H384 M120 16 V28 M384 16 V28"/><text x="252" y="14" text-anchor="middle" class="num">88</text>
           <path class="dim" d="M100 40 V184 M94 40 H106 M94 184 H106"/><text x="90" y="116" text-anchor="end" class="num">48</text>
           <path class="dim" d="M100 184 V193 M94 193 H106"/><text x="90" y="198" text-anchor="end" class="num">3</text>
-          <path class="dim" d="M150 96 H198 M150 92 V100 M198 92 V100"/><text x="174" y="110" text-anchor="middle" class="num">16 × 5</text>
+          <path class="dim" d="M150 96 H198 M150 92 V100 M198 92 V100" style="stroke:#4A4A44"/><text x="174" y="110" text-anchor="middle" class="num" style="fill:#000">16 × 5</text>
           <path class="dim" d="M120 230 H150 M120 225 V235 M150 225 V235"/><text x="135" y="246" text-anchor="middle" class="num">10</text>
           <path class="dim" d="M198 74 L430 74"/><circle cx="430" cy="74" r="2" fill="#4A4A44"/><text x="438" y="78" class="num">1</text>
           <path class="dim" d="M356 66 L430 46"/><circle cx="430" cy="46" r="2" fill="#4A4A44"/><text x="438" y="50" class="num">2</text>
           <path class="dim" d="M232 150 L430 150"/><circle cx="430" cy="150" r="2" fill="#4A4A44"/><text x="438" y="154" class="num">3</text>
           <path class="dim" d="M384 189 L430 205"/><circle cx="430" cy="205" r="2" fill="#4A4A44"/><text x="438" y="209" class="num">4</text>
           <text x="470" y="236">Drawn at 3 : 1</text>
-        </svg>
+          </svg>
+        </div>
         <ol>
           <li><div><b>Slot</b><span>16 × 5, outlined. Empty is off, ink is latched, hatched is unavailable. Hold keys: full width, fills in 600 ms.</span></div></li>
           <li><div><b>Shortcut</b><span>11 px graphite, top right. Omitted on hold keys; a hold is never one keystroke.</span></div></li>
@@ -775,7 +811,7 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
       <p>Focus has to show on every surface, including the red key and the black selected row, without meaning anything else.</p>
       <div class="plate foci">
         <div><button class="lk f-ring" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Blue ring.</b> Rejected. Blue means the autopilot is flying; focus would spend that meaning.</span></div>
-        <div><button class="lk f-bar" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Ink bar.</b> Rejected. Reads as the selected tab.</span></div>
+        <div><button class="lk f-dash" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Dashed hairline.</b> Rejected. Clear on every surface and needs no colour, but the map draws survey areas and geofences in dashes, so a dashed key reads as a region.</span></div>
         <div><button class="lk f-inv" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Inverted shortcut.</b> Rejected. Too small to find across a busy screen.</span></div>
         <div><button class="lk crop-on" tabindex="-1"><span class="slot"></span><kbd>H</kbd><span class="lg">Hold</span></button><span class="cap"><b>Crop marks.</b> Chosen. Four ink corners, 8 px long, 6 px out. The same mark on keys, fields, tabs and segments. Press Tab anywhere on this page to see it.</span></div>
       </div>
@@ -791,7 +827,7 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
             <div class="lab"><button class="lk"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Rest</span></div>
             <div class="lab"><button class="lk is-hover"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Hover</span></div>
             <div class="lab"><button class="lk is-down"><span class="slot"></span><kbd>A</kbd><span class="lg">Arm</span></button><span class="cap">Pressed</span></div>
-            <div class="lab"><button class="lk" aria-pressed="true" data-latch><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button><span class="cap">Latched</span></div>
+            <div class="lab"><button class="lk" aria-pressed="true"><span class="slot"></span><kbd>V</kbd><span class="lg">Map</span></button><span class="cap">Latched</span></div>
           </div>
           <div class="row">
             <div class="lab"><button class="lk hold"><span class="slot"></span><span class="lg">Return</span></button><span class="cap">Hold key</span></div>
@@ -889,42 +925,75 @@ const COMBOS = [
     note: 'An engineer’s grotesque with squared curves. The 1, l and I are unmistakable, which matters in parameter names.' },
   { id: 'saira', name: 'Saira', by: 'Omnibus-Type', text: 'Saira', semi: 'Saira Semi Condensed', narrow: 'Saira Condensed', sw: ['100%', '100%'],
     note: 'Squared rounds and flat terminals. It reads like the lettering on an instrument bezel, technical without being cold.' },
-  { id: 'sofia', name: 'Sofia Sans', by: 'Lettersoup', text: 'Sofia Sans', semi: 'Sofia Sans Semi Condensed', narrow: 'Sofia Sans Condensed', sw: ['100%', '100%'],
-    note: 'Humanist, with open apertures and a warm hand. The friendliest of the five, and still clear at 11 px.' },
+  { id: 'saira-plex', name: 'Saira + Plex', by: 'Omnibus-Type, figures IBM Plex', text: 'Saira', semi: 'Saira Semi Condensed', narrow: 'Saira Condensed', sw: ['100%', '100%'], fig: true,
+    note: 'Saira, with only the figures 0 to 9 taken from IBM Plex so numbers line up.' },
 ];
 const q = (f) => `'${f}', ${SANS}`;
+const ff = (c, k) => (c.fig ? (k === 'text' ? "'Plex Digits', " : "'Plex Digits Condensed', ") : '') + q(c[k]);
 const rail = document.getElementById('combos'), pairs = document.getElementById('pairs');
 COMBOS.forEach((c, i) => {
   rail.insertAdjacentHTML('beforeend', `<button class="combo" role="radio" aria-checked="false" data-i="${i}"><i>${i + 1}</i><span>
     <b style="font-family:${q(c.text)}">${c.name}</b>
-    <span class="smp"><span style="font-family:${q(c.text)}">Aa</span><span style="font-family:${q(c.narrow)};font-stretch:${c.sw[1]}">42.5</span></span>
+    <span class="smp"><span style="font-family:${ff(c, 'text')}">Aa</span><span style="font-family:${ff(c, 'narrow')};font-stretch:${c.sw[1]}">42.5</span></span>
     <small>${c.text}${c.narrow !== c.text ? ' with ' + c.narrow : ', three widths'}</small></span></button>`);
   pairs.insertAdjacentHTML('beforeend', `<button class="pair" data-i="${i}">
     <span class="cap">${i + 1}</span><b style="font-family:${q(c.text)}">${c.name}</b>
-    <span class="n" style="font-family:${q(c.narrow)};font-stretch:${c.sw[1]}">8,520.6</span>
-    <span class="t" style="font-family:${q(c.text)}">Vehicle 3 is at 42.5 m, 24 % battery. 1lI 0O 6 5 8</span>
+    <span class="n" style="font-family:${ff(c, 'narrow')};font-stretch:${c.sw[1]}">8,520.6</span>
+    <span class="t" style="font-family:${ff(c, 'text')}">Vehicle 3 is at 42.5 m, 24 % battery. 1lI 0O 6 5 8</span>
     <span class="cap">${c.by}</span></button>`);
 });
 function tabularOK(fam, stretch) {
-  const mk = (t) => { const s = document.createElement('span'); s.textContent = t; s.style.cssText = `position:absolute;visibility:hidden;font:600 40px ${q(fam)};font-stretch:${stretch};font-variant-numeric:tabular-nums`; document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
+  const mk = (t) => { const s = document.createElement('span'); s.textContent = t; s.style.cssText = `position:absolute;visibility:hidden;font:600 40px ${fam};font-stretch:${stretch};font-variant-numeric:tabular-nums`; document.body.appendChild(s); const w = s.getBoundingClientRect().width; s.remove(); return w; };
   return Math.abs(mk('1111') - mk('0000')) < 0.5;
 }
-function setCombo(i) {
+let cur = 0;
+function applyCombo(i) {
   const c = COMBOS[i], r = document.documentElement.style;
-  r.setProperty('--face', q(c.text)); r.setProperty('--face-semi', q(c.semi)); r.setProperty('--face-narrow', q(c.narrow));
+  r.setProperty('--face', ff(c, 'text')); r.setProperty('--face-semi', ff(c, 'semi')); r.setProperty('--face-narrow', ff(c, 'narrow'));
   r.setProperty('--semi', c.sw[0]); r.setProperty('--narrow', c.sw[1]);
   document.querySelectorAll('.combo').forEach((b) => b.setAttribute('aria-checked', +b.dataset.i === i));
   document.querySelectorAll('.pair').forEach((b) => b.setAttribute('aria-current', +b.dataset.i === i));
   const set = (k, v) => document.querySelectorAll(`[data-c="${k}"]`).forEach((e) => { e.textContent = v; });
   set('name', c.name); set('text', c.text); set('semi', c.semiL || c.semi); set('narrow', c.narrow); set('narrowL', c.narrowL || c.narrow);
-  set('by', c.by); set('note', c.note); set('idx', `${i + 1} of 5`);
+  set('by', c.by); set('note', c.note); set('idx', `${i + 1} of ${COMBOS.length}`);
+}
+function setCombo(i) {
+  const c = COMBOS[i];
+  cur = i; applyCombo(i);
+  document.fonts.load(`700 100px ${ff(c, 'narrow')}`, '0123456789').then(fitDigits);
+  document.fonts.ready.then(() => { if (typeof fitLabels === 'function') fitLabels(); });
   const tag = document.querySelector('[data-c="tnum"]');
-  document.fonts.ready.then(() => { const ok = tabularOK(c.narrow, c.sw[1]); tag.textContent = ok ? 'Tabular figures: yes' : 'Tabular figures: missing'; tag.classList.toggle('off', !ok); });
+  document.fonts.ready.then(() => { const ok = tabularOK(ff(c, 'narrow'), c.sw[1]); tag.textContent = ok ? 'Tabular figures: yes' : 'Tabular figures: missing'; tag.classList.toggle('off', !ok); });
   try { localStorage.setItem('gcs-guide-combo', i); } catch {}
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('.combo, .pair'); if (b) setCombo(+b.dataset.i); });
 let start = 0; try { start = +(new URLSearchParams(location.search).get('combo') ?? localStorage.getItem('gcs-guide-combo') ?? 0) || 0; } catch {}
 setCombo(start);
+
+/* ── cover strip: the 0 starts on the left margin, the 9 ends on the right ──
+   Each digit is centred in an equal cell, as tabular figures are, and the size is
+   set so the ink of the 0 and the 9 meets the margins in every pairing. The lowest
+   ink, round overshoot included, sits on the bottom of the band. */
+const dg = document.querySelector('.cv-band .dg');
+dg.innerHTML = [...'0123456789'].map((d) => `<span>${d}</span>`).join('');
+function fitDigits() {
+  const cs = getComputedStyle(dg), x = document.createElement('canvas').getContext('2d');
+  x.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+  x.fontStretch = { '75%': 'condensed', '87.5%': 'semi-condensed' }[cs.fontStretch] || 'normal';
+  const m = [...'0123456789'].map((d) => x.measureText(d));
+  const cell = Math.max(...m.map((g) => g.width));
+  const at = m.map((g, i) => i * cell + (cell - g.width) / 2);   // origin of each digit, at 100 px
+  const from = at[0] - m[0].actualBoundingBoxLeft, to = at[9] + m[9].actualBoundingBoxRight;
+  const k = dg.clientWidth / (to - from);
+  dg.style.fontSize = `${100 * k}px`;
+  const sink = Math.max(...m.map((g) => g.actualBoundingBoxDescent)) * k;   // ink below the baseline
+  const probe = document.createElement('i'); probe.style.cssText = 'display:inline-block;width:0;height:0';
+  const first = dg.children[0]; first.style.top = '0px'; first.append(probe);
+  const base = probe.getBoundingClientRect().bottom - first.getBoundingClientRect().top;   // baseline, from the top of a digit
+  probe.remove();
+  // the baseline snaps to whole pixels; round down the page so no sliver of black shows under the ink
+  [...dg.children].forEach((e, i) => { e.style.left = `${(at[i] - from) * k}px`; e.style.top = `${Math.ceil(dg.clientHeight - sink - base)}px`; });
+}
 
 /* ── night copy of every day plate ─────────────────────────── */
 document.querySelectorAll('.duo').forEach((duo) => {
@@ -937,18 +1006,23 @@ document.querySelectorAll('.duo').forEach((duo) => {
 
 /* ── colour budgets with live pickers ──────────────────────── */
 const BUDGET = [['chassis', 14], ['panel', 32], ['sunk', 13], ['key', 9], ['edge', 3], ['skirt', 2], ['rule', 3], ['ink', 8], ['graphite', 4], ['faint', 2.5], ['auto', 2.2], ['caution', 1.6], ['warning', 1.6]];
-const nightRule = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).find((r) => r.selectorText === '.night');
-const read = (scope, n) => (scope === 'night' ? nightRule.style.getPropertyValue('--' + n) : getComputedStyle(document.documentElement).getPropertyValue('--' + n)).trim();
-const write = (scope, n, v) => scope === 'night' ? nightRule.style.setProperty('--' + n, v) : document.documentElement.style.setProperty('--' + n, v);
+const rules = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } });
+const tokenRule = { day: rules.find((r) => r.selectorText === ':root'), night: rules.find((r) => r.selectorText?.startsWith('.night')) };
+const read = (scope, n) => tokenRule[scope].style.getPropertyValue('--' + n).trim();
+const write = (scope, n, v) => tokenRule[scope].style.setProperty('--' + n, v);
 const lum = (hex) => { const h = hex.replace('#', ''); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 document.querySelectorAll('.budget').forEach((el) => {
   const scope = el.dataset.scope;
   el.innerHTML = BUDGET.map(([n, w]) => { const v = read(scope, n);
-    return `<label class="c" style="flex:${w} 1 0;background:var(--${n});color:${lum(v) > 0.45 ? '#000' : '#fff'}" title="${n} ${v}"><input type="color" value="${v}" data-scope="${scope}" data-name="${n}"><b>${w >= 3 ? n : ''}</b><span>${w >= 3 ? v : ''}</span></label>`; }).join('');
+    return `<label class="c" style="flex:${w} 1 0;background:var(--${n});color:${lum(v) > 0.45 ? '#000' : '#fff'}" title="${n} ${v}"><input type="color" value="${v}" data-scope="${scope}" data-name="${n}"><span class="t"><b>${n}</b><i>${v}</i></span></label>`; }).join('');
 });
+function fitLabels() {
+  document.querySelectorAll('.budget .c').forEach((c) => { c.classList.remove('v'); if (c.scrollWidth > c.clientWidth) c.classList.add('v'); });
+}
+document.fonts.ready.then(fitLabels);
 document.addEventListener('input', (e) => {
   const t = e.target;
-  if (t.dataset.name) { write(t.dataset.scope, t.dataset.name, t.value); const c = t.closest('.c'); c.style.color = lum(t.value) > 0.45 ? '#000' : '#fff'; const s = c.querySelector('span'); if (s.textContent) s.textContent = t.value; }
+  if (t.dataset.name) { write(t.dataset.scope, t.dataset.name, t.value); const c = t.closest('.c'); c.style.color = lum(t.value) > 0.45 ? '#000' : '#fff'; c.querySelector('i').textContent = t.value; }
   if (t.hasAttribute('data-live')) {
     const v = t.value.trim().toLowerCase(), chip = t.closest('.well').querySelector('.scope'), msg = t.closest('.fld').querySelector('[data-msg]');
     const page = /^[a-z]+_[a-z_]*$/i.test(v) || ['setup', 'analyze', 'plan', 'settings', 'parameters'].includes(v);
@@ -960,14 +1034,20 @@ document.addEventListener('input', (e) => {
 
 /* ── clicks: latch, segments, tabs ─────────────────────────── */
 document.addEventListener('click', (e) => {
-  const l = e.target.closest('.lk[data-latch]');
+  const l = e.target.closest('.lk[aria-pressed]');
   if (l) l.setAttribute('aria-pressed', l.getAttribute('aria-pressed') !== 'true');
   const s = e.target.closest('.seg button');
   if (s) {
     s.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', x === s));
     const t = s.dataset.t;
-    if (t) document.querySelectorAll('.duo').forEach((d) => { const [day, night] = d.children; day.hidden = t === 'night'; night.hidden = t === 'day'; d.style.gridTemplateColumns = t === 'both' ? '' : 'minmax(0,1fr)'; });
+    if (t) {
+      document.documentElement.dataset.plates = t;
+      document.querySelectorAll('.duo').forEach((d) => { const [day, night] = d.children; day.hidden = t === 'night'; night.hidden = t === 'day'; d.style.gridTemplateColumns = t === 'both' ? '' : 'minmax(0,1fr)'; });
+      fitLabels(); holdLayout();
+    }
   }
+  const sq = e.target.closest('.bar .sq');
+  if (sq) { const on = sq.getAttribute('aria-pressed') !== 'true'; sq.setAttribute('aria-pressed', on); document.documentElement.dataset[sq.dataset.flag] = on ? sq.dataset.on : ''; }
   const t = e.target.closest('.tb');
   if (t) t.parentElement.querySelectorAll('.tb').forEach((x) => x.setAttribute('aria-selected', x === t));
 });
@@ -1049,6 +1129,26 @@ document.querySelectorAll('.tw').forEach((tw) => {
   win.addEventListener('keydown', (e) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
   set(+tw.dataset.v);
 });
+
+/* ── hold the layout still across pairings ──
+   Each face wraps and sits a little differently. Measure every block in every pairing
+   once and keep it at its tallest, so changing the pairing never moves a heading or a plate.
+   Runs again when the plates change between day, night and both. */
+let pinned = [];
+async function holdLayout() {
+  await Promise.all(COMBOS.flatMap((c) => ['text', 'semi', 'narrow'].flatMap((k) => [400, 500, 600, 700].map((w) => document.fonts.load(`${w} 16px ${ff(c, k)}`, 'Aa0')))));
+  pinned.forEach((e) => { e.style.minHeight = ''; });
+  const els = [...document.querySelectorAll('.sheet *')].filter((e) => !e.closest('svg') && getComputedStyle(e).display !== 'inline');
+  const hi = els.map(() => 0), lo = els.map(() => Infinity);
+  COMBOS.forEach((c, i) => {
+    applyCombo(i);
+    els.forEach((e, j) => { const h = e.getBoundingClientRect().height; hi[j] = Math.max(hi[j], h); lo[j] = Math.min(lo[j], h); });
+  });
+  applyCombo(cur);
+  pinned = els.filter((e, j) => hi[j] - lo[j] > 0.01);
+  els.forEach((e, j) => { if (hi[j] - lo[j] > 0.01) e.style.minHeight = `${hi[j]}px`; });
+}
+const held = holdLayout();
 </script>
 </body>
 </html>

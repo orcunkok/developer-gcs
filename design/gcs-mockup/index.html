@@ -205,7 +205,6 @@ button { cursor: pointer; background: none; border: 0; text-align: left; }
 .cells i { width: 8px; height: 4px; background: currentColor; }
 .cells i.off { opacity: 0.2; }
 .okrow { padding: calc(var(--u) * 1.5) calc(var(--u) * 2) calc(var(--u) * 2); }
-.okrow .label { display: flex; justify-content: space-between; margin-bottom: var(--u); }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip { min-width: 40px; height: 40px; padding: 0 6px; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   background: var(--key); box-shadow: inset 0 -2px 0 var(--key-edge), 0 0 0 1px var(--key-edge); border-radius: var(--key-r);
@@ -214,15 +213,9 @@ button { cursor: pointer; background: none; border: 0; text-align: left; }
 .chip.is-idle { color: var(--faint); }
 .chip.is-auto { color: var(--auto); }
 .chip.is-sel { background: var(--ink); color: var(--on-ink); box-shadow: 0 0 0 1px var(--ink); }
-.attn { display: grid; grid-template-columns: calc(var(--u) * 7) 1fr auto; width: 100%; min-height: calc(var(--u) * 8); border-bottom: 1px solid var(--rule); }
-.attn:last-child { border-bottom: 0; }
-.attn .num { font-size: 32px; font-weight: 700; font-stretch: var(--narrow); display: flex; align-items: center; justify-content: center; }
-.attn .num.is-caution { background: var(--caution); }
-.attn .num.is-warning { background: var(--warning); color: var(--on-warning); }
-.attn .mid { padding: var(--u) calc(var(--u) * 1.5); display: flex; flex-direction: column; justify-content: center; gap: 2px; }
-.attn .mid b { font-weight: 600; }
-.attn .why { font-size: var(--t-16); font-weight: 600; font-stretch: var(--narrow); padding: 0 calc(var(--u) * 2); display: flex; align-items: center; }
-.attn:hover { background: var(--panel-sunk); }
+.chip.is-caution { background: var(--caution); color: var(--ink); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25), 0 0 0 1px var(--caution); }
+.chip.is-warning { background: var(--warning); color: var(--on-warning); box-shadow: inset 0 -2px 0 var(--warning-edge), 0 0 0 1px var(--warning-edge); }
+.chip.is-sel.is-caution, .chip.is-sel.is-warning { box-shadow: 0 0 0 2px var(--ink); }
 
 .inst-top { display: grid; grid-template-columns: calc(var(--u) * 10) 1fr; height: calc(var(--u) * 10); border-bottom: 1px solid var(--rule); }
 .inst-top .num { font-size: var(--t-64); line-height: 1; font-weight: 700; font-stretch: var(--narrow); display: flex; align-items: center; justify-content: center; background: var(--ink); color: var(--on-ink); }
@@ -481,19 +474,9 @@ const W = {};
 /* ── Fly ── */
 W.fly = {
   side() {
-    const attention = fleet.filter((v) => issues(v).length && !sel.includes(v.id));
-    const quiet = fleet.filter((v) => !issues(v).length || sel.includes(v.id));
     let h = '';
-    if (attention.length) {
-      h += `<div class="mod"><div class="mod-head">Needs attention <span class="label">${attention.length}</span></div>${attention.map((v) => {
-        const [lv, why] = issues(v)[0];
-        return `<button class="attn" data-id="${v.id}"><span class="num is-${lv}">${v.id}</span>
-          <span class="mid"><b class="${modeCls(v)}">${v.mode}</b><span class="label">${f1(v.alt)} m, ${timeLeft(v)} min left</span></span><span class="why">${why}</span></button>`;
-      }).join('')}</div>`;
-    }
     if (fleet.length > 1) {
-      h += `<div class="mod okrow"><div class="label"><span>${attention.length ? `Nominal ${quiet.length}` : 'All vehicles nominal'}</span><span>Blue is autopilot</span></div>
-        <div class="chips">${quiet.map((v) => `<button class="chip ${sel.includes(v.id) ? 'is-sel' : 'is-' + level(v)}" data-id="${v.id}" title="${v.mode}">${v.id}${cells(v.batt)}</button>`).join('')}</div></div>`;
+      h += `<div class="mod okrow"><div class="chips">${fleet.map((v) => `<button class="chip is-${level(v)}${sel.includes(v.id) ? ' is-sel' : ''}" data-id="${v.id}" title="${v.mode}">${v.id}${cells(v.batt)}</button>`).join('')}</div></div>`;
     }
     h += `<div class="mod">${sel.length > 1 ? groupHtml() : instrument(primary())}</div><div class="side-fill"></div>`;
     return h;
