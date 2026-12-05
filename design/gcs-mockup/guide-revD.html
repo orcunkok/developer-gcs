@@ -265,7 +265,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 /* ════ latch key ═══════════════════════════════════════════════ */
 /* the key: one design for every key in the guide. A key takes three colours, face, edge and skirt; all else is shared.
    The thumbwheel is the same raised surface. */
-.lk, .tw { --face: var(--key); --rim: var(--edge); --base: var(--skirt); background: var(--face); box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); margin-bottom: 3px; }
+.lk, .tw, .vk-read { --face: var(--key); --rim: var(--edge); --base: var(--skirt); background: var(--face); box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); margin-bottom: 3px; }
 .lk { --w: 88px; position: relative; width: var(--w); height: 48px; flex: none; color: var(--ink); border-radius: 2px; font-weight: 600; white-space: nowrap; transition: transform 60ms, box-shadow 60ms; }
 /* the skeleton: each part has one place on every key; only the width changes */
 .lk > * { position: absolute; left: 10px; }
@@ -273,8 +273,8 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .lk kbd { left: auto; right: 10px; top: 9px; font: inherit; font-weight: 400; font-size: 11px; color: var(--graphite); text-box: trim-both cap alphabetic; }   /* shortcut, top right: capital level with the slot */
 .lk .sub { top: 17px; font-weight: 400; font-size: 11px; color: var(--graphite); text-box: trim-both cap alphabetic; }   /* sub text, under the slot */
 .lk .lg { top: 24px; line-height: 16px; }   /* main text */
-.lk:hover, .lk.is-hover { background: color-mix(in srgb, var(--face), var(--ink) 5%); }
-.lk:active, .lk.is-down { transform: translateY(3px); box-shadow: 0 0 0 1px var(--rim), 0 0 0 0 var(--base); }   /* slides down onto the skirt, which stays put */
+.lk:hover, .lk.is-hover, .vk-read:hover { background: color-mix(in srgb, var(--face), var(--ink) 5%); }
+.lk:active, .lk.is-down, .vk-read:active { transform: translateY(3px); box-shadow: 0 0 0 1px var(--rim), 0 0 0 0 var(--base); }   /* slides down onto the skirt, which stays put */
 .lk[aria-pressed="true"] .slot { background: var(--ink); box-shadow: none; }
 .lk:disabled, .lk:disabled:hover, .lk:disabled:active { --face: var(--panel); --rim: color-mix(in srgb, var(--rule), var(--edge)); --base: color-mix(in srgb, var(--rule), var(--edge)); background: var(--face); box-shadow: 0 0 0 1px var(--rim), 0 3px 0 0 var(--base); transform: none; color: var(--faint); cursor: not-allowed; }   /* greyed, at rest: same key, three grey colours */
 .lk:disabled .slot { background: repeating-linear-gradient(135deg, var(--rule) 0 1px, transparent 1px 3px); box-shadow: none; }
@@ -289,6 +289,118 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 .lk.stop .slot { background: var(--warning-deep); box-shadow: none; }
 .lk.stop .slot::after { background: var(--on-signal); }
 .lk.mode { --w: 120px; }
+
+/* ════ vehicle keys (sheet 6) ══════════════════════════════════ */
+.vk-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.vk-an { align-self: flex-start; }
+.vk-row > button:not(.vk-read), .vk-strip { position: relative; background: var(--key); box-shadow: 0 0 0 1px var(--edge); text-align: left; }
+.vk-row > button:not(.vk-read).on, .vk-strip.on { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.vk-row > button:not(.vk-read).on .a, .vk-strip.on .a { color: color-mix(in srgb, var(--auto), var(--on-ink) 45%); }
+/* 6.1 flight strips */
+.vk-strips { display: flex; flex-direction: column; gap: 3px; }
+.vk-strip { display: grid; grid-template-columns: 40px 1fr 64px 56px; align-items: center; height: 34px; padding-right: 10px; transition: transform 120ms; }
+.vk-strip b { font-size: 22px; font-weight: 700; text-align: center; box-shadow: inset -1px 0 0 var(--edge); line-height: 34px; }
+.vk-strip.on b { box-shadow: inset -1px 0 0 color-mix(in srgb, var(--on-ink) 30%, var(--ink)); }
+.vk-strip > span { padding-left: 10px; font-weight: 600; }
+.vk-strip > span:nth-child(n+3) { text-align: right; }
+.vk-strip.on { transform: translateX(8px); }
+/* 6.2 fuel tile */
+.vk-fuel { height: 78px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; isolation: isolate; }
+.vk-fuel::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--lvl); background: var(--sunk); z-index: -1; }
+.vk-fuel.lc::before { background: var(--caution); } .vk-fuel.lw::before { background: var(--warning); }
+.vk-fuel b { font-size: 26px; line-height: 24px; font-weight: 700; }
+.vk-fuel > span { font-size: 11px; line-height: 13px; font-weight: 600; }
+.vk-fuel.lw > span:last-child { color: var(--on-signal); }
+.vk-row > button.vk-fuel.on { background: var(--key); color: var(--ink); }
+.vk-fuel.on::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px var(--ink); }   /* the ink edge sits over the fill */
+.vk-fuel.on .a { color: var(--auto); }
+/* 6.3 readout tile */
+.vk-row > .vk-read { position: relative; text-align: left; border-radius: 2px; transition: transform 60ms, box-shadow 60ms; }   /* the regular key's surface: face, edge, skirt, press */
+.vk-row > .vk-read.on { transform: translateY(3px); box-shadow: 0 0 0 1px var(--rim), 0 0 0 0 var(--base); }   /* chosen: latched down on its skirt, like a switch */
+.vk-read { height: 48px; padding: 6px 4px 0; display: grid; grid-template-columns: auto 1fr; align-content: start; row-gap: 4px; }   /* number top left, battery top right, mode under the number */
+.vk-read b { font-size: 32px; line-height: 32px; font-weight: 700; text-box: trim-both cap alphabetic; }
+.vk-read .bt { justify-self: end; align-self: start; font-size: 11px; line-height: 13px; font-weight: 600; white-space: nowrap; }
+.vk-sw .lb { grid-column: 1 / -1; font-size: 11px; line-height: 13px; font-weight: 400; color: var(--graphite); }
+.vk-sw .win { grid-column: 1 / -1; height: 18px; overflow: hidden; }   /* one word shows, like a counter window */
+.vk-sw .drum { display: block; transition: transform 160ms cubic-bezier(.3,.7,.2,1); }
+.vk-sw .drum span { display: block; height: 18px; line-height: 18px; font-size: 15px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .vk-sw .drum { transition: none; } }
+/* the vehicle key: the regular key's surface, slot, press and latch, with its own places.
+   Top row: slot left and battery right, bottoms aligned. Mode under the battery.
+   ID bottom left and swarm group bottom right, sharing one baseline 9 px above the edge. */
+.vk-row > .lk.vk { --w: auto; }
+.lk.vk .top { right: 10px; top: 9px; display: flex; justify-content: space-between; align-items: flex-end; }
+.lk.vk .bt, .lk.vk .md, .lk.vk .gp { font-size: 11px; font-weight: 600; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.lk.vk .bt .c, .lk.vk .bt .w { display: inline-block; padding: 0; text-box: trim-both cap alphabetic; box-shadow: 0 0 0 2px var(--fill), -1px 0 0 2px var(--fill), 1px 0 0 2px var(--fill); }   /* the fill hugs the figure without moving it */
+.lk.vk .bt .c { --fill: var(--caution); } .lk.vk .bt .w { --fill: var(--warning); }
+.lk.vk .md { left: auto; right: 10px; top: 21px; }
+.lk.vk .id { top: auto; bottom: 9px; font-size: 26px; font-weight: 700; text-box: trim-both cap alphabetic; }
+.lk.vk .gp { left: auto; right: 10px; bottom: 9px; font-weight: 400; color: var(--graphite); }
+.lk.vk[aria-pressed="true"] { transform: translateY(3px); box-shadow: 0 0 0 1px var(--rim), 0 0 0 0 var(--base); }
+.vk-read .md { grid-column: 1 / -1; font-size: 11px; line-height: 12px; font-weight: 600; white-space: nowrap; }
+/* 6.4 endurance ladder */
+.vk-lad { display: flex; flex-direction: column; gap: 6px; }
+.lad-read { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.lad-read span { color: var(--graphite); }
+.lad-track { position: relative; height: 72px; background: var(--sunk); cursor: ew-resize; touch-action: none; user-select: none; }
+.lad-track .tick { position: absolute; bottom: 2px; transform: translateX(-50%); font-size: 10px; line-height: 12px; color: var(--graphite); }
+.lad-zone { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.lad-v { position: absolute; width: 24px; height: 22px; margin-left: -12px; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--key); box-shadow: 0 0 0 1px var(--edge); }
+.lad-v.gnd { background: transparent; box-shadow: inset 0 0 0 1px var(--graphite); color: var(--graphite); }
+.lad-v.lc { box-shadow: 0 0 0 1px var(--edge), inset 0 -4px 0 var(--caution); } .lad-v.lw { box-shadow: 0 0 0 1px var(--edge), inset 0 -4px 0 var(--warning); }
+.lad-v.on { background: var(--ink); color: var(--on-ink); }
+.lad-h { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none; }
+.lad-h i { position: absolute; left: -5px; top: -2px; width: 12px; height: 8px; background: var(--ink); }
+.lad-unit { font-size: 11px; color: var(--graphite); }
+/* 6.5 bearing ring */
+.vk-ring { position: relative; width: 210px; height: 210px; align-self: center; cursor: crosshair; touch-action: none; user-select: none; }
+.vk-ring svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.vk-ring circle { fill: none; stroke: var(--rule); }
+.vk-ring circle:last-of-type { stroke: var(--edge); }
+.vk-ring line { stroke: var(--ink); stroke-width: 2; }
+.vk-ring text { font-size: 8px; fill: var(--graphite); }
+.vk-ring .wedge { fill: color-mix(in srgb, var(--ink) 12%, transparent); stroke: var(--ink); stroke-width: 1; }
+.vk-ring .home { fill: var(--ink); }
+.ring-v { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--key); box-shadow: 0 0 0 1px var(--edge); }
+.ring-v.on { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.ring-v.gnd { display: none; }
+.ring-v i { position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; padding: 0; }
+
+/* ════ fleet selection (sheet 7) ═══════════════════════════════ */
+.fs { display: flex; flex-direction: column; gap: 14px; }
+.fs .a { color: var(--auto); }
+.fs .c { background: var(--caution); color: #000; padding: 0 3px; }
+.fs .w { background: var(--warning); color: var(--on-signal); padding: 0 3px; }
+.fs-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.fs-foot { display: flex; justify-content: space-between; font-size: 11px; line-height: 14px; color: var(--graphite); border-top: 1px solid var(--rule); padding-top: 8px; }
+.fs-foot b { color: var(--ink); font-weight: 600; }
+.fs-slot { width: 16px; height: 5px; background: var(--sunk); box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.35); }
+.fs-slot.on { background: var(--ink); box-shadow: none; }
+.fs-slot.half { background: linear-gradient(90deg, var(--ink) 50%, var(--sunk) 50%); box-shadow: none; }
+.fs-keys { gap: 4px; flex-wrap: nowrap; }
+.fs-keys .lk { --w: 78px; }   /* room for the longest mode, clear of the shortcut */
+.fs-keys .lg span { display: inline-block; line-height: 13px; }   /* the alarm fill hugs the figure, clear of the mode above */
+.fs-roster { background: var(--panel); box-shadow: 0 0 0 1px var(--rule); }
+.fs-roster button { width: 100%; display: grid; grid-template-columns: 28px 26px 1fr 52px 60px; align-items: center; height: 36px; padding-left: 10px; border-bottom: 1px solid var(--rule); text-align: left; }
+.fs-roster button:last-child { border-bottom: 0; }
+.fs-roster .hd { height: 28px; font-size: 11px; color: var(--graphite); }
+.fs-roster .n { font-weight: 700; font-size: 17px; }
+.fs-roster .r { text-align: right; padding-right: 10px; font-weight: 600; }
+.fs-roster button.on { background: var(--ink); color: var(--on-ink); }
+.fs-roster button.on .fs-slot { background: var(--on-ink); }
+.fs-roster button.on .a { color: color-mix(in srgb, var(--auto), var(--on-ink) 45%); }
+.fs-line { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 10px; background: var(--sunk); box-shadow: inset 0 1px 0 var(--edge); }
+.fs-line .to { font-size: 11px; color: var(--graphite); margin-right: 4px; }
+.fs-tok { height: 26px; min-width: 26px; padding: 0 7px; background: var(--ink); color: var(--on-ink); font-weight: 700; font-size: 15px; }
+.fs-tok small { font-weight: 400; font-size: 11px; margin-left: 5px; }
+.fs-line .ph { color: var(--graphite); font-size: 13px; }
+.fs-map { position: relative; height: 170px; background-color: var(--sunk); cursor: crosshair; touch-action: none; user-select: none; }
+.fs-v { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; display: grid; place-items: center; font-weight: 700; font-size: 15px; background: var(--key); box-shadow: 0 0 0 1px var(--edge); }
+.fs-v.on { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+.fs-v i { position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; padding: 0; }
+.fs-box { position: absolute; box-shadow: inset 0 0 0 1px var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); pointer-events: none; }
+.fs-groups .lk { --w: 96px; }
+.fs-vk .lk { --w: 44px; }
 
 /* ════ segment row ═════════════════════════════════════════════ */
 .seg { display: inline-flex; box-shadow: inset 0 0 0 1px var(--ink); }
@@ -483,7 +595,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 </aside>
 
 <div class="bar"><div class="in">
-  <span>Graphics standards, five sheets and a cover. Every control on these sheets works.</span>
+  <span>Graphics standards, seven sheets and a cover. Every control on these sheets works.</span>
   <div class="opts">
     <label class="mix" title="Page: chassis and panel, or the old mix (half chassis, half skirt)"><button class="sq" id="pagemix" data-flag="page" data-on="mix" aria-pressed="false"></button>Mixed page</label>
   </div>
@@ -541,7 +653,7 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
 <article class="sheet" id="s1">
   <header><b>dsb ground control</b><span>Graphics standards</span><em>1</em></header>
   <nav class="index"><div class="code fn-n">1</div>
-    <a class="on" href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a></nav>
+    <a class="on" href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a><a href="#s6"><b>6</b>Vehicle keys</a><a href="#s7"><b>7</b>Fleet selection</a></nav>
   <div class="body">
     <div class="lede"><h1 class="fn-n">Mark and type</h1><p>A ground station is mostly numbers. Each pairing below has a text face for words and small labels, and condensed cuts of a related face for numbers that need to be read across a room. The rules for picking them: a tall x-height, open shapes so 8 and 0 never merge, figures that line up, and nothing condensed at small sizes.</p></div>
 
@@ -594,14 +706,14 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 1 of 5</span><span>Mark and type</span><span>Rev D, December 2026</span></footer>
+  <footer><span>Sheet 1 of 7</span><span>Mark and type</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <!-- ══════════════════════════ SHEET 2 ══════════════════════════ -->
 <article class="sheet" id="s2">
   <header><b>dsb ground control</b><span>Graphics standards</span><em>2</em></header>
   <nav class="index"><div class="code fn-n">2</div>
-    <a href="#s1"><b>1</b>Mark and type</a><a class="on" href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a></nav>
+    <a href="#s1"><b>1</b>Mark and type</a><a class="on" href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a><a href="#s6"><b>6</b>Vehicle keys</a><a href="#s7"><b>7</b>Fleet selection</a></nav>
   <div class="body">
     <div class="lede"><h1 class="fn-n">Colour</h1><p>Two rules. A quiet screen means nothing needs you. And in daylight, light means touch: only the faces you can press are near white. Everything else steps down into mineral grey, so the screen stops glaring and your eye finds the controls.</p></div>
 
@@ -656,14 +768,14 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 2 of 5</span><span>Colour</span><span>Rev D, December 2026</span></footer>
+  <footer><span>Sheet 2 of 7</span><span>Colour</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <!-- ══════════════════════════ SHEET 3 ══════════════════════════ -->
 <article class="sheet" id="s3">
   <header><b>dsb ground control</b><span>Graphics standards</span><em>3</em></header>
   <nav class="index"><div class="code fn-n">3</div>
-    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a class="on" href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a></nav>
+    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a class="on" href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a><a href="#s6"><b>6</b>Vehicle keys</a><a href="#s7"><b>7</b>Fleet selection</a></nav>
   <div class="body">
     <div class="lede"><h1 class="fn-n">The control family</h1><p>A screen is not a panel of plastic. Shaded domes and lamps pretend to be objects you can push, and the pretence breaks the first time you use a mouse. Where a hardware control still earns its place, like the slide switch and the thumbwheel, it keeps its behaviour and loses its costume. Everything is drawn with what a screen does well: type, rules and solid fills.</p></div>
 
@@ -769,14 +881,14 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 3 of 5</span><span>The control family</span><span>Rev D, December 2026</span></footer>
+  <footer><span>Sheet 3 of 7</span><span>The control family</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <!-- ══════════════════════════ SHEET 4 ══════════════════════════ -->
 <article class="sheet" id="s4">
   <header><b>dsb ground control</b><span>Graphics standards</span><em>4</em></header>
   <nav class="index"><div class="code fn-n">4</div>
-    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a class="on" href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a></nav>
+    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a class="on" href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a><a href="#s6"><b>6</b>Vehicle keys</a><a href="#s7"><b>7</b>Fleet selection</a></nav>
   <div class="body">
     <div class="lede"><h1 class="fn-n">Keys, fields, focus</h1><p>The latch key is the control used most, so it gets a construction drawing and every state. Focus gets its own mark, borrowed from the printer: four crop corners that say "here" without spending a colour that already means something.</p></div>
 
@@ -860,14 +972,14 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 4 of 5</span><span>Keys, fields, focus</span><span>Rev D, December 2026</span></footer>
+  <footer><span>Sheet 4 of 7</span><span>Keys, fields, focus</span><span>Rev D, December 2026</span></footer>
 </article>
 
 <!-- ══════════════════════════ SHEET 5 ══════════════════════════ -->
 <article class="sheet" id="s5">
   <header><b>dsb ground control</b><span>Graphics standards</span><em>5</em></header>
   <nav class="index"><div class="code fn-n">5</div>
-    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a class="on" href="#s5"><b>5</b>Selection and empty</a></nav>
+    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a class="on" href="#s5"><b>5</b>Selection and empty</a><a href="#s6"><b>6</b>Vehicle keys</a><a href="#s7"><b>7</b>Fleet selection</a></nav>
   <div class="body">
     <div class="lede"><h1 class="fn-n">Selection and empty states</h1><p>Highlighting is a ranking. Each step up is stronger than the one below and there is only one way to show each. Empty is never blank: it says which kind of empty it is.</p></div>
 
@@ -910,8 +1022,111 @@ html[data-page="mix"] { --paper: color-mix(in srgb, var(--panel), var(--key) 35%
       </div>
     </section>
   </div>
-  <footer><span>Sheet 5 of 5</span><span>Selection and empty states</span><span>Rev D, December 2026</span></footer>
+  <footer><span>Sheet 5 of 7</span><span>Selection and empty states</span><span>Rev D, December 2026</span></footer>
 </article>
+
+<!-- ══════════════════════════ SHEET 6 ═══════════════════════════ -->
+<article class="sheet" id="s6">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>6</em></header>
+  <nav class="index"><div class="code fn-n">6</div>
+    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a><a class="on" href="#s6"><b>6</b>Vehicle keys</a><a href="#s7"><b>7</b>Fleet selection</a></nav>
+  <div class="body">
+    <div class="lede"><h1 class="fn-n">Vehicle keys</h1><p>The vehicle key carries three things: which vehicle, how it is doing, and whether a command will reach it. Five shapes for it, each using the space differently. Every one selects with a press, and All and None sit beside it.</p></div>
+
+    <section class="part">
+      <h2><small>6.1</small>Flight strips</h2>
+      <p>Borrowed from the paper strips air traffic controllers use to hold many aircraft in mind at once. One strip per vehicle, the number first, then mode, height and battery in fixed columns, so the eye reads down a column to compare the fleet. A selected strip fills with ink and slides out, as a controller cocks a strip to mark it.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="strips" data-sel="3,5"></div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>6.2</small>Fuel tile</h2>
+      <p>The tile is the battery gauge: its fill rises to the charge and turns amber or red when it runs low, so the whole fleet’s endurance reads in one glance. Selection is the ink edge from 5.1, which keeps the gauge readable.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="fuel" data-sel="2,5"></div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>6.3</small>Readout tile</h2>
+      <p>The number is the vehicle, set large in the readout cut. Mode and battery sit beneath it, small. Selected tiles fill with ink; an alarm keeps its amber or red figure inside the ink.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="readout" data-sel="1,3"></div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>6.4</small>Endurance ladder</h2>
+      <p>Select by time, not by name. Each vehicle sits on a line of minutes of battery left; drag the ink handle and everyone to its left is selected, so “bring home everyone under seven minutes” is one gesture. Press a vehicle to add or remove it by hand. A vehicle on the ground is hollow.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="ladder" data-sel="3,5" data-thr="7"></div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>6.5</small>Bearing ring</h2>
+      <p>Select by direction. Home is the centre, north is up, and each vehicle sits at its bearing and distance. Press and sweep around the ring: a wedge follows the hand and takes every vehicle inside it, so “everything working the north-east” is one stroke, with no map on screen. Press a vehicle to add or remove it.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="ring" data-sel="2"></div></div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 6 of 7</span><span>Vehicle keys</span><span>Rev D, December 2026</span></footer>
+</article>
+
+<!-- ══════════════════════════ SHEET 7 ═══════════════════════════ -->
+<article class="sheet" id="s7">
+  <header><b>dsb ground control</b><span>Graphics standards</span><em>7</em></header>
+  <nav class="index"><div class="code fn-n">7</div>
+    <a href="#s1"><b>1</b>Mark and type</a><a href="#s2"><b>2</b>Colour</a><a href="#s3"><b>3</b>The control family</a><a href="#s4"><b>4</b>Keys, fields, focus</a><a href="#s5"><b>5</b>Selection and empty</a><a href="#s6"><b>6</b>Vehicle keys</a><a class="on" href="#s7"><b>7</b>Fleet selection</a></nav>
+  <div class="body">
+    <div class="lede"><h1 class="fn-n">Fleet selection</h1><p>With five vehicles in the air, the costly mistake is a command that reaches more vehicles, or fewer, than you meant. Five studies, one set of rules: selection is ink, alarms stay visible inside it, All and None are one press away, and the recipient is always written out.</p></div>
+
+    <section class="part">
+      <h2><small>7.1</small>Vehicle keys</h2>
+      <p>Every vehicle is a latch key. Its number is its shortcut, the slot says it is selected, and mode and battery ride along, so you never select blind. Best for up to eight vehicles.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="keys" data-sel="3,5"></div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>7.2</small>Roster</h2>
+      <p>One row per vehicle, so it scales past ten. The slot in the header selects all, shows half when some are chosen, and clears when all are. Best for large fleets and long sessions.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="roster" data-sel="1,2,5"></div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>7.3</small>Target line</h2>
+      <p>The selection is written as the recipient of the next command. Quick sets choose by state, not by number: the set that matches the selection lights up. Best for operators who type.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="line" data-sel="1,2,3,5"></div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>7.4</small>Map lasso</h2>
+      <p>Select where the vehicles are. Drag a box around them; drag with Shift held to add. A vehicle with an alarm keeps its amber or red corner while selected. Best when position decides the task.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="map" data-sel="2,5"></div></div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2><small>7.5</small>Groups</h2>
+      <p>Saved teams, recalled with one key, as control groups work in strategy games. A group key latches while the selection matches it; press an empty group to save the current selection into it. Best for fixed teams, such as a survey pair.</p>
+      <div class="plate duo">
+        <div class="surf"><span class="cap"><b>Day</b></span><div class="fs" data-kind="groups" data-sel="1,2" data-groups='{"A":[1,2],"B":[4,5],"C":[]}'></div></div>
+      </div>
+    </section>
+  </div>
+  <footer><span>Sheet 7 of 7</span><span>Fleet selection</span><span>Rev D, December 2026</span></footer>
+</article>
+
 
 <script>
 /* ── type pairings ─────────────────────────────────────────── */
@@ -1130,6 +1345,115 @@ document.querySelectorAll('.tw').forEach((tw) => {
   win.addEventListener('wheel', (e) => { e.preventDefault(); step(e.deltaY < 0 ? 1 : -1); }, { passive: false });
   win.addEventListener('keydown', (e) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); step(d); } });
   set(+tw.dataset.v);
+});
+
+/* ── 6: fleet selection studies. One fleet, five ways to choose from it ── */
+const FLEET = [
+  { id: 1, grp: 'Alpha', min: 18, brg: 300, dist: 420, hdg: 90, link: 98, mode: 'Hold', alt: 42, bat: 71, air: true, x: 16, y: 34 },
+  { id: 2, grp: 'Alpha', min: 16, brg: 40, dist: 860, hdg: 30, link: 91, mode: 'Mission', auto: true, alt: 88, bat: 64, air: true, x: 38, y: 20 },
+  { id: 3, grp: '', min: 6, brg: 140, dist: 300, hdg: 200, link: 62, mode: 'Landing', auto: true, alt: 12, bat: 24, air: true, x: 60, y: 66 },
+  { id: 4, grp: '', min: 24, brg: 0, dist: 0, hdg: 0, link: 100, mode: 'Disarmed', alt: 0, bat: 96, air: false, x: 84, y: 78 },
+  { id: 5, grp: 'Bravo', min: 3, brg: 230, dist: 640, hdg: 250, link: 84, mode: 'Return', auto: true, alt: 60, bat: 12, air: true, x: 78, y: 28 },
+];
+const SETS = { All: FLEET, Airborne: FLEET.filter((v) => v.air), 'On ground': FLEET.filter((v) => !v.air), 'Low battery': FLEET.filter((v) => v.bat < 30), None: [] };
+const lvl = (v) => (v.bat < 15 ? 'w' : v.bat < 30 ? 'c' : '');
+const bat = (v) => `<span class="${lvl(v)}">${v.bat} %</span>`;
+const mode = (v) => `<span class="${v.auto ? 'a' : ''}">${v.mode}</span>`;
+const selOf = (el) => (el.dataset.sel ? el.dataset.sel.split(',').map(Number) : []);
+const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+const allNone = '<button class="lk" data-set="All"><span class="slot"></span><kbd>A</kbd><span class="lg">All</span></button><button class="lk" data-set="None"><span class="slot"></span><kbd>Esc</kbd><span class="lg">None</span></button>';
+const foot = (s) => `<div class="fs-foot"><span>Acting on <b>${s.length ? s.join(', ') : 'no vehicle'}</b></span><span>${s.length} of ${FLEET.length} selected</span></div>`;
+const FS = {
+  keys: (s) => `<div class="fs-row fs-keys">${FLEET.map((v) => `<button class="lk" data-v="${v.id}" aria-pressed="${s.includes(v.id)}"><span class="slot"></span><kbd>${v.id}</kbd><span class="sub">${mode(v)}</span><span class="lg">${bat(v)}</span></button>`).join('')}</div>
+    <div class="fs-row">${allNone}</div>`,
+  roster: (s) => { const all = s.length === FLEET.length;
+    return `<div class="fs-roster"><button class="hd" data-set="${all ? 'None' : 'All'}"><span class="fs-slot ${all ? 'on' : s.length ? 'half' : ''}"></span><span></span><span>${all ? 'Clear all' : 'Select all'}</span><span class="r">Alt</span><span class="r">Battery</span></button>
+    ${FLEET.map((v) => `<button data-v="${v.id}" class="${s.includes(v.id) ? 'on' : ''}"><span class="fs-slot"></span><span class="n fn-n">${v.id}</span>${mode(v)}<span class="r fn-n">${v.alt} m</span><span class="r">${bat(v)}</span></button>`).join('')}</div>`; },
+  line: (s) => `<div class="fs-line"><span class="to">To</span>${s.length ? s.map((id) => `<button class="fs-tok fn-n" data-v="${id}" title="Remove ${id}">${id}<small>×</small></button>`).join('') : '<span class="ph">No vehicle. Choose a set below</span>'}</div>
+    <div class="seg" role="radiogroup">${Object.keys(SETS).map((k) => `<button role="radio" data-set="${k}" aria-checked="${same(s, SETS[k].map((v) => v.id))}">${k}</button>`).join('')}</div>`,
+  map: (s) => `<div class="fs-map grille">${FLEET.map((v) => `<button class="fs-v fn-n ${s.includes(v.id) ? 'on' : ''}" data-v="${v.id}" style="left:${v.x}%;top:${v.y}%">${v.id}${lvl(v) ? `<i class="${lvl(v)}"></i>` : ''}</button>`).join('')}</div>
+    <div class="fs-row">${allNone}</div>`,
+  groups: (s, el) => { const g = JSON.parse(el.dataset.groups);
+    return `<div class="fs-row fs-vk">${FLEET.map((v) => `<button class="lk" data-v="${v.id}" aria-pressed="${s.includes(v.id)}"><span class="slot"></span><span class="lg">${v.id}</span></button>`).join('')}</div>
+    <div class="fs-row fs-groups">${Object.entries(g).map(([k, m]) => `<button class="lk" data-grp="${k}" aria-pressed="${m.length > 0 && same(s, m)}"><span class="slot"></span><kbd>${k}</kbd><span class="sub">${m.length ? m.join(', ') : 'Empty'}</span><span class="lg">${m.length ? { A: 'Alpha', B: 'Bravo', C: 'Charlie' }[k] : 'Save here'}</span></button>`).join('')}</div>`; },
+};
+/* ── 6: vehicle key shapes. Identity first, then state, then selection ── */
+const allSwitch = (s) => { const i = !s.length ? 0 : s.length === FLEET.length ? 2 : 1;   // None, Some, All
+  return `<div class="vk-row"><button class="vk-read vk-sw ${i === 2 ? 'on' : ''}" data-sw="1"><span class="lb">Select</span><span class="win"><span class="drum" data-to="${i}"><span>None</span><span>Some</span><span>All</span></span></span></button></div>`; };
+const allNoneSeg = '<div class="seg vk-an"><button data-set="All">All</button><button data-set="None">None</button></div>';
+Object.assign(FS, {
+  strips: (s) => `<div class="vk-strips">${FLEET.map((v) => `<button class="vk-strip ${s.includes(v.id) ? 'on' : ''}" data-v="${v.id}"><b class="fn-n">${v.id}</b>${mode(v)}<span class="fn-n">${v.air ? `${v.alt} m` : 'Ground'}</span>${bat(v)}</button>`).join('')}</div>${allNoneSeg}`,
+  fuel: (s) => `<div class="vk-row">${FLEET.map((v) => `<button class="vk-fuel ${s.includes(v.id) ? 'on' : ''} ${lvl(v) && 'l' + lvl(v)}" data-v="${v.id}" style="--lvl:${v.bat}%"><b class="fn-n">${v.id}</b>${mode(v)}<span class="fn-n">${v.bat} %</span></button>`).join('')}</div>${allNoneSeg}`,
+  readout: (s) => `<div class="vk-row">${FLEET.map((v) => `<button class="lk vk" data-v="${v.id}" aria-pressed="${s.includes(v.id)}"><span class="top"><span class="slot"></span><span class="bt">${bat(v)}</span></span><b class="id fn-n">${v.id}</b><span class="md">${mode(v)}</span>${v.grp ? `<span class="gp">${v.grp}</span>` : ''}</button>`).join('')}</div>${allSwitch(s)}`,
+  ladder: (s, el) => { const thr = +el.dataset.thr, X = (m) => 4 + m / 25 * 92;   // 0 to 25 min across the plate
+    const under = FLEET.filter((v) => v.air && v.min <= thr).map((v) => v.id);
+    return `<div class="vk-lad">
+      <div class="lad-read"><b>Under ${thr} min</b><span>${under.length ? under.join(', ') : 'no vehicle'}</span></div>
+      <div class="lad-track">${[0, 5, 10, 15, 20, 25].map((m) => `<span class="tick" style="left:${X(m)}%">${m}</span>`).join('')}
+        <div class="lad-zone" style="width:${X(thr)}%"></div>
+        ${FLEET.map((v, i) => `<button class="lad-v fn-n ${s.includes(v.id) ? 'on' : ''} ${v.air ? '' : 'gnd'} ${lvl(v) && 'l' + lvl(v)}" data-v="${v.id}" style="left:${X(v.min)}%;top:${[8, 34, 8, 34, 34][i]}px">${v.id}</button>`).join('')}
+        <div class="lad-h" style="left:${X(thr)}%"><i></i></div></div>
+      <div class="lad-unit">Minutes of battery left</div></div>${allNoneSeg}`; },
+  ring: (s) => { const C = 95, R = 86, P = (v) => [C + Math.sin(v.brg * Math.PI / 180) * v.dist / 1000 * R, C - Math.cos(v.brg * Math.PI / 180) * v.dist / 1000 * R];
+    return `<div class="vk-ring"><svg viewBox="0 0 190 190">
+      ${[250, 500, 1000].map((r) => `<circle cx="${C}" cy="${C}" r="${r / 1000 * R}"/>`).join('')}
+      <line x1="${C}" y1="${C - R - 4}" x2="${C}" y2="${C - R + 6}"/><text x="${C}" y="${C - R - 6}" text-anchor="middle">N</text>
+      <text x="${C + 250 / 1000 * R + 2}" y="${C - 2}">250</text><text x="${C + 500 / 1000 * R + 2}" y="${C - 2}">500</text><text x="${C + R + 2}" y="${C - 2}">1 km</text>
+      <path class="wedge" d=""/>
+      <rect class="home" x="${C - 4}" y="${C - 4}" width="8" height="8"/></svg>
+      ${FLEET.map((v) => { const [x, y] = P(v); return `<button class="ring-v fn-n ${s.includes(v.id) ? 'on' : ''} ${v.air ? '' : 'gnd'}" data-v="${v.id}" style="left:${x / 190 * 100}%;top:${y / 190 * 100}%">${v.id}${lvl(v) ? `<i class="${lvl(v)}"></i>` : ''}</button>`; }).join('')}
+      </div>${allNoneSeg}`; },
+});
+function fsRender(el) { const s = selOf(el); el.innerHTML = FS[el.dataset.kind](s, el) + foot(s);
+  const d = el.querySelector('.drum'); if (!d) return;
+  const to = +d.dataset.to, from = el.dataset.drum ?? to;
+  d.style.transform = `translateY(${-from * 18}px)`; d.getBoundingClientRect(); d.style.transform = `translateY(${-to * 18}px)`; el.dataset.drum = to; }
+function fsSet(el, s) { el.dataset.sel = [...new Set(s)].sort((a, b) => a - b).join(','); fsRender(el); }
+document.querySelectorAll('.fs').forEach(fsRender);
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('.fs'); if (!el) return;
+  const s = selOf(el), t = e.target.closest('[data-v], [data-set], [data-grp], [data-sw]'); if (!t) return;
+  if (t.dataset.v) { const id = +t.dataset.v; fsSet(el, s.includes(id) ? s.filter((x) => x !== id) : [...s, id]); }
+  else if (t.dataset.set) fsSet(el, SETS[t.dataset.set].map((v) => v.id));
+  else if (t.dataset.sw) fsSet(el, s.length === FLEET.length ? [] : FLEET.map((v) => v.id));   // one switch: All, or None when all are chosen
+  else { const g = JSON.parse(el.dataset.groups), k = t.dataset.grp;
+    if (!g[k].length) { g[k] = s; el.dataset.groups = JSON.stringify(g); fsRender(el); } else fsSet(el, g[k]); }
+});
+document.addEventListener('pointerdown', (e) => {   // 6.4 ladder: drag the handle to choose everyone under N minutes
+  const track = e.target.closest('.lad-track'); if (!track || e.target.closest('.lad-v')) return;
+  const el = track.closest('.fs'), r = track.getBoundingClientRect(); e.preventDefault();
+  const at = (ev) => { const m = Math.round(Math.max(0, Math.min(25, ((ev.clientX - r.left) / r.width * 100 - 4) / 92 * 25)));
+    el.dataset.thr = m; fsSet(el, FLEET.filter((v) => v.air && v.min <= m).map((v) => v.id)); };
+  at(e);
+  const up = () => { removeEventListener('pointermove', at); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', at); addEventListener('pointerup', up);
+});
+document.addEventListener('pointerdown', (e) => {   // 6.5 ring: press and sweep a wedge around home
+  const ring = e.target.closest('.vk-ring'); if (!ring || e.target.closest('.ring-v')) return;
+  const el = ring.closest('.fs'), svg = ring.querySelector('svg'), b = svg.getBoundingClientRect(), k = 190 / b.width; e.preventDefault();
+  const ang = (ev) => (Math.atan2((ev.clientX - b.left) * k - 95, 95 - (ev.clientY - b.top) * k) * 180 / Math.PI + 360) % 360;
+  const a0 = ang(e); let last = a0, sweep = 0;
+  const pt = (a) => `${95 + Math.sin(a * Math.PI / 180) * 92},${95 - Math.cos(a * Math.PI / 180) * 92}`;
+  const draw = () => { const a1 = a0 + sweep, lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+    ring.querySelector('.wedge').setAttribute('d', Math.abs(sweep) < 1 ? '' : `M95,95 L${pt(lo)} A92,92 0 ${hi - lo > 180 ? 1 : 0} 1 ${pt(hi)} Z`); return [lo, hi]; };
+  const move = (ev) => { const a = ang(ev); let d = a - last; d = ((d + 540) % 360) - 180; sweep = Math.max(-359, Math.min(359, sweep + d)); last = a; draw(); };
+  const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+    const [lo, hi] = draw(); if (Math.abs(sweep) < 4) { ring.querySelector('.wedge').setAttribute('d', ''); return; }
+    const inside = (b2) => [b2, b2 + 360, b2 - 360].some((x) => x >= lo && x <= hi);
+    fsSet(el, FLEET.filter((v) => v.dist > 0 && inside(v.brg)).map((v) => v.id)); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
+});
+document.addEventListener('pointerdown', (e) => {   // 7.4: drag a box to select; Shift adds
+  const map = e.target.closest('.fs-map'); if (!map || e.target.closest('.fs-v')) return;
+  const el = map.closest('.fs'), r = map.getBoundingClientRect(), x0 = e.clientX - r.left, y0 = e.clientY - r.top, add = e.shiftKey;
+  const box = document.createElement('div'); box.className = 'fs-box'; map.append(box);
+  const rect = (ev) => { const x1 = ev.clientX - r.left, y1 = ev.clientY - r.top; return [Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)]; };
+  const move = (ev) => { const [x, y, w, h] = rect(ev); Object.assign(box.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); };
+  const up = (ev) => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); const [x, y, w, h] = rect(ev);
+    if (w < 3 && h < 3) { box.remove(); return; }
+    const hit = FLEET.filter((v) => { const vx = v.x / 100 * r.width, vy = v.y / 100 * r.height; return vx >= x && vx <= x + w && vy >= y && vy <= y + h; }).map((v) => v.id);
+    fsSet(el, add ? [...selOf(el), ...hit] : hit); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up);
 });
 
 /* ── hold the layout still across pairings ──
